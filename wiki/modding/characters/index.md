@@ -1,7 +1,7 @@
 ---
 author: Frakits & Ne_Eo & Nex_isDumb
 desc: This page explains how to create characters for your mod!
-lastUpdated: 2024-09-23T07:49:54.000Z
+lastUpdated: 2026-12-15T15:43:35.000Z
 title: Creating Characters
 ---
 # Creating Characters
@@ -10,7 +10,11 @@ Creating characters thru the engine is not available yet, so you have to manuall
 All you need is the spritesheet and an XML file for the data.<br>
 The spritesheet goes in ``./images/characters/`` and the XML file in ``./data/characters``.
 
-Writing the XML file is pretty simple, here is what Dad's XML data looks like:
+## Spritesheet and XML
+
+A spritesheet is actually two files: the PNG image and a Sparrow XML file with the same name, both placed in ``./images/characters/``. In this atlas XML, each frame name is the animation name followed by four digits, such as ``idle0000`` and ``idle0001``. The ``anim`` attribute in the character XML (the file in ``./data/characters/``) is that name without the digits, so ``anim="Dad idle dance"`` matches frames named ``Dad idle dance0000``, ``Dad idle dance0001``, and so on. If you only have individual PNG frames, free tools such as [FnF Spritesheet and XML Maker](https://gamebanana.com/tools/7136), [Heroic Packer](https://gamebanana.com/tools/24738), or the [FNF Spritesheet and XML Generator](https://spritesheet.dev/fnf-xml-generator) can pack them for you.
+
+Writing the character XML is pretty simple, here is what Dad's XML data looks like:
 ```xml
 <character isPlayer="false" flipX="false" holdTime="6.1" color="#AF66CE">
     <anim name="idle" anim="Dad idle dance" fps="24" loop="false" x="0" y="0"/>
