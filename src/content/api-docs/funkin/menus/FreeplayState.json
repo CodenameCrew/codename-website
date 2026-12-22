@@ -306,13 +306,145 @@
 			"meta": []
 		},
 		{
+			"kind": "var",
+			"name": "upTurboControl",
+			"type": "TurboControls",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "downTurboControl",
+			"type": "TurboControls",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "turboBasics",
+			"type": "Array<TurboBasic>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "timeUntilAutoplay",
+			"type": "Float",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "How much time a song stays selected until it autoplays.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "disableAutoPlay",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whenever the song autoplays when hovered over.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "disableAsyncLoading",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whenever the autoplayed song gets async loaded.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "autoplayElapsed",
+			"type": "Float",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Time elapsed since last autoplay. If this time exceeds `timeUntilAutoplay`, the currently selected song will play.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "songInstPlaying",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whenever the currently selected song instrumental is playing.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "curPlayingInst",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Path to the currently playing song instrumental.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "autoplayShouldPlay",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "If it should play the song automatically.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "select",
 			"args": [],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function select() {\r\n\t\tupdateCoopModes();\r\n\r\n\t\tif (curDifficulties.length == 0) return;\r\n\r\n\t\tvar event = event(\"onSelect\", EventManager.get(FreeplaySongSelectEvent).recycle(curSong.name, curDifficulties[curDifficulty], curSong.variant, __opponentMode, __coopMode));\r\n\r\n\t\tif (event.cancelled) return;\r\n\r\n\t\tOptions.freeplayLastSong = curSong.name;\r\n\t\tOptions.freeplayLastDifficulty = curDifficulties[curDifficulty];\r\n\t\tOptions.freeplayLastVariation = curSong.variant;\r\n\r\n\t\tPlayState.loadSong(event.song, event.difficulty, event.variant, event.opponentMode, event.coopMode);\r\n\t\tFlxG.switchState(new PlayState());\r\n\t}",
+			"src": "public function select() {\r\n\t\tupdateCoopModes();\r\n\r\n\t\tif (curDifficulties.length == 0) return;\r\n\r\n\t\tvar event = event(\"onSelect\", EventManager.get(FreeplaySongSelectEvent).recycle(curSong.name, curDifficulties[curDifficulty], curSong.variant, __opponentMode, __coopMode));\r\n\r\n\t\tif (event.cancelled) return;\r\n\r\n\t\t#if PRELOAD_ALL\r\n\t\tautoplayShouldPlay = false;\r\n\t\t#end\r\n\r\n\t\tOptions.freeplayLastSong = curSong.name;\r\n\t\tOptions.freeplayLastDifficulty = curDifficulties[curDifficulty];\r\n\t\tOptions.freeplayLastVariation = curSong.variant;\r\n\r\n\t\tPlayState.loadSong(event.song, event.difficulty, event.variant, event.opponentMode, event.coopMode);\r\n\t\tFlxG.switchState(new PlayState());\r\n\t}",
 			"doc": {
 				"text": "Selects the current song.",
 				"params": {},
@@ -353,7 +485,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function changeDiff(change:Int = 0, force:Bool = false) {\r\n\t\tif (change == 0 && !force) return;\r\n\r\n\t\tvar validDifficulties = curDifficulties.length > 0;\r\n\t\tvar event = event(\"onChangeDiff\", EventManager.get(MenuChangeEvent).recycle(curDifficulty, validDifficulties ? FlxMath.wrap(curDifficulty + change, 0, curDifficulties.length-1) : 0, change));\r\n\r\n\t\tif (event.cancelled) {\r\n\t\t\tif (force) updateCurSong();\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tvar prevSong = curSong;\r\n\t\tcurDifficulty = event.value;\r\n\t\tupdateCurSong();\r\n\t\tupdateScore();\r\n\r\n\t\tvar text = validDifficulties ? curDifficulties[curDifficulty].toUpperCase() + (curSong != songs[curSelected] ? ' (${curSong.variant.toUpperCase()})' : '') : '-';\r\n\t\tdiffText.text = curDifficulties.length > 1 ? '< $text >' : text;\r\n\t}",
+			"src": "public function changeDiff(change:Int = 0, force:Bool = false) {\r\n\t\tif (change == 0 && !force) return;\r\n\r\n\t\tvar validDifficulties = curDifficulties.length > 0;\r\n\t\tvar event = event(\"onChangeDiff\", EventManager.get(MenuChangeEvent).recycle(curDifficulty, validDifficulties ? FlxMath.wrap(curDifficulty + change, 0, curDifficulties.length-1) : 0, change));\r\n\r\n\t\tif (event.cancelled) {\r\n\t\t\tif (force) updateCurSong();\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tvar prevSong = curSong;\r\n\t\tcurDifficulty = event.value;\r\n\t\tupdateCurSong();\r\n\t\tupdateScore();\r\n\r\n\t\t#if PRELOAD_ALL\r\n\t\tif (curSong != prevSong) {\r\n\t\t\tautoplayElapsed = 0;\r\n\t\t\tsongInstPlaying = false;\r\n\t\t}\r\n\t\t#end\r\n\r\n\t\tvar text = '-';\r\n\t\tif (validDifficulties) {\r\n\t\t\ttext = curDifficulties[curDifficulty];\r\n\t\t\tif(TU.exists('diff.$text')) text = TU.translate('diff.$text');\r\n\t\t\tif (curSong != songs[curSelected]) text += ' (${curSong.variant})';\r\n\t\t}\r\n\t\tdiffText.text = (curDifficulties.length > 1 ? '< $text >' : text).toUpperCase();\r\n\t}",
 			"doc": {
 				"text": "Changes the current difficulty",
 				"params": {
@@ -434,7 +566,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function changeSelection(change:Int = 0, force:Bool = false) {\r\n\t\tif (change == 0 && !force) return;\r\n\r\n\t\tvar event = event(\"onChangeSelection\", EventManager.get(MenuChangeEvent).recycle(curSelected, FlxMath.wrap(curSelected + change, 0, songs.length-1), change));\r\n\t\tif (event.cancelled) return;\r\n\r\n\t\tcurSelected = event.value;\r\n\t\tif (event.playMenuSFX) CoolUtil.playMenuSFX(SCROLL, 0.7);\r\n\r\n\t\tvar prevDiff = curDifficulties[curDifficulty], prevVariant = curDiffMetaKeys[curDifficulty];\r\n\t\tupdateCurDifficulties();\r\n\r\n\t\tfor (i => diff in curDifficulties) if (diff == prevDiff && curDiffMetaKeys[i] == prevVariant) {\r\n\t\t\tcurDifficulty = i;\r\n\t\t\tbreak;\r\n\t\t}\r\n\r\n\t\tchangeDiff(0, true);\r\n\r\n\t\tcoopText.visible = curSong.coopAllowed || curSong.opponentModeAllowed;\r\n\t}",
+			"src": "public function changeSelection(change:Int = 0, force:Bool = false) {\r\n\t\tif (change == 0 && !force) return;\r\n\r\n\t\tvar event = event(\"onChangeSelection\", EventManager.get(MenuChangeEvent).recycle(curSelected, FlxMath.wrap(curSelected + change, 0, songs.length-1), change));\r\n\t\tif (event.cancelled) return;\r\n\r\n\t\tcurSelected = event.value;\r\n\t\tif (event.playMenuSFX) CoolUtil.playMenuSFX(SCROLL, 0.7);\r\n\r\n\t\tvar prevDiff = curDifficulties[curDifficulty], prevVariant = curDiffMetaKeys[curDifficulty];\r\n\t\tupdateCurDifficulties();\r\n\r\n\t\tfor (i => diff in curDifficulties) if (diff == prevDiff && curDiffMetaKeys[i] == prevVariant) {\r\n\t\t\tcurDifficulty = i;\r\n\t\t\tbreak;\r\n\t\t}\r\n\r\n\t\tchangeDiff(0, true);\r\n\t\tchangeCoopMode(0, true);\r\n\r\n\t\t#if PRELOAD_ALL\r\n\t\tautoplayElapsed = 0;\r\n\t\tsongInstPlaying = false;\r\n\t\t#end\r\n\r\n\t\tcoopText.visible = curSong.coopAllowed || curSong.opponentModeAllowed;\r\n\t}",
 			"doc": {
 				"text": "Change the current selection.",
 				"params": {

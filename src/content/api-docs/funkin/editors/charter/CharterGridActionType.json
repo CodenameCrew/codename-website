@@ -4,5 +4,60 @@
 	"pkg": "funkin.editors.charter",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "NONE",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "BOX_SELECTION",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "NOTE_DRAG",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "INVALID_DRAG",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SUSTAIN_DRAG",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "DELETE_SELECTION",
+			"type": "CharterGridActionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

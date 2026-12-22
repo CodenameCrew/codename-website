@@ -1,0 +1,138 @@
+{
+	"kind": "typedef",
+	"name": "UIContextMenuOption",
+	"pkg": "funkin.editors.ui",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "label",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "keybind",
+			"type": "Array<FlxKey>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "keybinds",
+			"type": "Array<Array<FlxKey>>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "keybindText",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "closeOnSelect",
+			"type": "Bool",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "color",
+			"type": "FlxColor",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "icon",
+			"type": "Int",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "onSelect",
+			"type": "UIContextMenuOption->Void",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "button",
+			"type": "UIContextMenuOptionSpr",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "onCreate",
+			"type": "UIContextMenuOptionSpr->Void",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "childs",
+			"type": "Array<UIContextMenuOption>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "slider",
+			"type": "UIContextMenuSliderOptionData",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "onIconClick",
+			"type": "UIContextMenuOption->Void",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

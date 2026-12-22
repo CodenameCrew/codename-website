@@ -4,5 +4,53 @@
 	"pkg": "funkin.options",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "desc",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "selected",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "changeSelection",
+			"args": [
+				{
+					"name": "change",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "function changeSelection(change:Int):Void;",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "select",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "function select():Void;",
+			"doc": null,
+			"meta": []
+		}
+	]
 }

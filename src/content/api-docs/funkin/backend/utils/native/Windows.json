@@ -5,7 +5,7 @@
 	"doc": null,
 	"meta": [
 		"@:buildXml('\r\n<target id=\"haxe\">\r\n\t<lib name=\"dwmapi.lib\" if=\"windows\" />\r\n\t<lib name=\"shell32.lib\" if=\"windows\" />\r\n\t<lib name=\"gdi32.lib\" if=\"windows\" />\r\n\t<lib name=\"ole32.lib\" if=\"windows\" />\r\n\t<lib name=\"uxtheme.lib\" if=\"windows\" />\r\n</target>\r\n')",
-		"@:cppFileCode('\r\n#include \"mmdeviceapi.h\"\r\n#include \"combaseapi.h\"\r\n#include <iostream>\r\n#include <Windows.h>\r\n#include <cstdio>\r\n#include <tchar.h>\r\n#include <dwmapi.h>\r\n#include <winuser.h>\r\n#include <Shlobj.h>\r\n#include <wingdi.h>\r\n#include <shellapi.h>\r\n#include <uxtheme.h>\r\n')",
+		"@:cppFileCode('\r\n#include \"mmdeviceapi.h\"\r\n#include \"combaseapi.h\"\r\n#include <iostream>\r\n#include <Windows.h>\r\n#include <cstdio>\r\n#include <tchar.h>\r\n#include <dwmapi.h>\r\n#include <winuser.h>\r\n#include <Shlobj.h>\r\n#include <wingdi.h>\r\n#include <shellapi.h>\r\n#include <uxtheme.h>\r\n#include <psapi.h>\r\n\r\nstatic HWND findTargetWindow(const char* title) {\r\n\tHWND window = FindWindowA(NULL, title);\r\n\t// Look for child windows if top level is not found\r\n\tif (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title);\r\n\t// If still not found, try to get the active window\r\n\tif (window == NULL) window = GetActiveWindow();\r\n\r\n\treturn window;\r\n}\r\n')",
 		"@:dox(hide)"
 	],
 	"fields": [
@@ -32,7 +32,7 @@
 			"src": "')\r\n\tpublic static function setDarkMode(title:String, enable:Bool) {}",
 			"doc": null,
 			"meta": [
-				"@:functionCode('\r\n\t\tint darkMode = enable ? 1 : 0;\r\n\r\n\t\tHWND window = FindWindowA(NULL, title.c_str());\r\n\t\t// Look for child windows if top level is not found\r\n\t\tif (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());\r\n\t\t// If still not found, try to get the active window\r\n\t\tif (window == NULL) window = GetActiveWindow();\r\n\t\tif (window == NULL) return;\r\n\r\n\t\tif (S_OK != DwmSetWindowAttribute(window, 19, &darkMode, sizeof(darkMode))) {\r\n\t\t\tDwmSetWindowAttribute(window, 20, &darkMode, sizeof(darkMode));\r\n\t\t}\r\n\t\tUpdateWindow(window);\r\n\t')"
+				"@:functionCode('\r\n\t\tint darkMode = enable ? 1 : 0;\r\n\r\n\t\tHWND window = findTargetWindow(title.c_str());\r\n\t\tif (window == NULL) return;\r\n\r\n\t\tif (S_OK != DwmSetWindowAttribute(window, 19, &darkMode, sizeof(darkMode))) {\r\n\t\t\tDwmSetWindowAttribute(window, 20, &darkMode, sizeof(darkMode));\r\n\t\t}\r\n\t\tUpdateWindow(window);\r\n\t')"
 			]
 		},
 		{
@@ -70,7 +70,7 @@
 			"src": "')\r\n\tpublic static function setWindowBorderColor(title:String, color:Array<Int>, setHeader:Bool = true, setBorder:Bool = true) {}",
 			"doc": null,
 			"meta": [
-				"@:functionCode('\r\n\tHWND window = FindWindowA(NULL, title.c_str());\r\n\tif (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());\r\n\tif (window == NULL) window = GetActiveWindow();\r\n\tif (window == NULL) return;\r\n\r\n\tCOLORREF finalColor;\r\n\tif(color[0] == -1 && color[1] == -1 && color[2] == -1 && color[3] == -1) { // bad fix, I know :sob:\r\n\t\tfinalColor = 0xFFFFFFFF; // Default border\r\n\t} else if(color[3] == 0) {\r\n\t\tfinalColor = 0xFFFFFFFE; // No border (must have setBorder as true)\r\n\t} else {\r\n\t\tfinalColor = RGB(color[0], color[1], color[2]); // Use your custom color\r\n\t}\r\n\r\n\tif(setHeader) DwmSetWindowAttribute(window, 35, &finalColor, sizeof(COLORREF));\r\n\tif(setBorder) DwmSetWindowAttribute(window, 34, &finalColor, sizeof(COLORREF));\r\n\r\n\tUpdateWindow(window);\r\n\t')"
+				"@:functionCode('\r\n\tHWND window = findTargetWindow(title.c_str());\r\n\tif (window == NULL) return;\r\n\r\n\tCOLORREF finalColor;\r\n\tif(color[0] == -1 && color[1] == -1 && color[2] == -1 && color[3] == -1) { // bad fix, I know :sob:\r\n\t\tfinalColor = 0xFFFFFFFF; // Default border\r\n\t} else if(color[3] == 0) {\r\n\t\tfinalColor = 0xFFFFFFFE; // No border (must have setBorder as true)\r\n\t} else {\r\n\t\tfinalColor = RGB(color[0], color[1], color[2]); // Use your custom color\r\n\t}\r\n\r\n\tif(setHeader) DwmSetWindowAttribute(window, 35, &finalColor, sizeof(COLORREF));\r\n\tif(setBorder) DwmSetWindowAttribute(window, 34, &finalColor, sizeof(COLORREF));\r\n\r\n\tUpdateWindow(window);\r\n\t')"
 			]
 		},
 		{
@@ -96,13 +96,19 @@
 			"src": "')\r\n\tpublic static function setWindowTitleColor(title:String, color:Array<Int>) {}",
 			"doc": null,
 			"meta": [
-				"@:functionCode('\r\n\tHWND window = FindWindowA(NULL, title.c_str());\r\n\tif (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());\r\n\tif (window == NULL) window = GetActiveWindow();\r\n\tif (window == NULL) return;\r\n\r\n\tCOLORREF finalColor;\r\n\tif(color[0] == -1 && color[1] == -1 && color[2] == -1 && color[3] == -1) { // bad fix, I know :sob:\r\n\t\tfinalColor = 0xFFFFFFFF; // Default border\r\n\t} else {\r\n\t\tfinalColor = RGB(color[0], color[1], color[2]); // Use your custom color\r\n\t}\r\n\r\n\tDwmSetWindowAttribute(window, 36, &finalColor, sizeof(COLORREF));\r\n\tUpdateWindow(window);\r\n\t')"
+				"@:functionCode('\r\n\tHWND window = findTargetWindow(title.c_str());\r\n\tif (window == NULL) return;\r\n\r\n\tCOLORREF finalColor;\r\n\tif(color[0] == -1 && color[1] == -1 && color[2] == -1 && color[3] == -1) { // bad fix, I know :sob:\r\n\t\tfinalColor = 0xFFFFFFFF; // Default border\r\n\t} else {\r\n\t\tfinalColor = RGB(color[0], color[1], color[2]); // Use your custom color\r\n\t}\r\n\r\n\tDwmSetWindowAttribute(window, 36, &finalColor, sizeof(COLORREF));\r\n\tUpdateWindow(window);\r\n\t')"
 			]
 		},
 		{
 			"kind": "function",
 			"name": "setWindowIcon",
 			"args": [
+				{
+					"name": "title",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
 				{
 					"name": "path",
 					"type": "String",
@@ -113,10 +119,10 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "')\r\n\tpublic static function setWindowIcon(path:String) {}",
+			"src": "')\r\n\tpublic static function setWindowIcon(title:String, path:String) {}",
 			"doc": null,
 			"meta": [
-				"@:functionCode('\r\n\tHWND window = GetConsoleWindow();\r\n\tHICON smallIcon = (HICON) LoadImage(NULL, path, IMAGE_ICON, 16, 16, LR_LOADFROMFILE);\r\n\tHICON icon = (HICON) LoadImage(NULL, path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);\r\n\tSendMessage(window, WM_SETICON, ICON_SMALL, (LPARAM)smallIcon);\r\n\tSendMessage(window, WM_SETICON, ICON_BIG, (LPARAM)icon);    \r\n\t')"
+				"@:functionCode('\r\n\tHWND window = findTargetWindow(title.c_str());\r\n\tif (window == NULL) return;\r\n\r\n\tHICON smallIcon = (HICON) LoadImage(NULL, path.c_str(), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);\r\n\tHICON icon = (HICON) LoadImage(NULL, path.c_str(), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_LOADFROMFILE | LR_DEFAULTSIZE);\r\n\r\n\tif (icon) {\r\n\t\tHICON iconOld = (HICON) SendMessage(window, WM_GETICON, ICON_BIG, 0);\r\n\t\tSendMessage(window, WM_SETICON, ICON_BIG, (LPARAM) icon);\r\n\t\tif (iconOld) DestroyIcon(iconOld);\r\n\t}\r\n\r\n\tif (smallIcon) {\r\n\t\tHICON smallIconOld = (HICON) SendMessage(window, WM_GETICON, ICON_SMALL, 0);\r\n\t\tSendMessage(window, WM_SETICON, ICON_SMALL, (LPARAM) smallIcon);\r\n\t\tif (smallIconOld) DestroyIcon(smallIconOld);\r\n\t}\r\n\t')"
 			]
 		},
 		{
@@ -267,6 +273,32 @@
 			"doc": null,
 			"meta": [
 				"@:functionCode(\"\r\n\t\t// simple but effective code\r\n\t\tunsigned long long allocatedRAM = 0;\r\n\t\tGetPhysicallyInstalledSystemMemory(&allocatedRAM);\r\n\t\treturn (allocatedRAM / 1024);\r\n\t\")"
+			]
+		},
+		{
+			"kind": "function",
+			"name": "getCurrentProcessMemory",
+			"args": [],
+			"ret": "Float",
+			"isStatic": true,
+			"isInline": false,
+			"src": "\")\r\n\tpublic static function getCurrentProcessMemory():Float\r\n\t{\r\n\t\treturn 0;\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:functionCode(\"\r\n\t\tPROCESS_MEMORY_COUNTERS_EX pmc;\r\n\t\tif (GetProcessMemoryInfo(GetCurrentProcess(), (PROCESS_MEMORY_COUNTERS*)&pmc, sizeof(pmc))) {\r\n\t\t\treturn (double)pmc.WorkingSetSize;\r\n\t\t}\r\n\t\treturn 0.0;\r\n\t\")"
+			]
+		},
+		{
+			"kind": "function",
+			"name": "getBuildNumber",
+			"args": [],
+			"ret": "Int",
+			"isStatic": true,
+			"isInline": false,
+			"src": "')\r\n\tpublic static function getBuildNumber():Int\r\n\t{\r\n\t\treturn 0;\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:functionCode('\r\n\t\ttypedef LONG (WINAPI *RtlGetVersionFn)(PRTL_OSVERSIONINFOW);\r\n\r\n\t\tHMODULE ntdll = GetModuleHandleW(L\"ntdll.dll\");\r\n\t\tif (!ntdll) return 0;\r\n\r\n\t\tRtlGetVersionFn fn = (RtlGetVersionFn)(void*)GetProcAddress(ntdll, \"RtlGetVersion\");\r\n\t\tif (!fn) return 0;\r\n\r\n\t\tRTL_OSVERSIONINFOW info = {0};\r\n\t\tinfo.dwOSVersionInfoSize = sizeof(info);\r\n\t\tif (fn(&info) != 0) return 0;\r\n\r\n\t\treturn (int)info.dwBuildNumber;\r\n\t')"
 			]
 		}
 	]

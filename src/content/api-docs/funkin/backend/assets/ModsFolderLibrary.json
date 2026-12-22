@@ -67,7 +67,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(basePath:String, libName:String, ?modName:String) {\r\n\t\tthis.basePath = basePath;\r\n\t\tthis.libName = libName;\r\n\t\tthis.prefix = 'assets/$libName/';\r\n\t\tthis.modName = modName == null ? libName : modName;\r\n\t\tsuper();\r\n\t}",
+			"src": "public function new(basePath:String, libName:String, ?modName:String) {\r\n\t\tthis.basePath = basePath;\r\n\t\tthis.libName = libName;\r\n\t\tthis.prefix = 'assets/$libName/';\r\n\t\tthis.modName = (modName == null) ? libName : modName;\r\n\t\tsuper();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

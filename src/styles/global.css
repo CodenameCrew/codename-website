@@ -6,6 +6,8 @@
 :root {
     --primary-color: #b265bd;
     --secondary-color: #43206e;
+    --button-color: #bd5cb6;
+    --button-edge-color: #55206c;
     --background-primary-color: #2d1e32;
     --background-secondary-color: #211625;
     --list-background-color: #150e17;
@@ -76,7 +78,7 @@ button {
     padding: 12px;
     margin: 4px;
 
-    background-image: radial-gradient(var(--primary-color) 20%, var(--secondary-color));
+    background-image: radial-gradient(var(--button-color) 20%, var(--button-edge-color));
     background-size: 250% 200%;
     background-position: center 60%;
 

@@ -1,0 +1,18 @@
+{
+	"kind": "typedef",
+	"name": "EventInfo",
+	"pkg": "funkin.backend.chart",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "params",
+			"type": "Array<EventParamInfo>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

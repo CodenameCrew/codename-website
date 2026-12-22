@@ -55,11 +55,25 @@
 		{
 			"kind": "function",
 			"name": "transformChildren",
-			"args": [],
+			"typeParams": "V",
+			"args": [
+				{
+					"name": "Function",
+					"type": "FlxSprite->V->Void",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "Value",
+					"type": "V",
+					"optional": false,
+					"def": null
+				}
+			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function transformChildren<V>(Function:FlxSprite->V->Void, Value:V):Void\r\n\t{\r\n\t\tif (dontTransformChildren)\r\n\t\t\treturn;\r\n\r\n\t\tsuper.transformChildren(Function, Value);\r\n\t}\r\n\r\n\toverride function set_x(Value:Float):Float\r\n\t{\r\n\t\tif (exists && x != Value)\r\n\t\t\ttransformChildren(xTransform, Value - x); // offset\r\n\t\treturn x = Value;\r\n\t}\r\n\r\n\toverride function set_y(Value:Float):Float\r\n\t{\r\n\t\tif (exists && y != Value)\r\n\t\t\ttransformChildren(yTransform, Value - y); // offset\r\n\t\treturn y = Value;\r\n\t}\r\n\r\n\toverride function get_width() {\r\n\t\treturn forceWidth;\r\n\t}\r\n\toverride function get_height() {\r\n\t\treturn forceHeight;\r\n\t}\r\n\r\n\toverride public function draw() {\r\n\t\t@:privateAccess\r\n\t\tif (copyColorTransformToChildren && colorTransform != null) for (child in members) child.colorTransform.__copyFrom(colorTransform);\r\n\t\tsuper.draw();\r\n\t}\r\n\r\n\toverride function update(elapsed:Float) {\r\n\t\tsuper.update(elapsed);\r\n\t}\r\n}\r\n\r\nclass EventNumber extends FlxSprite {\r\n\tpublic static inline final ALIGN_NORMAL:Int = 0;",
+			"src": "public override function transformChildren<V>(Function:FlxSprite->V->Void, Value:V):Void\r\n\t{\r\n\t\tif (dontTransformChildren)\r\n\t\t\treturn;\r\n\r\n\t\tsuper.transformChildren(Function, Value);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

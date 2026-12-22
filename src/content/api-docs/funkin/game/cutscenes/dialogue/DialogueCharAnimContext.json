@@ -4,5 +4,33 @@
 	"pkg": "funkin.game.cutscenes.dialogue",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "NONE",
+			"type": "DialogueCharAnimContext",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "POPIN",
+			"type": "DialogueCharAnimContext",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "POPOUT",
+			"type": "DialogueCharAnimContext",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

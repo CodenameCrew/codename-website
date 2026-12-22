@@ -1,0 +1,95 @@
+{
+	"kind": "class",
+	"name": "UIImageButton",
+	"pkg": "funkin.editors.ui",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "onImage",
+			"type": "()-> Void",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "imageExplorer",
+			"type": "UIImageExplorer",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "labels",
+			"type": "Map<UISprite, UIText>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "x",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "y",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "w",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "h",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "path",
+					"type": "String",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "imgPath",
+					"type": "String",
+					"optional": true,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(x:Int, y:Int, w:Int, h:Int, ?path:String, ?imgPath:String) {\r\n\t\tsuper(x,y,\"\",null,w,h);\r\n\r\n\t\tfunction addLabelOn(ui:UISprite, text:String, ?size:Int):UIText {\r\n\t\t\tvar uiText:UIText = new UIText(ui.x, ui.y-18, 0, text, size);\r\n\t\t\tmembers.push(uiText); labels.set(ui, uiText);\r\n\t\t\treturn uiText;\r\n\t\t}\r\n\r\n\t\talpha = 0.2;\r\n\r\n\t\tautoAlpha = autoFrames = autoFollow = false;\r\n\r\n\t\tframes = Paths.getFrames('editors/ui/inputbox');\r\n\t\tfield.fieldWidth = 0; framesOffset = 9;\r\n\t\tfield.size = 14;\r\n\r\n\t\timageExplorer = new UIImageExplorer(10, 10, imgPath, this.bWidth - 10, this.bHeight - 10, (_,_) -> {if(onImage != null) onImage();}, path, FlxPoint.get(w - 40, 500));\r\n\t\tmembers.push(imageExplorer);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "draw",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public override function draw() {\r\n\t\tupdateButtonsPos();\r\n\t\tsuper.draw();\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

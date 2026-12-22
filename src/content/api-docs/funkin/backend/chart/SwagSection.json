@@ -1,0 +1,103 @@
+{
+	"kind": "typedef",
+	"name": "SwagSection",
+	"pkg": "funkin.backend.chart",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "sectionNotes",
+			"type": "Array<Array<Dynamic>>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "lengthInSteps",
+			"type": "Int",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "sectionBeats",
+			"type": "Float",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "typeOfSection",
+			"type": "Int",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "mustHitSection",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "gfSection",
+			"type": "Bool",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "bpm",
+			"type": "Float",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "changeBPM",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "altAnim",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "camTarget",
+			"type": "Null<Float>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -113,7 +113,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function onLoad() {\r\n\t\t@:privateAccess\r\n\t\tinterp.execute(parser.mk(EBlock([]), 0, 0));\r\n\t\tif (expr != null) {\r\n\t\t\tinterp.execute(expr);\r\n\t\t\tcall(\"new\", []);\r\n\t\t}\r\n\r\n\t\t#if GLOBAL_SCRIPT\r\n\t\tfunkin.backend.scripting.GlobalScript.call(\"onScriptSetup\", [this, \"hscript\"]);\r\n\t\t#end\r\n\t}",
+			"src": "public override function onLoad() {\r\n\t\t@:privateAccess\r\n\t\tinterp.execute(parser.mk(EBlock([]), 0, 0));\r\n\t\tif (expr != null) {\r\n\t\t\tinterp.execute(expr);\r\n\t\t\t#if GLOBAL_SCRIPT\r\n\t\t\tfunkin.backend.scripting.GlobalScript.call(\"onScriptSetup\", [this, \"hscript\"]);\r\n\t\t\t#end\r\n\t\t\tcall(\"new\", []);\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -215,7 +215,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "override public function destroy() {\r\n\t\treturnParser(parser);\r\n\t\tparser = null;\r\n\t\tinterp = null;\r\n\t\tsuper.destroy();\r\n\t}",
+			"src": "override public function destroy() {\r\n\t\treturnParser(parser);\r\n\t\tparser = null;\r\n\t\tinterp = null; // TODO: make a proper interpreter cleanup\r\n\t\tsuper.destroy();\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

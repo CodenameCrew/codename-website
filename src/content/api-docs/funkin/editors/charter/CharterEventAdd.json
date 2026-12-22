@@ -111,7 +111,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function updatePos(step:Float) {\r\n\t\tif (FlxG.state.subState != null) return;\r\n\t\tcurCharterEvent = null;\r\n\t\tthis.step = step;\r\n\t\tthis.y = (step * 40) - (bHeight / 2);\r\n\t\ttext.text = TU.translate(\"charter.addEvent\");\r\n\t\tframesOffset = 0; bWidth = 37 + Math.ceil(text.width);\r\n\t\tx = (global != Options.charterSwapEventSides) ? Charter.instance.strumLines.members[Charter.instance.strumLines.members.length-1].x + (40*Charter.instance.strumLines.members[Charter.instance.strumLines.members.length-1].keyCount) : -(bWidth);\r\n\t\tsideText.text = TU.translate(\"charter.eventType-\" + (global ? \"global\" : \"local\"));\r\n\t}",
+			"src": "public function updatePos(step:Float) {\r\n\t\tif (FlxG.state.subState != null) return;\r\n\t\tcurCharterEvent = null;\r\n\t\tthis.step = step;\r\n\t\tthis.y = (step * 40) - (bHeight / 2);\r\n\t\tframesOffset = 0; bWidth = 37 + Math.ceil(text.width);\r\n\t\tupdateStuff(global, false);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -129,7 +129,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function updateEdit(event:CharterEvent) {\r\n\t\tif (FlxG.state.subState != null) return;\r\n\t\tcurCharterEvent = event;\r\n\t\tthis.y = event.y;\r\n\t\ttext.text = TU.translate(\"charter.editEvent\");\r\n\t\tframesOffset = 9; bWidth = 27 + Math.ceil(text.width) + event.bWidth;\r\n\t\tx = (event.global != Options.charterSwapEventSides) ? Charter.instance.strumLines.members[Charter.instance.strumLines.members.length-1].x + (40*Charter.instance.strumLines.members[Charter.instance.strumLines.members.length-1].keyCount) : -(bWidth);\r\n\t\tsideText.text = TU.translate(\"charter.eventType-\" + (event.global ? \"global\" : \"local\"));\r\n\t}",
+			"src": "public function updateEdit(event:CharterEvent) {\r\n\t\tif (FlxG.state.subState != null) return;\r\n\t\tcurCharterEvent = event;\r\n\t\tthis.y = event.y;\r\n\t\tframesOffset = 9; bWidth = 27 + Math.ceil(text.width) + event.bWidth;\r\n\t\tupdateStuff(event.global, true);\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

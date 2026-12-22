@@ -48,9 +48,11 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function new() {\r\n\t\tsuper();\r\n\t\talpha = 0.00001;\r\n\t}",
+			"src": "@:dox(hide)\r\n\tpublic function new() {\r\n\t\tsuper();\r\n\t\tmoves = false;\r\n\t\talpha = 0.0001;\r\n\t\tscale.set(0.001, 0.001);\r\n\t}",
 			"doc": null,
-			"meta": []
+			"meta": [
+				"@:dox(hide)"
+			]
 		},
 		{
 			"kind": "function",
@@ -63,16 +65,16 @@
 					"def": null
 				}
 			],
-			"ret": "Void",
+			"ret": "FlxGraphic return cacheGraphic(FlxG.bitmap.add(path))",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function cache(path:String) {\r\n\t\tcacheGraphic(FlxG.bitmap.add(path));\r\n\t}",
+			"src": "public function cache(path:String):FlxGraphic return cacheGraphic(FlxG.bitmap.add(path));",
 			"doc": {
 				"text": "Caches a graphic at specified path.",
 				"params": {
 					"path": "Path to the graphic."
 				},
-				"returns": null,
+				"returns": "FlxGraphic",
 				"throws": null,
 				"deprecated": null
 			},
@@ -89,16 +91,16 @@
 					"def": null
 				}
 			],
-			"ret": "Void",
+			"ret": "FlxGraphic",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function cacheGraphic(graphic:FlxGraphic) {\r\n\t\tif (graphic == null) return;\r\n\r\n\t\t// make their useCount one time higher to prevent them from auto being cleared from cache\r\n\t\tgraphic.incrementUseCount();\r\n\t\tgraphic.destroyOnNoUse = false;\r\n\t\tcachedGraphics.push(graphic);\r\n\t\tnonRenderedCachedGraphics.push(graphic);\r\n\t}",
+			"src": "public function cacheGraphic(graphic:FlxGraphic):FlxGraphic {\r\n\t\tif (graphic != null && !cachedGraphics.contains(graphic)) {\r\n\t\t\tgraphic.incrementUseCount();\r\n\t\t\tcachedGraphics.push(graphic);\r\n\t\t\tnonRenderedCachedGraphics.push(graphic);\r\n\t\t}\r\n\t\treturn graphic;\r\n\t}",
 			"doc": {
 				"text": "Caches a graphic.",
 				"params": {
 					"graphic": "The FlxGraphic"
 				},
-				"returns": null,
+				"returns": "FlxGraphic",
 				"throws": null,
 				"deprecated": null
 			},
@@ -106,24 +108,28 @@
 		},
 		{
 			"kind": "function",
-			"name": "destroy",
-			"args": [],
-			"ret": "Void",
+			"name": "cacheFrames",
+			"args": [
+				{
+					"name": "frames",
+					"type": "FlxFramesCollection",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "FlxFramesCollection",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function destroy() {\r\n\t\tfor(g in cachedGraphics) {\r\n\t\t\tg.destroyOnNoUse = true;\r\n\t\t\tg.decrementUseCount();\r\n\t\t}\r\n\t\tgraphic = null;\r\n\t\tsuper.destroy();\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "draw",
-			"args": [],
-			"ret": "Void",
-			"isStatic": false,
-			"isInline": false,
-			"src": "public override function draw() {\r\n\t\twhile (nonRenderedCachedGraphics.length > 0) {\r\n\t\t\tloadGraphic(nonRenderedCachedGraphics.shift());\r\n\t\t\tdrawComplex(FlxG.camera);\r\n\t\t}\r\n\t}",
-			"doc": null,
+			"src": "public function cacheFrames(frames:FlxFramesCollection):FlxFramesCollection {\r\n\t\tif (frames != null) {\r\n\t\t\t@:privateAccess\r\n\t\t\tif (frames is FlxAtlasFrames) for (graphic in cast(frames, FlxAtlasFrames).usedGraphics) cacheGraphic(graphic);\r\n\t\t\tcacheGraphic(frames.parent);\r\n\t\t}\r\n\t\treturn frames;\r\n\t}",
+			"doc": {
+				"text": "Caches a frames.",
+				"params": {
+					"frames": "The FlxFramesCollection"
+				},
+				"returns": "FlxFramesCollection",
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		}
 	]

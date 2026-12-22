@@ -1,0 +1,58 @@
+{
+	"kind": "typedef",
+	"name": "WeekCharacter",
+	"pkg": "funkin.backend.week",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "xml",
+			"type": "Access",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "name",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "spritePath",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "scale",
+			"type": "Float",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "offset",
+			"type": "FlxPoint",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

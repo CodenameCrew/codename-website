@@ -1,0 +1,9 @@
+{
+	"kind": "typedef",
+	"name": "ReadCallback",
+	"pkg": "funkin.backend.utils",
+	"doc": null,
+	"meta": [],
+	"fields": [],
+	"alias": "Int->Int->Void"
+}

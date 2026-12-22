@@ -1,0 +1,62 @@
+{
+	"kind": "class",
+	"name": "InspectorGizmo",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "gizmoMode",
+			"type": "Int",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "show",
+			"args": [
+				{
+					"name": "objectData",
+					"type": "InspectorObject",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "object",
+					"type": "FlxObject",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "justChanged",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function show(objectData:InspectorObject, object:FlxObject, justChanged:Bool) {\r\n\t\tvar sprite:FlxSprite = cast object;\r\n\t\tvar drawList = ImGui.getBackgroundDrawList(ImGui.getMainViewport());\r\n\r\n\t\tif (justChanged) {\r\n\t\t\tpositionActive = false;\r\n\t\t\trotationActive = false;\r\n\t\t\tscaleActive = false;\r\n\t\t}\r\n\r\n\t\tvar camera = prepareObjectCamera(objectData, object);\r\n\t\tvar bounds = object.getScreenPosition(null, camera);\r\n\t\tvar position = bounds.clone();\r\n\t\tvar origin = bounds.clone();\r\n\t\tif (sprite != null) {\r\n\t\t\tbounds.subtractPoint(sprite.offset);\r\n\t\t\torigin.addPoint(sprite.origin);\r\n\t\t}\r\n\t\ttransformFlxPointOntoCamera(bounds, camera);\r\n\t\ttransformFlxPointToWindowSpace(bounds);\r\n\t\ttransformFlxPointOntoCamera(position, camera);\r\n\t\ttransformFlxPointToWindowSpace(position);\r\n\t\ttransformFlxPointOntoCamera(origin, camera);\r\n\t\ttransformFlxPointToWindowSpace(origin);\r\n\r\n\t\tif (sprite == null)\r\n\t\t{\r\n\t\t\tvar x = bounds.x;\r\n\t\t\tvar y = bounds.y;\r\n\t\t\tvar right = x + (object.width * camera.zoom);\r\n\t\t\tvar bottom = y + (object.height * camera.zoom);\r\n\t\t\t/*var minX = Lib.application.window.x + FlxG.scaleMode.offset.x;\r\n\t\t\tvar minY = Lib.application.window.y + FlxG.scaleMode.offset.y;\r\n\t\t\tvar maxX = Lib.application.window.x + FlxG.scaleMode.offset.x + FlxG.scaleMode.gameSize.x;\r\n\t\t\tvar maxY = Lib.application.window.y + FlxG.scaleMode.offset.y + FlxG.scaleMode.gameSize.y;\r\n\t\t\t\r\n\t\t\tif (x < minX) x = minX;\r\n\t\t\tif (y < minY) y = minY;\r\n\t\t\tif (right > maxX) right = maxX;\r\n\t\t\tif (bottom > maxY) bottom = maxY;*/\r\n\t\t\tdrawList.addRect([x, y, right, bottom], 0xFFB922F5, 0, 4);\r\n\t\t}\r\n\t\telse\r\n\t\t{\r\n\t\t\tif (sprite.frame != null) {\r\n\t\t\t\t@:privateAccess\r\n\t\t\t\tvar matrix:FlxMatrix = sprite._matrix;\r\n\r\n\t\t\t\tvar pointTL = FlxPoint.get(0, 0);\r\n\t\t\t\tvar pointTR = FlxPoint.get(0 + sprite.frame.frame.width, 0);\r\n\t\t\t\tvar pointBL = FlxPoint.get(0, 0 + sprite.frame.frame.height);\r\n\t\t\t\tvar pointBR = FlxPoint.get(0 + sprite.frame.frame.width, 0 + sprite.frame.frame.height);\r\n\t\t\t\t\r\n\t\t\t\tpointTL = pointTL.transform(matrix);\r\n\t\t\t\tpointTR = pointTR.transform(matrix);\r\n\t\t\t\tpointBL = pointBL.transform(matrix);\r\n\t\t\t\tpointBR = pointBR.transform(matrix);\r\n\t\t\t\ttransformFlxPointOntoCamera(pointTL, camera);\r\n\t\t\t\ttransformFlxPointOntoCamera(pointTR, camera);\r\n\t\t\t\ttransformFlxPointOntoCamera(pointBL, camera);\r\n\t\t\t\ttransformFlxPointOntoCamera(pointBR, camera);\r\n\t\t\t\ttransformFlxPointToWindowSpace(pointTL);\r\n\t\t\t\ttransformFlxPointToWindowSpace(pointTR);\r\n\t\t\t\ttransformFlxPointToWindowSpace(pointBL);\r\n\t\t\t\ttransformFlxPointToWindowSpace(pointBR);\r\n\t\t\t\tdrawList.addQuad([pointTL.x, pointTL.y, pointTR.x, pointTR.y, pointBR.x, pointBR.y, pointBL.x, pointBL.y], 0xFFB922F5, 4);\r\n\r\n\t\t\t\tpointTL.put();\r\n\t\t\t\tpointTR.put();\r\n\t\t\t\tpointBL.put();\r\n\t\t\t\tpointBR.put();\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.Q)) gizmoMode = -1;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.W)) gizmoMode = 0;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.E)) gizmoMode = 1;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.R)) gizmoMode = 2;\r\n\r\n\t\tif (gizmoMode > -1) {\r\n\t\t\tvar windowX = position.x-(size/2);\r\n\t\t\tvar windowY = position.y-(size/2);\r\n\t\t\tImGui.setNextWindowPos(windowX, windowY);\r\n\t\t\tImGui.setNextWindowSize(size, size);\r\n\t\t\tvar flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing;\r\n\t\t\tif ((ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) == 0 || lastViewportID == ImGui.getMainViewport().id) {\r\n\t\t\t\tflags |= ImGuiWindowFlags.NoBackground;\r\n\t\t\t\tImGui.setNextWindowBGAlpha(0);\r\n\t\t\t}\r\n\t\t\tImGui.begin(\"2dGizmo\", null, flags);\r\n\t\t\tif ((ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) != 0) lastViewportID = ImGui.getWindowViewport().id;\r\n\t\t\t\r\n\t\t\tif (gizmoMode == 0) {\r\n\t\t\t\tshowPositionGizmo(object, position);\r\n\t\t\t} else if (gizmoMode == 1) {\r\n\t\t\t\tshowRotationGizmo(object, position);\r\n\t\t\t} else if (gizmoMode == 2 && sprite != null) {\r\n\t\t\t\tshowScaleGizmo(sprite, position);\r\n\t\t\t}\r\n\r\n\t\t\tImGui.end();\t\r\n\t\t}\r\n\t\t\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:privateAccess",
+				"@:privateAccess"
+			]
+		}
+	]
+}

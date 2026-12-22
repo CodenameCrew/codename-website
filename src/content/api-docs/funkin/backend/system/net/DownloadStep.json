@@ -1,0 +1,36 @@
+{
+	"kind": "enum abstract",
+	"name": "DownloadStep",
+	"pkg": "funkin.backend.system.net",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "PREPARING",
+			"type": "DownloadStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "DOWNLOADING",
+			"type": "DownloadStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "COMPLETE",
+			"type": "DownloadStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

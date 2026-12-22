@@ -203,7 +203,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function loadCustomControls() {\r\n\t\tvar xmlPath = Paths.xml(\"config/controls\");\r\n\t\tfor(source in [funkin.backend.assets.AssetSource.SOURCE, funkin.backend.assets.AssetSource.MODS]) {\r\n\t\t\tif (Paths.assetsTree.existsSpecific(xmlPath, \"TEXT\", source)) {\r\n\t\t\t\tvar access:Access = null;\r\n\t\t\t\ttry {\r\n\t\t\t\t\taccess = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(xmlPath, \"TEXT\", source)).firstElement());\r\n\t\t\t\t} catch(e) {\r\n\t\t\t\t\tLogs.trace('Error while parsing controls.xml: ${Std.string(e)}', ERROR);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif (access != null) {\r\n\t\t\t\t\tparseControlsXml(access);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}",
+			"src": "public static function loadCustomControls() {\r\n\t\tvar filePaths:Array<String> = [];\r\n\t\tfor (modName in ModsFolder.getLoadedMods()) {\r\n\t\t\tvar folder = Paths.xml('config/controls/LIB_$modName');\r\n\r\n\t\t\tif (Assets.exists(folder)) filePaths.push(folder);\r\n\t\t}\r\n\t\tfor(source in filePaths) {\r\n\t\t\tif (Paths.assetsTree.existsSpecific(source, \"TEXT\")) {\r\n\t\t\t\tvar access:Access = null;\r\n\t\t\t\ttry {\r\n\t\t\t\t\taccess = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(source, \"TEXT\")).firstElement());\r\n\t\t\t\t} catch(e) {\r\n\t\t\t\t\tLogs.trace('Error while parsing controls.xml: ${Std.string(e)}', ERROR);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif (access != null) {\r\n\t\t\t\t\tparseControlsXml(access);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

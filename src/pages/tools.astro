@@ -1,4 +1,5 @@
 ---
+import { siteBase } from '../utils/url';
 import Page from '../components/Page.astro';
 ---
 <Page title="Tools" desc="A variety of tools to help with mod development.">
@@ -33,14 +34,14 @@ import Page from '../components/Page.astro';
                         url: 'psych-char-converter/'
                     }
                 ].map((a) => (
-                    <a href={(a.url.startsWith('http')?import.meta.env.BASE_URL:'')+a.url} style="text-decoration: none;">
+                    <a href={a.url} style="text-decoration: none;">
                     <div class="subpanel"
                     style="
                     border: 2px solid #fff3; text-align: left; color: var(--text-color);
                     ">
                         {
                             (a.url.startsWith('http')) && (
-                                <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/external.svg"} width="20" style="float: right;"/>
+                                <img src={siteBase+'/'+"img/icons/external.svg"} width="20" style="float: right;"/>
                             )
                         }
                         <h3 style="margin-top: 0;">{a.name}</h3>

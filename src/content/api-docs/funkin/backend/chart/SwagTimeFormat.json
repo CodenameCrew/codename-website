@@ -4,5 +4,33 @@
 	"pkg": "funkin.backend.chart",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "TICKS",
+			"type": "SwagTimeFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FLOAT",
+			"type": "SwagTimeFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MILLISECONDS",
+			"type": "SwagTimeFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

@@ -12,7 +12,54 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "#end\r\n\t\r\n\tpublic override function switchState() {\r\n\t\tsuper.switchState();\r\n\t\t// draw once to put all images in gpu then put the last update time to now to prevent lag spikes or whatever\r\n\t\tdraw();\r\n\t\tticks = getTicks();\r\n\t\tskipNextTickUpdate = true;\r\n\t}",
+			"src": "//fake autopause\r\n\r\n\tpublic override function switchState() {\r\n\t\tsuper.switchState();\r\n\t\t// draw once to put all images in gpu then put the last update time to now to prevent lag spikes or whatever\r\n\t\tdraw();\r\n\t\tticks = getTicks();\r\n\t\tskipNextTickUpdate = true;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "onFocus",
+			"args": [
+				{
+					"name": "_",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function onFocus(_):Void {\r\n\t\tif (manualPause) return;\r\n\t\tsuper.onFocus(_);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "onFocusLost",
+			"args": [
+				{
+					"name": "event",
+					"type": "Event",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function onFocusLost(event:Event):Void {\r\n\t\tif (manualPause) return;\r\n\t\tsuper.onFocusLost(event);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "toggleManualPause",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function toggleManualPause() {\r\n\t\tvar prevAutoPause = FlxG.autoPause;\r\n\t\tFlxG.autoPause = true;\r\n\r\n\t\tif (!manualPause) {\r\n\t\t\tonFocusLost(null);\r\n\t\t\tmanualPause = true;\r\n\t\t} else {\r\n\t\t\tmanualPause = false;\r\n\t\t\tonFocus(null);\r\n\t\t}\r\n\t\tFlxG.autoPause = prevAutoPause;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

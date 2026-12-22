@@ -1,0 +1,95 @@
+{
+	"kind": "typedef",
+	"name": "SwagPlayData",
+	"pkg": "funkin.backend.chart",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "songVariations",
+			"type": "Array<String>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "difficulties",
+			"type": "Array<String>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "characters",
+			"type": "SwagCharactersList",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "stage",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "noteStyle",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ratings",
+			"type": "Dynamic",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "album",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "previewStart",
+			"type": "Int",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "previewEnd",
+			"type": "Int",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

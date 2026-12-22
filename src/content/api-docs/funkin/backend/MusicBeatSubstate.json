@@ -262,7 +262,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function tryUpdate(elapsed:Float):Void\r\n\t{\r\n\t\tif (persistentUpdate || subState == null) {\r\n\t\t\tcall(\"preUpdate\", [elapsed]);\r\n\t\t\tupdate(elapsed);\r\n\t\t\tcall(\"postUpdate\", [elapsed]);\r\n\t\t}\r\n\r\n\t\t// if (subState == null && (MusicBeatState.ALLOW_DEV_RELOAD && controls.DEV_RELOAD)) {\r\n\t\t// \tLogs.trace(\"Reloading Current SubState...\", INFO, YELLOW);\r\n\t\t// \tvar test = Type.createInstance(Type.getClass(this), [this.scriptsAllowed, this.scriptName]);\r\n\t\t// \tparent.openSubState(test);\r\n\t\t// }\r\n\r\n\t\tif (_requestSubStateReset) {\r\n\t\t\t_requestSubStateReset = false;\r\n\t\t\tresetSubState();\r\n\t\t}\r\n\r\n\t\tif (subState != null)\r\n\t\t\tsubState.tryUpdate(elapsed);\r\n\t}",
+			"src": "public override function tryUpdate(elapsed:Float):Void\r\n\t{\r\n\t\tif (persistentUpdate || subState == null) {\r\n\t\t\tcallOne(\"preUpdate\", elapsed);\r\n\t\t\tupdate(elapsed);\r\n\t\t\tcallOne(\"postUpdate\", elapsed);\r\n\t\t}\r\n\r\n\t\t// if (subState == null && (MusicBeatState.ALLOW_DEV_RELOAD && controls.DEV_RELOAD)) {\r\n\t\t// \tLogs.trace(\"Reloading Current SubState...\", INFO, YELLOW);\r\n\t\t// \tvar test = Type.createInstance(Type.getClass(this), [this.scriptsAllowed, this.scriptName]);\r\n\t\t// \tparent.openSubState(test);\r\n\t\t// }\r\n\r\n\t\tif (_requestSubStateReset) {\r\n\t\t\t_requestSubStateReset = false;\r\n\t\t\tresetSubState();\r\n\t\t}\r\n\r\n\t\tif (subState != null)\r\n\t\t\tsubState.tryUpdate(elapsed);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -309,12 +309,56 @@
 		},
 		{
 			"kind": "function",
-			"name": "event",
-			"args": [],
-			"ret": "Void",
+			"name": "callOne",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "arg",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "defaultVal",
+					"type": "Dynamic",
+					"optional": true,
+					"def": null
+				}
+			],
+			"ret": "Dynamic",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function event<T:CancellableEvent>(name:String, event:T):T {\r\n\t\tif(stateScripts != null)\r\n\t\t\tstateScripts.call(name, [event]);\r\n\t\treturn event;\r\n\t}\r\n\r\n\toverride function update(elapsed:Float)\r\n\t{\r\n\t\tcall(\"update\", [elapsed]);\r\n\t\tsuper.update(elapsed);\r\n\t}\r\n\r\n\t@:dox(hide) public function stepHit(curStep:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).stepHit(curStep);\r\n\t\tcall(\"stepHit\", [curStep]);\r\n\t}\r\n\r\n\t@:dox(hide) public function beatHit(curBeat:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).beatHit(curBeat);\r\n\t\tcall(\"beatHit\", [curBeat]);\r\n\t}\r\n\r\n\t@:dox(hide) public function measureHit(curMeasure:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).measureHit(curMeasure);\r\n\t\tcall(\"measureHit\", [curMeasure]);\r\n\t}\r\n\r\n\t/**\r\n\t * Shortcut to `FlxMath.lerp` or `CoolUtil.lerp`, depending on `fpsSensitive`\r\n\t * @param v1 Value 1\r\n\t * @param v2 Value 2\r\n\t * @param ratio Ratio\r\n\t * @param fpsSensitive Whenever the ratio should not be adjusted to run at the same speed independent of framerate.\r\n\t */\r\n\tpublic function lerp(v1:Float, v2:Float, ratio:Float, fpsSensitive:Bool = false) {\r\n\t\tif (fpsSensitive)\r\n\t\t\treturn FlxMath.lerp(v1, v2, ratio);\r\n\t\telse\r\n\t\t\treturn CoolUtil.fpsLerp(v1, v2, ratio);\r\n\t}\r\n\r\n\t/**\r\n\t * SCRIPTING STUFF\r\n\t */\r\n\tpublic override function openSubState(subState:FlxSubState) {\r\n\t\tvar e = event(\"onOpenSubState\", EventManager.get(StateEvent).recycle(subState));\r\n\t\tif (!e.cancelled)\r\n\t\t\tsuper.openSubState(e.substate is FlxSubState ? cast e.substate : subState);\r\n\t}\r\n\r\n\tpublic override function closeSubState() {\r\n\t\tvar e = event(\"onCloseSubState\", EventManager.get(StateEvent).recycle(subState));\r\n\t\tif (!e.cancelled)\r\n\t\t\tsuper.closeSubState();\r\n\t}\r\n\r\n\tpublic override function onResize(w:Int, h:Int) {\r\n\t\tsuper.onResize(w, h);\r\n\t\tevent(\"onResize\", EventManager.get(ResizeEvent).recycle(w, h, null, null));\r\n\t}\r\n\r\n\tpublic override function destroy() {\r\n\t\tsuper.destroy();\r\n\t\tcall(\"destroy\");\r\n\t\tstateScripts = FlxDestroyUtil.destroy(stateScripts);\r\n\t}\r\n\r\n\tpublic override function switchTo(nextState:FlxState) {\r\n\t\tvar e = event(\"onStateSwitch\", EventManager.get(StateEvent).recycle(nextState));\r\n\t\tif (e.cancelled)\r\n\t\t\treturn false;\r\n\t\treturn super.switchTo(e.substate);\r\n\t}\r\n\r\n\tpublic override function onFocus() {\r\n\t\tsuper.onFocus();\r\n\t\tcall(\"onFocus\");\r\n\t}\r\n\r\n\tpublic override function onFocusLost() {\r\n\t\tsuper.onFocusLost();\r\n\t\tcall(\"onFocusLost\");\r\n\t}\r\n\r\n\tpublic var parent:FlxState;",
+			"src": "public function callOne(name:String, arg:Dynamic, ?defaultVal:Dynamic):Dynamic {\r\n\t\t// calls the function on the assigned script with a single argument\r\n\t\tif(stateScripts != null)\r\n\t\t\treturn stateScripts.callOne(name, arg);\r\n\t\treturn defaultVal;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "event",
+			"typeParams": "T:CancellableEvent",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "event",
+					"type": "T",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "T",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function event<T:CancellableEvent>(name:String, event:T):T {\r\n\t\tif(stateScripts != null)\r\n\t\t\tstateScripts.event(name, event);\r\n\t\treturn event;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -332,7 +376,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "@:dox(hide) public function stepHit(curStep:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).stepHit(curStep);\r\n\t\tcall(\"stepHit\", [curStep]);\r\n\t}",
+			"src": "@:dox(hide) public function stepHit(curStep:Int):Void\r\n\t{\r\n\t\tif (__beatReceiversDirty || members.length != __lastMemberLength) __refreshBeatReceivers();\r\n\t\tfor(e in __beatReceivers) e.stepHit(curStep);\r\n\t\tcallOne(\"stepHit\", curStep);\r\n\t}",
 			"doc": null,
 			"meta": [
 				"@:dox(hide)"
@@ -352,7 +396,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "@:dox(hide) public function beatHit(curBeat:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).beatHit(curBeat);\r\n\t\tcall(\"beatHit\", [curBeat]);\r\n\t}",
+			"src": "@:dox(hide) public function beatHit(curBeat:Int):Void\r\n\t{\r\n\t\tif (__beatReceiversDirty || members.length != __lastMemberLength) __refreshBeatReceivers();\r\n\t\tfor(e in __beatReceivers) e.beatHit(curBeat);\r\n\t\tcallOne(\"beatHit\", curBeat);\r\n\t}",
 			"doc": null,
 			"meta": [
 				"@:dox(hide)"
@@ -372,7 +416,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "@:dox(hide) public function measureHit(curMeasure:Int):Void\r\n\t{\r\n\t\tfor(e in members) if (e is IBeatReceiver) ({var _:IBeatReceiver=cast e;_;}).measureHit(curMeasure);\r\n\t\tcall(\"measureHit\", [curMeasure]);\r\n\t}",
+			"src": "@:dox(hide) public function measureHit(curMeasure:Int):Void\r\n\t{\r\n\t\tif (__beatReceiversDirty || members.length != __lastMemberLength) __refreshBeatReceivers();\r\n\t\tfor(e in __beatReceivers) e.measureHit(curMeasure);\r\n\t\tcallOne(\"measureHit\", curMeasure);\r\n\t}",
 			"doc": null,
 			"meta": [
 				"@:dox(hide)"

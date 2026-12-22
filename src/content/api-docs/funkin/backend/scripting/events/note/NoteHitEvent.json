@@ -473,6 +473,21 @@
 			"meta": []
 		},
 		{
+			"kind": "var",
+			"name": "charsComboAnim",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whenever anybody with a combo anim for your combo ought to play it (think GF's \"combo50\" anim).",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "preventAnim",
 			"args": [],

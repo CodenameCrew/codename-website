@@ -3,9 +3,7 @@
 	"name": "AdvancedAppearanceOptions",
 	"pkg": "funkin.options.categories",
 	"doc": null,
-	"meta": [
-		"@:privateAccess"
-	],
+	"meta": [],
 	"fields": [
 		{
 			"kind": "function",

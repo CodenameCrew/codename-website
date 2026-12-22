@@ -4,5 +4,24 @@
 	"pkg": "funkin.options",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "function",
+			"name": "changeValue",
+			"args": [
+				{
+					"name": "change",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "function changeValue(change:Float):Void;",
+			"doc": null,
+			"meta": []
+		}
+	]
 }

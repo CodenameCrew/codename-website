@@ -535,6 +535,40 @@
 		},
 		{
 			"kind": "var",
+			"name": "FULLSCREEN",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:gamepad([])",
+				"@:justPressed(\"fullscreen\")"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "FULLSCREEN_HOLD",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:pressed(\"fullscreen\")"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "FULLSCREEN_R",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:justReleased(\"fullscreen\")"
+			]
+		},
+		{
+			"kind": "var",
 			"name": "DEV_ACCESS",
 			"type": "Bool",
 			"access": "get, set",
@@ -636,6 +670,41 @@
 			"doc": null,
 			"meta": [
 				"@:justReleased(\"dev-reload\")"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "DEV_INSPECTOR",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:devModeOnly",
+				"@:gamepad([])",
+				"@:justPressed(\"dev-inspector\")"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "DEV_INSPECTOR_HOLD",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:pressed(\"dev-inspector\")"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "DEV_INSPECTOR_R",
+			"type": "Bool",
+			"access": "get, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:justReleased(\"dev-inspector\")"
 			]
 		},
 		{

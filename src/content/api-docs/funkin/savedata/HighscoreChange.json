@@ -4,5 +4,22 @@
 	"pkg": "funkin.savedata",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "CCoopMode",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "COpponentMode",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

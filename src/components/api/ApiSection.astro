@@ -1,0 +1,40 @@
+---
+import ApiDoc from './ApiDoc.astro';
+import InlineCode from '../InlineCode.astro';
+import { deprecationMessage, fieldSignature, type ApiField } from '../../utils/api-docs';
+import { renderDocInline } from '../../utils/doc-markdown';
+
+interface Props {
+    title: string;
+    fields: ApiField[];
+    open?: boolean;
+}
+
+const { title, fields, open = false } = Astro.props;
+---
+{fields.length > 0 && (
+    <details open={open}>
+        <summary><b>{title}</b><span class="api-count">{fields.length}</span></summary>
+        {fields.map((field) => {
+            const deprecation = deprecationMessage(field);
+            const signature = fieldSignature(field);
+            return (
+                <div id={field.name} class:list={['api-member', { deprecated: deprecation !== null }]}>
+                    {deprecation === null ? (
+                        <InlineCode lang="haxe" code={signature}/>
+                    ) : (
+                        <code class="token tag">{signature}</code>
+                        <p class="api-deprecation" set:html={renderDocInline(deprecation)}/>
+                    )}
+                    {field.doc && (
+                        <ApiDoc
+                            doc={field.doc}
+                            args={'args' in field ? field.args : undefined}
+                            ret={field.kind === 'function' ? field.ret : undefined}
+                        />
+                    )}
+                </div>
+            );
+        })}
+    </details>
+)}

@@ -3,7 +3,9 @@
 	"name": "WindowFunctions",
 	"pkg": "funkin.backend.utils",
 	"doc": null,
-	"meta": [],
+	"meta": [
+		"@:allow(funkin.backend.utils.AudioAnalyzer)"
+	],
 	"fields": [
 		{
 			"kind": "function",
@@ -37,7 +39,7 @@
 			"ret": "Float",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function hann(x:Float):Float\r\n\t\treturn 0.5 - 0.5 * FlxMath.fastCos(TWO_PI * x);",
+			"src": "public static inline function hann(x:Float):Float\r\n\t\treturn 0.5 - 0.5 * Math.cos(TWO_PI * x);",
 			"doc": null,
 			"meta": []
 		},
@@ -55,7 +57,7 @@
 			"ret": "Float",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function hamming(x:Float):Float\r\n\t\treturn 0.53836 - 0.46164 * FlxMath.fastCos(TWO_PI * x);",
+			"src": "public static inline function hamming(x:Float):Float\r\n\t\treturn 0.53836 - 0.46164 * Math.cos(TWO_PI * x);",
 			"doc": null,
 			"meta": []
 		},
@@ -73,7 +75,7 @@
 			"ret": "Float",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function blackmanNuttall(x:Float):Float\r\n\t\treturn 0.3635819 - 0.4891775 * FlxMath.fastCos(TWO_PI * x) + 0.1365995 * FlxMath.fastCos(FOUR_PI * x)\r\n\t\t\t- 0.0106411 * FlxMath.fastCos(SIX_PI * x);",
+			"src": "public static inline function blackmanNuttall(x:Float):Float\r\n\t\treturn 0.3635819 - 0.4891775 * Math.cos(TWO_PI * x) + 0.1365995 * Math.cos(FOUR_PI * x)\r\n\t\t\t- 0.0106411 * Math.cos(SIX_PI * x);",
 			"doc": null,
 			"meta": []
 		},
@@ -91,7 +93,7 @@
 			"ret": "Float",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function blackmanHarris(x:Float):Float\r\n\t\treturn 0.4243801 - 0.4973406 * FlxMath.fastCos(TWO_PI * x) + 0.0782793 * FlxMath.fastCos(FOUR_PI * x);",
+			"src": "public static inline function blackmanHarris(x:Float):Float\r\n\t\treturn 0.4243801 - 0.4973406 * Math.cos(TWO_PI * x) + 0.0782793 * Math.cos(FOUR_PI * x);",
 			"doc": null,
 			"meta": []
 		},
@@ -109,7 +111,7 @@
 			"ret": "Float",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function flatTop(x:Float):Float\r\n\t\treturn 0.21557895 - 0.41663158 * FlxMath.fastCos(TWO_PI * x) + 0.277263158 * FlxMath.fastCos(FOUR_PI * x)\r\n\t\t\t+ 0.083578947 * FlxMath.fastCos(SIX_PI * x) + 0.006947368 * FlxMath.fastCos(EIGHT_PI * x);",
+			"src": "public static inline function flatTop(x:Float):Float\r\n\t\treturn 0.21557895 - 0.41663158 * Math.cos(TWO_PI * x) + 0.277263158 * Math.cos(FOUR_PI * x)\r\n\t\t\t+ 0.083578947 * Math.cos(SIX_PI * x) + 0.006947368 * Math.cos(EIGHT_PI * x);",
 			"doc": null,
 			"meta": []
 		}

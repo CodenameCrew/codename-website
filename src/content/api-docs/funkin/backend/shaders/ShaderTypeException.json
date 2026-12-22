@@ -1,0 +1,39 @@
+{
+	"kind": "class",
+	"name": "ShaderTypeException",
+	"pkg": "funkin.backend.shaders",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "has",
+					"type": "Class<Dynamic>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "want",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(name:String, has:Class<Dynamic>, want:Dynamic) {\r\n\t\tthis.has = has;\r\n\t\tthis.want = want;\r\n\t\tthis.name = name;\r\n\t\tsuper('ShaderTypeException - Tried to set the shader uniform \"${name}\" as a ${Type.getClassName(has)}, but the shader uniform is a ${Std.string(want)}.');\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

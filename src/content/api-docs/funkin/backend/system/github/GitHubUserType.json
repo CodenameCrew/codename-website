@@ -4,5 +4,24 @@
 	"pkg": "funkin.backend.system.github",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "USER",
+			"type": "GitHubUserType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ORGANIZATION",
+			"type": "GitHubUserType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

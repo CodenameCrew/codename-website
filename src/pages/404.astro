@@ -1,9 +1,10 @@
 ---
+import { siteBase } from '../utils/url';
 import Page from '../components/Page.astro';
 ---
 <Page title="Page Not Found" desc=":(">
     <div class="panel" style="text-align: center; width: fit-content; margin: auto;">
-        <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/codename-animated-icon.webp"} alt="Codename Engine" height="150" />
+        <img src={siteBase+'/'+"img/codename-animated-icon.webp"} alt="Codename Engine" height="150" />
         <br/>
         <br/>
         The page you were trying to access does not exist.

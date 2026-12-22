@@ -24,28 +24,25 @@
 			"meta": []
 		},
 		{
-			"kind": "var",
+			"kind": "final",
 			"name": "typeOfField",
 			"type": "Type.ValueType",
-			"access": "",
 			"isStatic": false,
 			"doc": null,
 			"meta": []
 		},
 		{
-			"kind": "var",
+			"kind": "final",
 			"name": "isCustom",
 			"type": "Bool",
-			"access": "",
 			"isStatic": false,
 			"doc": null,
 			"meta": []
 		},
 		{
-			"kind": "var",
+			"kind": "final",
 			"name": "custom",
 			"type": "hscript.IHScriptCustomBehaviour",
-			"access": "",
 			"isStatic": false,
 			"doc": null,
 			"meta": []
@@ -70,7 +67,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "#end\r\n\r\n\tpublic function new(object:Dynamic, field:OneOfTwo<String, Int>) {\r\n\t\tthis.object = object;\r\n\t\tthis.field = field;\r\n\t\t#if hscript_improved\r\n\t\tif (object is hscript.IHScriptCustomBehaviour)\r\n\t\t{\r\n\t\t\tisCustom = true;\r\n\t\t\tcustom = cast object;\r\n\t\t}\r\n\t\t#end\r\n\r\n\t\ttypeOfField = Type.typeof(field);\r\n\t}",
+			"src": "#end\r\n\r\n\tpublic function new(object:Dynamic, field:OneOfTwo<String, Int>) {\r\n\t\tthis.object = object;\r\n\t\tthis.field = field;\r\n\t\t#if hscript_improved\r\n\t\tisCustom = object is hscript.IHScriptCustomBehaviour;\r\n\t\tcustom = isCustom ? cast object : null;\r\n\t\t#end\r\n\r\n\t\ttypeOfField = Type.typeof(field);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

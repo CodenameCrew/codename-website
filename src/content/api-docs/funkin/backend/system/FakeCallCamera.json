@@ -6,9 +6,10 @@
 	"meta": [],
 	"fields": [
 		{
-			"kind": "final",
+			"kind": "var",
 			"name": "instance",
-			"type": "Dynamic",
+			"type": "FakeCallCamera",
+			"access": "",
 			"isStatic": true,
 			"doc": null,
 			"meta": []

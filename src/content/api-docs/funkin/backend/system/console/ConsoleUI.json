@@ -1,0 +1,156 @@
+{
+	"kind": "class",
+	"name": "ConsoleUI",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "instance",
+			"type": "ConsoleUI",
+			"access": "default, null",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "uiVisible",
+			"type": "Bool",
+			"access": "get, never",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "init",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "#end\r\n\r\n\tpublic static function init() {\r\n\t\tConsoleUI.instance = new ConsoleUI();\r\n\t\t#if IMGUI_ENABLED\r\n\t\tImGuiHandler.instance.addCallback(ConsoleUI.instance.displayUI);\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {\r\n\t\t#if IMGUI_ENABLED\r\n\t\tstyle = ImGui.getStyle();\r\n\t\tconsoleInputTextCallback = new ImGuiInputTextCallback(onInputTextCallback);\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "toggleUI",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function toggleUI() {\r\n\t\t#if IMGUI_ENABLED\r\n\t\tactive = !active;\r\n\r\n\t\tif (active) {\r\n\t\t\tloadSettings();\r\n\t\t\tforceFocusTextInput = true;\r\n\t\t\tif (consoleHscript == null) consoleHscript = new ConsoleHscript();\r\n\t\t} else {\r\n\t\t\tImGui.setKeyboardFocusHere(0);\r\n\t\t}\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "toggleInspector",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function toggleInspector() {\r\n\t\t#if IMGUI_ENABLED\r\n\t\tinspectorActive = !inspectorActive;\r\n\t\tif (inspectorActive) {\r\n\t\t\tif (consoleHscript == null) consoleHscript = new ConsoleHscript();\r\n\t\t\tif (consoleInspector == null) consoleInspector = new ConsoleInspector(consoleHscript);\r\n\t\t}\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "consoleColors",
+			"type": "Map<ConsoleColor, ImGuiFloat3Ptr>",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "consoleColorToImColor",
+			"args": [
+				{
+					"name": "color",
+					"type": "ConsoleColor",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function consoleColorToImColor(color:ConsoleColor) {\r\n\t\treturn (consoleColors.get(color) ?? consoleColors.get(WHITE)).toImColor();\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "displayUI",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function displayUI() {\r\n\t\t#if IMGUI_ENABLED\r\n\t\tif (!Options.devMode) {\r\n\t\t\tif (active) toggleUI();\r\n\t\t\tif (inspectorActive) toggleInspector();\r\n\t\t\treturn;\r\n\t\t}\r\n\t\t\r\n\t\tvar toggled:Bool = false;\r\n\t\tif (!Options.useNativeConsole) {\r\n\t\t\tfor (key in Options.SOLO_DEV_CONSOLE) {\r\n\t\t\t\tif (!key.isNamedImGuiKey()) continue; //prevent imgui assert if key == FlxKey.NONE\r\n\t\t\t\tif (ImGui.isKeyPressed(key.toImGuiKey(), false)) toggled = true;\r\n\t\t\t}\r\n\t\t}\r\n\t\tif (toggled) toggleUI();\r\n\r\n\t\tvar toggledInspector:Bool = false;\r\n\t\tfor (key in Options.SOLO_DEV_INSPECTOR) {\r\n\t\t\tif (!key.isNamedImGuiKey()) continue;\r\n\t\t\tif (ImGui.isKeyPressed(key.toImGuiKey(), false)) toggledInspector = true;\r\n\t\t}\r\n\t\tif (toggledInspector) toggleInspector();\r\n\t\tif (inspectorActive) consoleInspector.displayUI();\r\n\r\n\t\tif (!active) return;\r\n\r\n\t\tif (settingsOpen.value) {\r\n\t\t\tImGui.setNextWindowPos(ImGuiUtil.getWindowSpaceX() + Lib.application.window.width - 240, ImGuiUtil.getWindowSpaceY(), ImGuiCond.FirstUseEver);\r\n\t\t\tImGui.setNextWindowSize(240, 405, ImGuiCond.FirstUseEver);\r\n\t\t\tif (ImGui.begin(\"Console Settings\", settingsOpen, 0)) {\r\n\t\t\t\tif (ImGui.button(\"Open Style Editor\")) {\r\n\t\t\t\t\tstylesOpen.value = !stylesOpen.value;\r\n\t\t\t\t}\r\n\t\t\t\t//ImGui.checkbox(\"Count duplicated output##Console Settings\", countDuplicatedOutput); ImGui.setItemTooltip(\"Toggles if duplicated logs add a counter instead of displaying again\");\r\n\t\t\t\tImGui.separatorText(\"Log Filter:\");\r\n\t\t\t\tImGui.checkbox(\"Time##Console Settings\", timeFilter); ImGui.setItemTooltip(\"Toggles if timestamp shows in each log\");\r\n\t\t\t\tImGui.checkbox(\"Type##Console Settings\", typeFilter); ImGui.setItemTooltip(\"Toggles if the type shows in each log\");\r\n\t\t\t\tImGui.separator();\r\n\t\t\t\tImGui.checkbox(\"Info##Console Settings\", infoFilter); ImGui.setItemTooltip(\"Toggles if info logs show\");\r\n\t\t\t\tImGui.checkbox(\"Warning##Console Settings\", warningFilter); ImGui.setItemTooltip(\"Toggles if warning logs show\");\r\n\t\t\t\tImGui.checkbox(\"Error##Console Settings\", errorFilter); ImGui.setItemTooltip(\"Toggles if error logs show\");\r\n\t\t\t\tImGui.checkbox(\"Trace##Console Settings\", traceFilter); ImGui.setItemTooltip(\"Toggles if trace logs show\");\r\n\t\t\t\tImGui.checkbox(\"Verbose##Console Settings\", verboseFilter); ImGui.setItemTooltip(\"Toggles if verbose logs show\");\r\n\t\t\t\tImGui.separatorText(\"Search Filter:\");\r\n\t\t\t\tImGui.checkbox(\"Commands##Console Settings\", commandsFilter); ImGui.setItemTooltip(\"Toggles if commands show in the autofill\");\r\n\t\t\t\tImGui.checkbox(\"Classes##Console Settings\", hscriptClassFilter); ImGui.setItemTooltip(\"Toggles if classes show in the autofill\");\r\n\t\t\t\tImGui.checkbox(\"Functions##Console Settings\", hscriptFunctionFilter); ImGui.setItemTooltip(\"Toggles if functions show in the autofill\");\r\n\t\t\t\tImGui.checkbox(\"Basic Types##Console Settings\", hscriptBasicTypesFilter); ImGui.setItemTooltip(\"Toggles if basic types (Int, Float, String) show in the autofill\");\r\n\t\t\t\tImGui.checkbox(\"Objects##Console Settings\", hscriptObjectsFilter); ImGui.setItemTooltip(\"Toggles if objects show in the autofill\");\r\n\t\t\t\tImGui.checkbox(\"Script Variables##Console Settings\", hscriptScriptsFilter); ImGui.setItemTooltip(\"Toggles if script variables show in the autofill\");\r\n\t\t\t}\r\n\t\t\tImGui.end();\r\n\t\t\tsaveSettings();\r\n\t\t}\r\n\r\n\t\tif (stylesOpen.value) {\r\n\t\t\tif (ImGui.begin(\"Style Editor\")) {\r\n\t\t\t\tImGui.textWrapped(\"THIS WILL NOT SAVE !!! (yet)\");\r\n\t\t\t\tImGui.textWrapped(\"Expect cool stuff to share with people once you're able to save though\");\r\n\t\t\t\tImGui.separator();\r\n\t\t\t\tImGui.separatorText(\"Console Colors\");\r\n\t\t\t\tImGui.colorEdit3(\"Input BG Color##Style Editor\", CONSOLE_BG_COLOR, ImGuiColorEditFlags.NoInputs);\r\n\t\t\t\tImGui.colorEdit3(\"Search Highlight##Style Editor\", SEARCH_HIGHLIGHT_COLOR, ImGuiColorEditFlags.NoInputs);\r\n\t\t\t\tImGui.colorEdit3(\"Search Selection##Style Editor\", SEARCH_SELECTED_COLOR, ImGuiColorEditFlags.NoInputs);\r\n\t\t\t\tImGui.colorEdit3(\"Search Description##Style Editor\", SEARCH_DESC_COLOR, ImGuiColorEditFlags.NoInputs);\r\n\t\t\t\tImGui.colorEdit3(\"Search Arguments##Style Editor\", SEARCH_ARGS_COLOR, ImGuiColorEditFlags.NoInputs);\r\n\t\t\t\tImGui.separatorText(\"Text Colors\");\r\n\t\t\t\tfor (x => i in CONSOLE_COLOR_ORDER) {\r\n\t\t\t\t\tImGui.colorEdit3('Text Color #${x+1}##Text Colors', consoleColors[i], ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoLabel);\r\n\t\t\t\t\tif ((x + 1) % Std.int(CONSOLE_COLOR_ORDER.length / 2) != 0) ImGui.sameLine(0, 2);\r\n\t\t\t\t}\r\n\t\t\t\tImGui.showStyleEditor();\r\n\t\t\t}\r\n\t\t\tImGui.end();\r\n\t\t}\r\n\r\n\t\tImGui.setNextWindowPos(ImGuiUtil.getWindowSpaceX(), ImGuiUtil.getWindowSpaceY() + (Lib.application.window.height-250), ImGuiCond.FirstUseEver);\r\n\t\tImGui.setNextWindowSize(Lib.application.window.width, 250, ImGuiCond.FirstUseEver);\r\n\t\tImGui.setNextWindowDockID(0, ImGuiCond.FirstUseEver);\r\n\t\tif (ImGui.begin(\"Console\", null, ImGuiWindowFlags.NoScrollbar)) {\r\n\t\t\tdisplayOutput();\r\n\t\t\tImGui.separator();\r\n\t\t\tdisplayInput();\r\n\t\t}\r\n\t\tImGui.end();\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "buildLogLines",
+			"args": [
+				{
+					"name": "log",
+					"type": "Array<LogText>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "times",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Array<ConsoleLine>",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function buildLogLines(log:Array<LogText>, times:Int):Array<ConsoleLine> {\r\n\t\tvar lines:Array<ConsoleLine> = [];\r\n\t\tvar current:ConsoleLine = {segs: [], plain: \"\"};\r\n\t\tlines.push(current);\r\n\r\n\t\tvar skipTime = !timeFilter.value;\r\n\t\tvar skipType = !typeFilter.value;\r\n\r\n\t\tfor (textIndex => t in log) {\r\n\t\t\tif (skipTime && skipType && textIndex <= 4) continue;\r\n\t\t\tif (skipTime && (textIndex == 1 || textIndex == 2)) continue;\r\n\t\t\tif (skipType && (textIndex == 2 || textIndex == 3)) continue;\r\n\r\n\t\t\tvar segText = t.text;\r\n\t\t\tif (skipTime && textIndex == 0) segText = \"[\";\r\n\t\t\telse if (skipType && textIndex == 4) segText = \"  ] \";\r\n\r\n\t\t\tvar parts = segText.split(\"\\n\");\r\n\t\t\tfor (partIndex in 0...parts.length) {\r\n\t\t\t\tif (partIndex > 0) { //newlines start a new display line\r\n\t\t\t\t\tcurrent = {segs: [], plain: \"\"};\r\n\t\t\t\t\tlines.push(current);\r\n\t\t\t\t}\r\n\t\t\t\tcurrent.segs.push({text: parts[partIndex], color: t.color});\r\n\t\t\t\tcurrent.plain += parts[partIndex];\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (countDuplicatedOutput.value && times > 1) {\r\n\t\t\tvar last = lines[lines.length-1];\r\n\t\t\tlast.segs.push({text: \"  (\"+times+\"x)\", color: LIGHTGRAY});\r\n\t\t\tlast.plain += \"  (\"+times+\"x)\";\r\n\t\t}\r\n\t\treturn lines;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getLogText",
+			"args": [
+				{
+					"name": "start",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "end",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "String",
+			"isStatic": false,
+			"isInline": false,
+			"src": "//collects the plain text of the visible lines from [start, end), end = -1 means everything\r\n\tpublic function getLogText(start:Int, end:Int):String {\r\n\t\tvar buffer = new StringBuf();\r\n\t\tvar lineIndex = 0;\r\n\t\tfor (entry in consoleOutput) {\r\n\t\t\tif (!isLogVisible(entry)) continue;\r\n\t\t\tvar lines = entry.lines;\r\n\t\t\tif (lines == null) continue; //not built yet, it will be on the next frame\r\n\t\t\tfor (line in lines) {\r\n\t\t\t\tif (lineIndex >= start && (end < 0 || lineIndex < end)) {\r\n\t\t\t\t\tbuffer.add(line.plain);\r\n\t\t\t\t\tbuffer.add(\"\\n\");\r\n\t\t\t\t}\r\n\t\t\t\tlineIndex++;\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn buffer.toString();\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -1,0 +1,10 @@
+{
+	"kind": "abstract",
+	"name": "ParentDisableable",
+	"pkg": "funkin.backend.utils",
+	"doc": null,
+	"meta": [
+		"@:privateAccess"
+	],
+	"fields": []
+}

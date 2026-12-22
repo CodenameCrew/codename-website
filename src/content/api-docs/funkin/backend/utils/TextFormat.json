@@ -1,0 +1,29 @@
+{
+	"kind": "typedef",
+	"name": "TextFormat",
+	"pkg": "funkin.backend.utils",
+	"doc": null,
+	"meta": [
+		"@:dox(hide)"
+	],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "text",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "format",
+			"type": "Dynamic",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

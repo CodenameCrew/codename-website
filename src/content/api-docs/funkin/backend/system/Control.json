@@ -4,5 +4,166 @@
 	"pkg": "funkin.backend.system",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "UP",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "LEFT",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "RIGHT",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "DOWN",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "NOTE_UP",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "NOTE_LEFT",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "NOTE_RIGHT",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "NOTE_DOWN",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "RESET",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "ACCEPT",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "BACK",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "PAUSE",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CHANGE_MODE",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "SWITCHMOD",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "FPS_COUNTER",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "FULLSCREEN",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "DEV_ACCESS",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "DEV_CONSOLE",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "DEV_RELOAD",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "DEV_INSPECTOR",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

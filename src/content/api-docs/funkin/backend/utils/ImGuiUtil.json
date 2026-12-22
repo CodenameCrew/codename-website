@@ -1,0 +1,67 @@
+{
+	"kind": "class",
+	"name": "ImGuiUtil",
+	"pkg": "funkin.backend.utils",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "toImGuiKey",
+			"args": [
+				{
+					"name": "key",
+					"type": "FlxKey",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "#if IMGUI_ENABLED\r\n\tpublic static function toImGuiKey(key:FlxKey) {\r\n\t\tswitch(key) {\r\n\t\t\tcase FlxKey.ANY: return ImGuiKey.None;\r\n\t\t\tcase FlxKey.NONE: return ImGuiKey.None;\r\n\t\t\tcase FlxKey.A: return ImGuiKey.A;\r\n\t\t\tcase FlxKey.B: return ImGuiKey.B;\r\n\t\t\tcase FlxKey.C: return ImGuiKey.C;\r\n\t\t\tcase FlxKey.D: return ImGuiKey.D;\r\n\t\t\tcase FlxKey.E: return ImGuiKey.E;\r\n\t\t\tcase FlxKey.F: return ImGuiKey.F;\r\n\t\t\tcase FlxKey.G: return ImGuiKey.G;\r\n\t\t\tcase FlxKey.H: return ImGuiKey.H;\r\n\t\t\tcase FlxKey.I: return ImGuiKey.I;\r\n\t\t\tcase FlxKey.J: return ImGuiKey.J;\r\n\t\t\tcase FlxKey.K: return ImGuiKey.K;\r\n\t\t\tcase FlxKey.L: return ImGuiKey.L;\r\n\t\t\tcase FlxKey.M: return ImGuiKey.M;\r\n\t\t\tcase FlxKey.N: return ImGuiKey.N;\r\n\t\t\tcase FlxKey.O: return ImGuiKey.O;\r\n\t\t\tcase FlxKey.P: return ImGuiKey.P;\r\n\t\t\tcase FlxKey.Q: return ImGuiKey.Q;\r\n\t\t\tcase FlxKey.R: return ImGuiKey.R;\r\n\t\t\tcase FlxKey.S: return ImGuiKey.S;\r\n\t\t\tcase FlxKey.T: return ImGuiKey.T;\r\n\t\t\tcase FlxKey.U: return ImGuiKey.U;\r\n\t\t\tcase FlxKey.V: return ImGuiKey.V;\r\n\t\t\tcase FlxKey.W: return ImGuiKey.W;\r\n\t\t\tcase FlxKey.X: return ImGuiKey.X;\r\n\t\t\tcase FlxKey.Y: return ImGuiKey.Y;\r\n\t\t\tcase FlxKey.Z: return ImGuiKey.Z;\r\n\t\t\tcase FlxKey.ZERO: return ImGuiKey._0;\r\n\t\t\tcase FlxKey.ONE: return ImGuiKey._1;\r\n\t\t\tcase FlxKey.TWO: return ImGuiKey._2;\r\n\t\t\tcase FlxKey.THREE: return ImGuiKey._3;\r\n\t\t\tcase FlxKey.FOUR: return ImGuiKey._4;\r\n\t\t\tcase FlxKey.FIVE: return ImGuiKey._5;\r\n\t\t\tcase FlxKey.SIX: return ImGuiKey._6;\r\n\t\t\tcase FlxKey.SEVEN: return ImGuiKey._7;\r\n\t\t\tcase FlxKey.EIGHT: return ImGuiKey._8;\r\n\t\t\tcase FlxKey.NINE: return ImGuiKey._9;\r\n\t\t\tcase FlxKey.PAGEUP: return ImGuiKey.PageUp;\r\n\t\t\tcase FlxKey.PAGEDOWN: return ImGuiKey.PageDown;\r\n\t\t\tcase FlxKey.HOME: return ImGuiKey.Home;\r\n\t\t\tcase FlxKey.END: return ImGuiKey.End;\r\n\t\t\tcase FlxKey.INSERT: return ImGuiKey.Insert;\r\n\t\t\tcase FlxKey.ESCAPE: return ImGuiKey.Escape;\r\n\t\t\tcase FlxKey.MINUS: return ImGuiKey.Minus;\r\n\t\t\tcase FlxKey.PLUS: return ImGuiKey.Equal;\r\n\t\t\tcase FlxKey.DELETE: return ImGuiKey.Delete;\r\n\t\t\tcase FlxKey.BACKSPACE: return ImGuiKey.Backspace;\r\n\t\t\tcase FlxKey.LBRACKET: return ImGuiKey.LeftBracket;\r\n\t\t\tcase FlxKey.RBRACKET: return ImGuiKey.RightBracket;\r\n\t\t\tcase FlxKey.BACKSLASH: return ImGuiKey.Backslash;\r\n\t\t\tcase FlxKey.CAPSLOCK: return ImGuiKey.CapsLock;\r\n\t\t\tcase FlxKey.SCROLL_LOCK: return ImGuiKey.ScrollLock;\r\n\t\t\tcase FlxKey.NUMLOCK: return ImGuiKey.NumLock;\r\n\t\t\tcase FlxKey.SEMICOLON: return ImGuiKey.Semicolon;\r\n\t\t\tcase FlxKey.QUOTE: return ImGuiKey.Apostrophe;\r\n\t\t\tcase FlxKey.ENTER: return ImGuiKey.Enter;\r\n\t\t\tcase FlxKey.SHIFT: return ImGuiKey.LeftShift;\r\n\t\t\tcase FlxKey.COMMA: return ImGuiKey.Comma;\r\n\t\t\tcase FlxKey.PERIOD: return ImGuiKey.Period;\r\n\t\t\tcase FlxKey.SLASH: return ImGuiKey.Slash;\r\n\t\t\tcase FlxKey.GRAVEACCENT: return ImGuiKey.GraveAccent;\r\n\t\t\tcase FlxKey.CONTROL: return ImGuiKey.LeftCtrl;\r\n\t\t\tcase FlxKey.ALT: return ImGuiKey.LeftAlt;\r\n\t\t\tcase FlxKey.SPACE: return ImGuiKey.Space;\r\n\t\t\tcase FlxKey.UP: return ImGuiKey.UpArrow;\r\n\t\t\tcase FlxKey.DOWN: return ImGuiKey.DownArrow;\r\n\t\t\tcase FlxKey.LEFT: return ImGuiKey.LeftArrow;\r\n\t\t\tcase FlxKey.RIGHT: return ImGuiKey.RightArrow;\r\n\t\t\tcase FlxKey.TAB: return ImGuiKey.Tab;\r\n\t\t\tcase FlxKey.WINDOWS: return ImGuiKey.None; //no windows key\r\n\t\t\tcase FlxKey.MENU: return ImGuiKey.Menu;\r\n\t\t\tcase FlxKey.PRINTSCREEN: return ImGuiKey.PrintScreen;\r\n\t\t\tcase FlxKey.BREAK: return ImGuiKey.Pause;\r\n\t\t\tcase FlxKey.F1: return ImGuiKey.F1;\r\n\t\t\tcase FlxKey.F2: return ImGuiKey.F2;\r\n\t\t\tcase FlxKey.F3: return ImGuiKey.F3;\r\n\t\t\tcase FlxKey.F4: return ImGuiKey.F4;\r\n\t\t\tcase FlxKey.F5: return ImGuiKey.F5;\r\n\t\t\tcase FlxKey.F6: return ImGuiKey.F6;\r\n\t\t\tcase FlxKey.F7: return ImGuiKey.F7;\r\n\t\t\tcase FlxKey.F8: return ImGuiKey.F8;\r\n\t\t\tcase FlxKey.F9: return ImGuiKey.F9;\r\n\t\t\tcase FlxKey.F10: return ImGuiKey.F10;\r\n\t\t\tcase FlxKey.F11: return ImGuiKey.F11;\r\n\t\t\tcase FlxKey.F12: return ImGuiKey.F12;\r\n\t\t\tcase FlxKey.NUMPADZERO: return ImGuiKey.Keypad0;\r\n\t\t\tcase FlxKey.NUMPADONE: return ImGuiKey.Keypad1;\r\n\t\t\tcase FlxKey.NUMPADTWO: return ImGuiKey.Keypad2;\r\n\t\t\tcase FlxKey.NUMPADTHREE: return ImGuiKey.Keypad3;\r\n\t\t\tcase FlxKey.NUMPADFOUR: return ImGuiKey.Keypad4;\r\n\t\t\tcase FlxKey.NUMPADFIVE: return ImGuiKey.Keypad5;\r\n\t\t\tcase FlxKey.NUMPADSIX: return ImGuiKey.Keypad6;\r\n\t\t\tcase FlxKey.NUMPADSEVEN: return ImGuiKey.Keypad7;\r\n\t\t\tcase FlxKey.NUMPADEIGHT: return ImGuiKey.Keypad8;\r\n\t\t\tcase FlxKey.NUMPADNINE: return ImGuiKey.Keypad9;\r\n\t\t\tcase FlxKey.NUMPADMINUS: return ImGuiKey.KeypadSubtract;\r\n\t\t\tcase FlxKey.NUMPADPLUS: return ImGuiKey.KeypadAdd;\r\n\t\t\tcase FlxKey.NUMPADPERIOD: return ImGuiKey.KeypadDecimal;\r\n\t\t\tcase FlxKey.NUMPADMULTIPLY: return ImGuiKey.KeypadMultiply;\r\n\t\t\tcase FlxKey.NUMPADSLASH: return ImGuiKey.KeypadDivide;\r\n\t\t\tdefault:\r\n\t\t}\r\n\t\treturn ImGuiKey.None;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "isNamedImGuiKey",
+			"args": [
+				{
+					"name": "key",
+					"type": "FlxKey",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function isNamedImGuiKey(key:FlxKey) {\r\n\t\tfinal imguiKey:Int = toImGuiKey(key);\r\n\t\tfinal begin:Int = ImGuiKey.NamedKey_BEGIN;\r\n\t\tfinal end:Int = ImGuiKey.NamedKey_END;\r\n\t\treturn imguiKey > begin && imguiKey < end;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getWindowSpaceX",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function getWindowSpaceX() {\r\n\t\treturn (ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) != 0 ? Lib.application.window.x : 0;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getWindowSpaceY",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function getWindowSpaceY() {\r\n\t\treturn (ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) != 0 ? Lib.application.window.y : 0;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

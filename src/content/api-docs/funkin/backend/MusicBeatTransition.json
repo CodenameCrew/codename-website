@@ -164,7 +164,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function resizeDefaultSprites() {\r\n\t\tif (blackSpr != null) {\r\n\t\t\tblackSpr.scale.set(transitionCamera.width, transitionCamera.height);\r\n\t\t\tblackSpr.updateHitbox();\r\n\t\t}\r\n\r\n\t\tif (transitionSprite != null) {\r\n\t\t\ttransitionSprite.setGraphicSize(transitionCamera.width, transitionCamera.height);\r\n\t\t\ttransitionSprite.updateHitbox();\r\n\t\t}\r\n\t}",
+			"src": "public function resizeDefaultSprites() {\r\n\t\tif (transitionCamera == null) return;\r\n\r\n\t\tif (blackSpr != null) {\r\n\t\t\tblackSpr.scale.set(transitionCamera.width, transitionCamera.height);\r\n\t\t\tblackSpr.updateHitbox();\r\n\t\t}\r\n\r\n\t\tif (transitionSprite != null) {\r\n\t\t\ttransitionSprite.setGraphicSize(transitionCamera.width, transitionCamera.height);\r\n\t\t\ttransitionSprite.updateHitbox();\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

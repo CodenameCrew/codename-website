@@ -1,0 +1,130 @@
+{
+	"kind": "class",
+	"name": "Countdown",
+	"pkg": "funkin.game",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "event",
+			"type": "CountdownEvent",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "enabled",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "playSound",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "animationPreset",
+			"type": "CountdownAnimationPreset",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "duration",
+			"type": "Float",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "speed",
+			"type": "Float",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "params",
+					"type": "CountdownParams",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(params:CountdownParams) {\r\n\t\tsuper();\r\n\r\n\t\tthis.event = params.event;\r\n\t\tthis.enabled = params.enabled;\r\n\t\tthis.playSound = params.playSound;\r\n\t\tthis.animationPreset = params.animationPreset;\r\n\t\tthis.duration = params.duration;\r\n\t\tthis.speed = params.speed;\r\n\r\n\t\tthis.makeSprite();\r\n\t}",
+			"doc": {
+				"text": "Create a new Countdown component.",
+				"params": {
+					"params": ""
+				},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "makeSprite",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function makeSprite():Void {\r\n\t\tif (!this.enabled) {\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tvar sprite:FlxSprite = null;\r\n\t\tvar sound:FlxSound = null;\r\n\t\tvar tween:FlxTween = null;\r\n\r\n\t\tif (!this.event.cancelled) {\r\n\t\t\tif (this.event.spritePath != null) {\r\n\t\t\t\t// Add 1.0 to defaultSize if animationPreset is BEATING.\r\n\t\t\t\tvar defaultSize:Float = this.event.scale;\r\n\t\t\t\tvar isBeatingPreset:Bool = (this.animationPreset == BEATING);\r\n\t\t\t\tvar targetSize:Float = defaultSize + ((!isBeatingPreset) ? 0.0 : 0.15);\r\n\r\n\t\t\t\tvar spr = this.event.spritePath;\r\n\t\t\t\tif (!Assets.exists(spr)) spr = Paths.image(spr);\r\n\r\n\t\t\t\tsprite = new FunkinSprite().loadAnimatedGraphic(spr);\r\n\t\t\t\tsprite.scale.set(targetSize, targetSize);\r\n\t\t\t\tsprite.scrollFactor.set();\r\n\t\t\t\tsprite.antialiasing = this.event.antialiasing;\r\n\t\t\t\tsprite.updateHitbox();\r\n\t\t\t\tsprite.screenCenter();\r\n\t\t\t\tadd(sprite);\r\n\r\n\t\t\t\ttween = switch(this.animationPreset) {\r\n\t\t\t\t\tcase CLASSIC: makeTween(sprite, {alpha: 0}, FlxEase.cubeInOut);\r\n\t\t\t\t\tcase BEATING: makeTween(sprite, {alpha: 0, \"scale.x\": defaultSize, \"scale.y\": defaultSize}, FlxEase.expoOut);\r\n\t\t\t\t\tdefault: \t  makeTween(sprite, {y: sprite.y + 100, alpha: 0}, FlxEase.cubeInOut);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\tif (this.event.soundPath != null && this.playSound) {\r\n\t\t\t\tvar sfx = this.event.soundPath;\r\n\t\t\t\tif (!Assets.exists(sfx)) {\r\n\t\t\t\t\tsfx = Paths.sound(sfx);\r\n\t\t\t\t}\r\n\t\t\t\tsound = FlxG.sound.play(sfx, this.event.volume);\r\n\t\t\t}\r\n\r\n\t\t\tthis.event.sprite = sprite;\r\n\t\t\tthis.event.sound = sound;\r\n\t\t\tthis.event.spriteTween = tween;\r\n\t\t\tthis.event.cancelled = false;\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "makeTween",
+			"args": [
+				{
+					"name": "sprite",
+					"type": "FlxSprite",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "values",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "easing",
+					"type": "EaseFunction",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "VarTween",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function makeTween(sprite:FlxSprite, values:Dynamic, easing:EaseFunction):VarTween {\r\n\t\treturn FlxTween.tween(sprite, values, (this.duration / this.speed), {\r\n\t\t\tease: easing,\r\n\t\t\tonComplete: function(twn:FlxTween) {\r\n\t\t\t\tsprite.destroy();\r\n\t\t\t\tremove(sprite, true);\r\n\t\t\t}\r\n\t\t});\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -1,0 +1,145 @@
+.api-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.api-title .phantommuff {
+    font-size: 2.25em;
+    line-height: 1.2;
+}
+
+.api-kind {
+    padding: 2px 12px;
+    border: 1px solid var(--docs-border);
+    border-radius: 999px;
+    background: var(--docs-hover);
+    font-size: 14px;
+}
+
+.api-count {
+    margin-left: 6px;
+    font-size: 14px;
+    opacity: 0.65;
+}
+
+.api-member {
+    padding: 12px 16px;
+    border-top: 1px solid color-mix(in srgb, var(--primary-color) 18%, transparent);
+}
+
+.api-member:hover {
+    background: color-mix(in srgb, var(--primary-color) 6%, transparent);
+}
+
+.docs-content details .api-member > code {
+    display: block;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.api-doc {
+    margin-top: 6px;
+    color: color-mix(in srgb, var(--text-color) 78%, transparent);
+}
+
+.api-doc-text > :is(p, ul, ol, pre) {
+    margin: 0 0 8px;
+}
+
+.api-doc-text > :last-child {
+    margin-bottom: 0;
+}
+
+.api-tags {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 8px 14px;
+    margin: 10px 0 2px;
+    padding: 10px 14px;
+    border-left: 2px solid var(--docs-border);
+    border-radius: 0 6px 6px 0;
+    background: color-mix(in srgb, var(--primary-color) 7%, transparent);
+    font-size: 15px;
+}
+
+.api-tags dt {
+    color: color-mix(in srgb, var(--primary-color) 65%, var(--text-color));
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 24px;
+}
+
+.api-tags dt.throws {
+    color: #e06c75;
+}
+
+.api-tags dd {
+    margin: 0;
+}
+
+.api-params {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.docs-content .api-tags code.inline-code {
+    margin-right: 8px;
+    padding: 1px 6px;
+    border: none;
+    background: var(--docs-hover);
+    font-size: 14px;
+}
+
+.api-deprecation {
+    margin: 6px 0 0;
+    color: #e6a3a8;
+}
+
+.api-member.deprecated {
+    box-shadow: 3px 0 0 #e06c75 inset;
+}
+
+.docs-content details .api-member.deprecated > code {
+    font-style: italic;
+}
+
+.api-member:target {
+    background: color-mix(in srgb, var(--primary-color) 28%, transparent);
+    box-shadow: 4px 0 0 var(--primary-color) inset;
+}
+
+@media screen and (max-width: 1000px) {
+    .api-tags {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+    }
+
+    .api-tags dd:not(:last-child) {
+        margin-bottom: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .api-member {
+        transition: background-color 0.2s;
+    }
+
+    .api-member:target {
+        animation: api-target 1.2s ease-out;
+    }
+}
+
+@keyframes api-target {
+    from {
+        background-color: color-mix(in srgb, var(--primary-color) 75%, transparent);
+    }
+}

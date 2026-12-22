@@ -1,0 +1,9 @@
+{
+	"kind": "typedef",
+	"name": "WindowFunction",
+	"pkg": "funkin.backend.utils",
+	"doc": null,
+	"meta": [],
+	"fields": [],
+	"alias": "Float->Float"
+}

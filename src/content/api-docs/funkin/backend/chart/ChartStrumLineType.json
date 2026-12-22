@@ -4,5 +4,51 @@
 	"pkg": "funkin.backend.chart",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "OPPONENT",
+			"type": "ChartStrumLineType",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "STRUMLINE IS MARKED AS OPPONENT - WILL BE PLAYED BY CPU, OR PLAYED BY PLAYER IF OPPONENT MODE IS ON",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "PLAYER",
+			"type": "ChartStrumLineType",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "STRUMLINE IS MARKED AS PLAYER - WILL BE PLAYED AS PLAYER, OR PLAYED AS CPU IF OPPONENT MODE IS ON",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ADDITIONAL",
+			"type": "ChartStrumLineType",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "STRUMLINE IS MARKED AS ADDITIONAL - WILL BE PLAYED AS CPU EVEN IF OPPONENT MODE IS ENABLED",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
 }

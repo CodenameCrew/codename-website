@@ -1,0 +1,75 @@
+{
+	"kind": "final class",
+	"name": "CharacterChangeEvent",
+	"pkg": "funkin.backend.scripting.events.character",
+	"doc": {
+		"text": "Used for the \"Character Change\" event, to be used\nin character scripts just in case\n\nCancelling this event does nothing.",
+		"params": {},
+		"returns": null,
+		"throws": null,
+		"deprecated": null
+	},
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "oldChar",
+			"type": "Character",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "The character being replaced. Use cases include:\n- `event.oldChar == this`: This character is currently being removed.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "newChar",
+			"type": "Character",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "The character to replace the old one with.. Use cases include:\n- `event.newChar == this`: This character is currently being added.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "event",
+			"type": "ChartEvent",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "The ChartEvent object, just to make it easy to access its parameters.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "strumLine",
+			"type": "StrumLine",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "The target StrumLine for this event.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
+}

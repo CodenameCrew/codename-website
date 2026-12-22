@@ -5,6 +5,7 @@
 	"doc": null,
 	"meta": [
 		"@:headerInclude('sys/sysctl.h')",
+		"@:headerInclude('mach/mach.h')",
 		"@:dox(hide)"
 	],
 	"fields": [
@@ -19,6 +20,19 @@
 			"doc": null,
 			"meta": [
 				"@:functionCode('\r\n\tint mib [] = { CTL_HW, HW_MEMSIZE };\r\n\tint64_t value = 0;\r\n\tsize_t length = sizeof(value);\r\n\r\n\tif(-1 == sysctl(mib, 2, &value, &length, NULL, 0))\r\n\t\treturn -1; // An error occurred\r\n\r\n\treturn value / 1024 / 1024;\r\n\t')"
+			]
+		},
+		{
+			"kind": "function",
+			"name": "getCurrentProcessMemory",
+			"args": [],
+			"ret": "Float",
+			"isStatic": true,
+			"isInline": false,
+			"src": "')\r\n\tpublic static function getCurrentProcessMemory():Float\r\n\t{\r\n\t\treturn 0;\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:functionCode('\r\n\t\ttask_basic_info_data_t info;\r\n\t\tmach_msg_type_number_t count = TASK_BASIC_INFO_COUNT;\r\n\t\tif (task_info(mach_task_self(), TASK_BASIC_INFO, (task_info_t)&info, &count) == KERN_SUCCESS) {\r\n\t\t\treturn (double)info.resident_size;\r\n\t\t}\r\n\t\treturn 0.0;\r\n\t')"
 			]
 		},
 		{

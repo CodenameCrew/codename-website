@@ -10,117 +10,22 @@
 			"name": "new",
 			"args": [
 				{
-					"name": "releases",
-					"type": "Array<GitHubRelease>",
+					"name": "release",
+					"type": "GitHubRelease",
 					"optional": false,
+					"def": null
+				},
+				{
+					"name": "file_names",
+					"type": "Array<UpdaterExport>",
+					"optional": true,
 					"def": null
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "// NON ASYNC STUFF\r\n\t#if REGION\r\n\tpublic function new(releases:Array<GitHubRelease>) {\r\n\t\tthis.releases = releases;\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "execute",
-			"args": [],
-			"ret": "Void",
-			"isStatic": false,
-			"isInline": false,
-			"src": "public function execute() {\r\n\t\tMain.execAsync(installUpdates);\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableGitHubName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableGitHubName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableGitHubName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "executableName",
-			"type": "String",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "releases",
-			"type": "Array<GitHubRelease>",
-			"access": "",
-			"isStatic": false,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "progress",
-			"type": "UpdaterProgress",
-			"access": "",
-			"isStatic": false,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "path",
-			"type": "String",
-			"access": "",
-			"isStatic": false,
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "var",
-			"name": "downloadStream",
-			"type": "URLLoader",
-			"access": "",
-			"isStatic": false,
+			"src": "public function new(release:GitHubRelease, ?file_names:Array<UpdaterExport>) {\r\n\t\tthis.release = release;\r\n\t\tthis.files_to_download = file_names ?? [{\r\n\t\t\t\tassetName: '${Flags.UPDATER_FILE_NAME}-assets.zip',\r\n\t\t\t\tfunc: updateAssets\r\n\t\t\t}, {\r\n\t\t\t\tassetName: executableGitHubName,\r\n\t\t\t\tfunc: (_path:String, name:String) -> {\r\n\t\t\t\t\tif (!FileSystem.exists('$_path$name')) return;\r\n\t\t\t\t\tvar progPath = Sys.programPath();\r\n\t\t\t\t\tvar bakFile = '${Path.withoutExtension(progPath)}.bak';\r\n\t\t\t\t\tif (FileSystem.exists(bakFile)) FileSystem.deleteFile(bakFile);\r\n\t\t\t\t\tFileSystem.rename(progPath, bakFile);\r\n\t\t\t\t\tFileSystem.rename('$_path$name', progPath);\r\n\t\t\t\t\texecutableReplaced = true;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t];\r\n\r\n\t\tfor (i in files_to_download) downloaders.push(new FileDownloaderURL());\r\n\r\n\t\tFileSystem.createDirectory(path);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -135,8 +40,48 @@
 		},
 		{
 			"kind": "var",
-			"name": "lastTime",
-			"type": "Float",
+			"name": "target",
+			"type": "String",
+			"access": "get, never",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "get_target",
+			"args": [],
+			"ret": "String",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function get_target():String {\r\n\t\tvar target:String = #if windows \"windows.exe\" #end\r\n\t\t\t\t\t\t\t#if mac \"mac\" #end\r\n\t\t\t\t\t\t\t#if linux \"linux\" #end;\r\n\t\t#if HXCPP_ARM64 \r\n\t\treturn '$target-arm64';\r\n\t\t#else\r\n\t\treturn target;\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "executableGitHubName",
+			"type": "String",
+			"access": "get, never",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "get_executableGitHubName",
+			"args": [],
+			"ret": "String",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function get_executableGitHubName():String { return '${Flags.UPDATER_FILE_NAME}-$target'; }",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "files_to_download",
+			"type": "Array<UpdaterExport>",
 			"access": "",
 			"isStatic": false,
 			"doc": null,
@@ -144,8 +89,55 @@
 		},
 		{
 			"kind": "var",
-			"name": "oldBytesLoaded",
-			"type": "Float",
+			"name": "release",
+			"type": "GitHubRelease",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "assets",
+			"type": "Array<GitHubAsset>",
+			"access": "get, never",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "get_assets",
+			"args": [],
+			"ret": "Array<GitHubAsset>",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function get_assets():Array<GitHubAsset> { return release.assets; }",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "downloaders",
+			"type": "Array<FileDownloaderURL>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "zipProgress",
+			"type": "Array<ZipProgress>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "updateStep",
+			"type": "UpdateStep",
 			"access": "",
 			"isStatic": false,
 			"doc": null,
@@ -153,22 +145,33 @@
 		},
 		{
 			"kind": "function",
-			"name": "installUpdates",
+			"name": "execute",
 			"args": [],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function installUpdates() {\r\n\t\tprepareInstallationEnvironment();\r\n\t\tdownloadFiles();\r\n\t}",
+			"src": "public function execute() {\r\n\t\tvar names:Array<String> = [for (i in files_to_download) i.assetName];\r\n\t\tvar download_assets:Array<GitHubAsset> = assets.filter((e) -> return names.contains(e.name));\r\n\t\t\r\n\t\tvar completed:Int = 0;\r\n\t\tupdateStep = DOWNLOADING;\r\n\t\tfor (idx=>asset in download_assets) {\r\n\t\t\tvar url = asset.browser_download_url;\r\n\t\t\tvar download:FileDownloaderURL = downloaders[idx];\r\n\t\t\tdownload.onComplete.add((data:ByteArray) -> {\r\n\t\t\t\tvar fileOutput:FileOutput = File.write('$path${asset.name}', true);\r\n\t\t\t\tfileOutput.writeBytes(data, 0, data.length);\r\n\t\t\t\tfileOutput.flush();\r\n\t\t\t\tfileOutput.close();\r\n\r\n\t\t\t\tcompleted++;\r\n\t\t\t\tif (completed >= download_assets.length) extract();\r\n\t\t\t});\r\n\t\t\tdownload.start(url);\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
 		{
 			"kind": "function",
-			"name": "installFiles",
+			"name": "extract",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function extract() {\r\n\t\tfor (data in files_to_download) {\r\n\t\t\tif (Path.extension(data.assetName) != \"zip\") continue;\r\n\t\t\tzipProgress.push(ZipUtil.uncompressZipAsync(ZipUtil.openZip('$path${data.assetName}'), \"./\"));\r\n\t\t}\r\n\t\tupdateStep = EXTRACTING;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "update",
 			"args": [
 				{
-					"name": "files",
-					"type": "Array<String>",
+					"name": "elapsed",
+					"type": "Float",
 					"optional": false,
 					"def": null
 				}
@@ -176,59 +179,18 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function installFiles(files:Array<String>) {\r\n\t\tprogress.step = INSTALLING;\r\n\t\tprogress.files = files.length+1;\r\n\t\tfor(k=>e in files) {\r\n\t\t\tvar path = '$path$e';\r\n\t\t\tprogress.curFile = k+1;\r\n\t\t\tprogress.curFileName = e;\r\n\t\t\ttrace('extracting file ${path}');\r\n\t\t\tvar reader = ZipUtil.openZip(path);\r\n\r\n\t\t\tprogress.curZipProgress = new ZipProgress();\r\n\t\t\tZipUtil.uncompressZip(reader, './', null, progress.curZipProgress);\r\n\t\t\t// FileSystem.deleteFile(path);\r\n\t\t}\r\n\t\tif (executableReplaced = FileSystem.exists('$path$executableName')) {\r\n\t\t\tprogress.curFile = files.length;\r\n\t\t\tprogress.curFileName = executableName;\r\n\r\n\t\t\tvar progPath = Sys.programPath();\r\n\t\t\tvar bakFile = '${Path.withoutExtension(progPath)}.bak';\r\n\t\t\tif (FileSystem.exists(bakFile))\r\n\t\t\t\tFileSystem.deleteFile(bakFile);\r\n\t\t\tFileSystem.rename(progPath, bakFile);\r\n\t\t\tFileSystem.rename('$path$executableName', progPath);\r\n\t\t}\r\n\t}",
+			"src": "public function update(elapsed:Float) {\r\n\t\tswitch(updateStep) {\r\n\t\t\tcase UpdateStep.EXTRACTING: if (![for (i in zipProgress) i.done].contains(false)) finish();\r\n\t\t\tdefault: //\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
 		{
 			"kind": "function",
-			"name": "downloadFiles",
+			"name": "finish",
 			"args": [],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function downloadFiles() {\r\n\t\tvar files:Array<String> = [];\r\n\t\tvar fileNames:Array<String> = [];\r\n\t\tvar exePath:String = \"\";\r\n\t\tfor(r in releases) {\r\n\t\t\tfor(e in r.assets) {\r\n\t\t\t\tif (e.name.toLowerCase() == \"update-assets.zip\") {\r\n\t\t\t\t\tfiles.push(e.browser_download_url);\r\n\t\t\t\t\tfileNames.push('${Path.withoutExtension(e.name)}-${r.tag_name}.${Path.extension(e.name)}');\r\n\t\t\t\t} else if (e.name.toLowerCase() == executableGitHubName) {\r\n\t\t\t\t\texePath = e.browser_download_url;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\tprogress.curFile = -1;\r\n\t\tprogress.curFileName = null;\r\n\t\tprogress.files = files.length;\r\n\t\tprogress.step = DOWNLOADING_ASSETS;\r\n\t\ttrace('starting assets download');\r\n\t\tdoFile(files.copy(), fileNames.copy(), function() {\r\n\t\t\tprogress.curFile = -1;\r\n\t\t\tprogress.curFileName = null;\r\n\t\t\tprogress.files = 1;\r\n\t\t\tprogress.step = DOWNLOADING_EXECUTABLE;\r\n\t\t\ttrace('starting exe download');\r\n\t\t\tdoFile([exePath], [executableName], function() {\r\n\t\t\t\ttrace('done, starting installation');\r\n\t\t\t\tinstallFiles(fileNames);\r\n\t\t\t\tprogress.done = true;\r\n\t\t\t});\r\n\t\t});\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "doFile",
-			"args": [
-				{
-					"name": "files",
-					"type": "Array<String>",
-					"optional": false,
-					"def": null
-				},
-				{
-					"name": "fileNames",
-					"type": "Array<String>",
-					"optional": false,
-					"def": null
-				},
-				{
-					"name": "onFinish",
-					"type": "Void->Void",
-					"optional": false,
-					"def": null
-				}
-			],
-			"ret": "Void",
-			"isStatic": false,
-			"isInline": false,
-			"src": "public function doFile(files:Array<String>, fileNames:Array<String>, onFinish:Void->Void) {\r\n\t\tvar f = files.shift();\r\n\t\tif (f == null) {\r\n\t\t\tonFinish();\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tvar fn = fileNames.shift();\r\n\t\ttrace('downloading $f ($fn)');\r\n\t\tprogress.curFile++;\r\n\t\tprogress.curFileName = fn;\r\n\t\tprogress.bytesLoaded = 0;\r\n\t\tprogress.bytesTotal = 1;\r\n\t\tdownloadStream = new URLLoader();\r\n\t\tdownloadStream.dataFormat = BINARY;\r\n\r\n\t\tdownloadStream.addEventListener(ProgressEvent.PROGRESS, function(e) {\r\n\t\t\tprogress.bytesLoaded = e.bytesLoaded;\r\n\t\t\tprogress.bytesTotal = e.bytesTotal;\r\n\r\n\t\t\tvar curTime = Lib.getTimer();\r\n\r\n\t\t\tprogress.downloadSpeed = (e.bytesLoaded - oldBytesLoaded) / ((curTime - lastTime) / 1000);\r\n\r\n\t\t\tlastTime = curTime;\r\n\t\t\toldBytesLoaded = e.bytesLoaded;\r\n\t\t});\r\n\t\tdownloadStream.addEventListener(Event.COMPLETE, function(e) {\r\n\t\t\tvar fileOutput:FileOutput = File.write('$path$fn', true);\r\n\r\n\t\t\tvar data:ByteArray = new ByteArray();\r\n\t\t\tdownloadStream.data.readBytes(data, 0, downloadStream.data.length - downloadStream.data.position);\r\n\t\t\tfileOutput.writeBytes(data, 0, data.length);\r\n\t\t\tfileOutput.flush();\r\n\r\n\t\t\tfileOutput.close();\r\n\t\t\tdoFile(files, fileNames, onFinish);\r\n\t\t});\r\n\r\n\t\toldBytesLoaded = 0;\r\n\t\tlastTime = Lib.getTimer();\r\n\t\tdownloadStream.load(new URLRequest(f));\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "prepareInstallationEnvironment",
-			"args": [],
-			"ret": "Void",
-			"isStatic": false,
-			"isInline": false,
-			"src": "public function prepareInstallationEnvironment() {\r\n\t\tprogress.step = PREPARING;\r\n\r\n\t\t#if windows\r\n\t\tpath = '${Sys.getEnv(\"TEMP\")}\\\\Codename Engine\\\\Updater\\\\';\r\n\t\t#else\r\n\t\tpath = '.temp/';\r\n\t\t#end\r\n\r\n\t\tFileSystem.createDirectory(path);\r\n\t}",
+			"src": "public function finish() {\r\n\t\tfor (data in files_to_download) data?.func(this.path, data.assetName);\r\n\t\tupdateStep = COMPLETE;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

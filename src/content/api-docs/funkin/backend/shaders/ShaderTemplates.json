@@ -1,0 +1,65 @@
+{
+	"kind": "class",
+	"name": "ShaderTemplates",
+	"pkg": "funkin.backend.shaders",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "final",
+			"name": "vertHeader",
+			"type": "String #if !macro",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "vertBody",
+			"type": "String #if !macro",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "fragHeader",
+			"type": "String #if !macro",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "fragBody",
+			"type": "String #if !macro",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "vertBackCompatVarList",
+			"type": "Array<EReg>",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "vertHeaderBackCompat",
+			"type": "String",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "vertBodyBackCompat",
+			"type": "String",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -208,7 +208,7 @@
 			"ret": "FunkinSprite",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function copyFrom(source:FlxSprite):FunkinSprite\r\n\t{\r\n\t\tvar spr = new FunkinSprite();\r\n\t\tvar casted:FunkinSprite = null;\r\n\t\tif (source is FunkinSprite)\r\n\t\t\tcasted = cast source;\r\n\r\n\t\t@:privateAccess {\r\n\t\t\tspr.setPosition(source.x, source.y);\r\n\t\t\tspr.frames = source.frames;\r\n\t\t\tspr.animation.copyFrom(source.animation);\r\n\t\t\tspr.visible = source.visible;\r\n\t\t\tspr.alpha = source.alpha;\r\n\t\t\tspr.antialiasing = source.antialiasing;\r\n\t\t\tspr.scale.set(source.scale.x, source.scale.y);\r\n\t\t\tspr.scrollFactor.set(source.scrollFactor.x, source.scrollFactor.y);\r\n\r\n\t\t\tif (casted != null) {\r\n\t\t\t\tspr.skew.set(casted.skew.x, casted.skew.y);\r\n\t\t\t\tspr.animOffsets = casted.animOffsets.copy();\r\n\t\t\t\tspr.zoomFactor = casted.zoomFactor;\r\n\t\t\t\tspr.angleFactor = casted.angleFactor;\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn spr;\r\n\t}",
+			"src": "public static function copyFrom(source:FlxSprite):FunkinSprite\r\n\t{\r\n\t\tvar spr = new FunkinSprite();\r\n\t\tvar casted:FunkinSprite = null;\r\n\t\tif (source is FunkinSprite)\r\n\t\t\tcasted = cast source;\r\n\r\n\t\t@:privateAccess {\r\n\t\t\tspr.setPosition(source.x, source.y);\r\n\t\t\tspr.frames = source.frames;\r\n\t\t\tspr.animation.copyFrom(source.animation);\r\n\t\t\tspr.visible = source.visible;\r\n\t\t\tspr.alpha = source.alpha;\r\n\t\t\tspr.antialiasing = source.antialiasing;\r\n\t\t\tspr.scale.set(source.scale.x, source.scale.y);\r\n\t\t\tspr.scrollFactor.set(source.scrollFactor.x, source.scrollFactor.y);\r\n\r\n\t\t\tif (casted != null) {\r\n\t\t\t\tspr.skew.set(casted.skew.x, casted.skew.y);\r\n\t\t\t\tfor (i => p in casted.animOffsets) spr.addOffset(i, p.x, p.y);\r\n\t\t\t\tspr.zoomFactor = casted.zoomFactor;\r\n\t\t\t\tspr.angleFactor = casted.angleFactor;\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn spr;\r\n\t}",
 			"doc": {
 				"text": "Gets the graphics and copies other properties from another sprite (Works both for `FlxSprite` and `FunkinSprite`!).",
 				"params": {},
@@ -232,11 +232,9 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function update(elapsed:Float)\r\n\t{\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\t// hate how it looks like but hey at least its optimized and fast  - Nex\r\n\t\tif (!debugMode && isAnimFinished()) {\r\n\t\t\tvar name = getAnimName() + '-loop';\r\n\t\t\tif (hasAnim(name))\r\n\t\t\t\tplayAnim(name, null, lastAnimContext);\r\n\t\t}\r\n\t}",
+			"src": "public override function update(elapsed:Float)\r\n\t{\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\t// hate how it looks like but hey at least its optimized and fast  - Nex\r\n\t\tif (!debugMode && isAnimFinished()) {\r\n\t\t\tvar name = getAnimName();\r\n\r\n\t\t\tif (name != oldAnimName) return;\r\n\t\t\toldAnimName = name;\r\n\r\n\t\t\tname += '-loop';\r\n\r\n\t\t\tif (hasAnim(name))\r\n\t\t\t\tplayAnim(name, null, lastAnimContext);\r\n\t\t}\r\n\t}",
 			"doc": null,
-			"meta": [
-				"@:privateAccess"
-			]
+			"meta": []
 		},
 		{
 			"kind": "function",
@@ -264,7 +262,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function loadSprite(path:String, Unique:Bool = false, Key:String = null)\r\n\t{\r\n\t\tvar noExt = Path.withoutExtension(path);\r\n\t\tframes = Paths.getFrames(path, true, null, null, animateSettings);\r\n\t\treturn this;\r\n\t}",
+			"src": "public function loadSprite(path:String, Unique:Bool = false, Key:String = null)\r\n\t{\r\n\t\tframes = Paths.getFrames(path, true, null, null, animateSettings);\r\n\t\treturn this;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -306,7 +304,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function beatHit(curBeat:Int)\r\n\t{\r\n\t\tif(!animEnabled) return;\r\n\t\tif (lastAnimContext != LOCK && beatAnims.length > 0 && (curBeat + beatOffset) % beatInterval == 0)\r\n\t\t{\r\n\t\t\t// TODO: find a solution without countedBeat\r\n\t\t\tvar anim = beatAnims[FlxMath.wrap(countedBeat++, 0, beatAnims.length - 1)];\r\n\t\t\tif (anim.name != null && anim.name != \"null\" && anim.name != \"none\")\r\n\t\t\t\tplayAnim(anim.name, anim.forced);\r\n\t\t}\r\n\t}",
+			"src": "// DEPRECATED!!!\r\n\tpublic function beatHit(curBeat:Int)\r\n\t{\r\n\t\tif(!animEnabled) return;\r\n\r\n\t\tfinal length = beatAnims.length;\r\n\t\tfinal diff = (curBeat + beatOffset);\r\n\r\n\t\tif (lastAnimContext != LOCK && length > 0 && diff % beatInterval == 0)\r\n\t\t{\r\n\t\t\tfinal coolBeatIndex = Std.int(diff / beatInterval); // does inlining local variables even do anything performance-wise?\r\n\t\t\tfinal anim = beatAnims[FlxMath.wrap(coolBeatIndex, 0, length-1)];\r\n\r\n\t\t\tif (anim.name != null && anim.name != \"null\" && anim.name != \"none\")\r\n\t\t\t\tplayAnim(anim.name, anim.forced);\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

@@ -1,0 +1,11 @@
+{
+	"kind": "typedef",
+	"name": "SingleOrFloat",
+	"pkg": "funkin",
+	"doc": null,
+	"meta": [
+		"@:dox(hide)"
+	],
+	"fields": [],
+	"alias": "#if (java || hl || cpp) Single #else Float #end"
+}

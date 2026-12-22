@@ -2,9 +2,30 @@
 	"kind": "final class",
 	"name": "CrashHandler",
 	"pkg": "funkin.backend.system.modules",
-	"doc": null,
+	"doc": {
+		"text": "Keeps the game window open when something throws, and draws an in-game screen instead of the native crash dialog.\n`Main.new` calls `init()` before the Flixel loop starts.",
+		"params": {},
+		"returns": null,
+		"throws": null,
+		"deprecated": null
+	},
 	"meta": [],
 	"fields": [
+		{
+			"kind": "var",
+			"name": "blocking",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "While true, `FunkinGame` does not update the state that just crashed.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
 		{
 			"kind": "function",
 			"name": "init",
@@ -12,7 +33,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function init() {\r\n\t\tLib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);\r\n\t\t#if cpp\r\n\t\tuntyped __global__.__hxcpp_set_critical_error_handler(onError);\r\n\t\t#elseif hl\r\n\t\thl.Api.setErrorHandler(onError);\r\n\t\t#end\r\n\t}",
+			"src": "public static function init() {\r\n\t\tif (installed || Lib.current == null || Lib.current.loaderInfo == null) return;\r\n\t\tinstalled = true;\r\n\t\t// Do not removeEventListener first. OpenFL's map is still null until a listener is added, and that removal throws.\r\n\t\tLib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);\r\n\t\t#if cpp\r\n\t\tuntyped __global__.__hxcpp_set_critical_error_handler(onError);\r\n\t\t#elseif hl\r\n\t\thl.Api.setErrorHandler(onError);\r\n\t\t#end\r\n\t\t//trace(\"CrashHandler Init!! yeeeessss\");\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -30,7 +51,82 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function onUncaughtError(e:UncaughtErrorEvent) {\r\n\t\tvar m:String = e.error;\r\n\t\tif (Std.isOfType(e.error, Error)) {\r\n\t\t\tvar err:Error = cast e.error;\r\n\t\t\tm = '${err.message}';\r\n\t\t} else if (Std.isOfType(e.error, ErrorEvent)) {\r\n\t\t\tvar err:ErrorEvent = cast e.error;\r\n\t\t\tm = '${err.text}';\r\n\t\t}\r\n\t\tvar stack = CallStack.exceptionStack();\r\n\t\tvar stackLabel:String = \"\";\r\n\t\tfor(e in stack) {\r\n\t\t\tswitch(e) {\r\n\t\t\t\tcase CFunction: stackLabel += \"Non-Haxe (C) Function\";\r\n\t\t\t\tcase Module(c): stackLabel += 'Module ${c}';\r\n\t\t\t\tcase FilePos(parent, file, line, col):\r\n\t\t\t\t\tswitch(parent) {\r\n\t\t\t\t\t\tcase Method(cla, func):\r\n\t\t\t\t\t\t\tstackLabel += '(${file}) ${cla.split(\".\").last()}.$func() - line $line';\r\n\t\t\t\t\t\tcase _:\r\n\t\t\t\t\t\t\tstackLabel += '(${file}) - line $line';\r\n\t\t\t\t\t}\r\n\t\t\t\tcase LocalFunction(v):\r\n\t\t\t\t\tstackLabel += 'Local Function ${v}';\r\n\t\t\t\tcase Method(cl, m):\r\n\t\t\t\t\tstackLabel += '${cl} - ${m}';\r\n\t\t\t}\r\n\t\t\tstackLabel += \"\\r\\n\";\r\n\t\t}\r\n\r\n\t\te.preventDefault();\r\n\t\te.stopPropagation();\r\n\t\te.stopImmediatePropagation();\r\n\r\n\t\tNativeAPI.showMessageBox(\"Codename Engine Crash Handler\", 'Uncaught Error:$m\\n\\n$stackLabel', MSG_ERROR);\r\n\t\t#if sys\r\n\t\tSys.exit(1);\r\n\t\t#end\r\n\t}",
+			"src": "public static function onUncaughtError(e:UncaughtErrorEvent) {\r\n\t\te.preventDefault();\r\n\t\te.stopPropagation();\r\n\t\te.stopImmediatePropagation();\r\n\t\tFlxG.mouse.visible = true;\r\n\t\tif (blocking) return;\r\n\t\tpresent(describe(e.error), CallStack.exceptionStack());\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "quitGame",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "#end\r\n\r\n\t// Close the game.\r\n\tpublic static function quitGame():Void {\r\n\t\ttry openfl.system.System.exit(0) catch (_:Dynamic) {}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "resetMod",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "// Reset the mod\r\n\tpublic static function resetMod():Void {\r\n\t\tif (recovered) return;\r\n\t\trecovered = true;\r\n\r\n\t\ttry {\r\n\t\t\tif (FlxG.keys != null) FlxG.keys.reset();\r\n\t\t} catch (_:Dynamic) {}\r\n\r\n\t\ttry {\r\n\t\t\tMusicBeatState.skipTransIn = MusicBeatState.skipTransOut = true;\r\n\t\t\tModsFolder.switchMod(ModsFolder.currentModFolder != null ? ModsFolder.currentModFolder : null);\r\n\t\t} catch (err:Dynamic) {\r\n\t\t\ttrace('Could not reset mod: $err');\r\n\t\t\trecovered = false;\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tblocking = false;\r\n\t\tif (overlay != null) overlay.dismiss();\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "clearOverlay",
+			"args": [
+				{
+					"name": "screen",
+					"type": "CrashOverlay",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function clearOverlay(screen:CrashOverlay) {\r\n\t\tif (overlay == screen) overlay = null;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "present",
+			"args": [
+				{
+					"name": "message",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "stack",
+					"type": "Array<StackItem>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function present(message:String, stack:Array<StackItem>) {\r\n\t\tif (blocking) return;\r\n\t\tblocking = true;\r\n\t\trecovered = false;\r\n\r\n\t\tvar report = formatReport(message, stack);\r\n\t\ttrace(report);\r\n\t\tquarantine();\r\n\r\n\t\ttry {\r\n\t\t\tshowOverlay(report);\r\n\t\t} catch (err:Dynamic) {\r\n\t\t\ttrace('Crash overlay failed: $err');\r\n\t\t\tblocking = false;\r\n\t\t\t// this is kinda contradicting.. atleast for me\r\n\t\t\t// quitGame for safety measures atp im not returning back to the menu zlawg. - hero\r\n\t\t\tquitGame();\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "dumpToFile",
+			"args": [],
+			"ret": "String",
+			"isStatic": true,
+			"isInline": false,
+			"src": "#if sys\r\n\tpublic static function dumpToFile():String {\r\n\t\tfinal now = Date.now();\r\n\r\n\t\tfinal time = DateTools.format(now, \"%Y-%m-%d_%H-%M-%S\");\r\n\t\tfinal path = Path.join([\"crash-dumps\", 'crash_$time.txt']);\r\n\r\n\t\tfinal content = new StringBuf();\r\n\t\tcontent.add('MOD: ${ModsFolder.currentModFolder}\\n');\r\n\t\tcontent.add('TIME: ${now}\\n\\n');\r\n\t\tcontent.add('------------------\\n\\n');\r\n\t\tcontent.add(__rawReport);\r\n\t\tCoolUtil.safeSaveFile(path, content.toString());\r\n\r\n\t\treturn sys.FileSystem.fullPath(path);\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

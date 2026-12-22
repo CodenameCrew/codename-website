@@ -86,7 +86,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function init() {\r\n\t\topenfl.utils.Assets.cache = new FunkinCache();\r\n\r\n\t\tFlxG.signals.preStateSwitch.add(function() {\r\n\t\t\tinstance.moveToSecondLayer();\r\n\t\t});\r\n\r\n\t\tFlxG.signals.postStateSwitch.add(function() {\r\n\t\t\tinstance.clearSecondLayer();\r\n\t\t});\r\n\t}",
+			"src": "public static function init() {\r\n\t\topenfl.utils.Assets.cache = new FunkinCache();\r\n\r\n\t\tFlxG.signals.preStateSwitch.add(function() {\r\n\t\t\tinstance.clearSecondLayer();\r\n\t\t});\r\n\r\n\t\tFlxG.signals.postStateSwitch.add(function() {\r\n\t\t\tinstance.moveToSecondLayer();\r\n\t\t});\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -108,7 +108,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function clearSecondLayer() {\r\n\t\tfor(k=>b in bitmapData2) {\r\n\t\t\tFlxG.bitmap.removeByKey(k);\r\n\t\t\tLimeAssets.cache.image.remove(k);\r\n\t\t}\r\n\t\tfor(k=>f in font2) {\r\n\t\t\tLimeAssets.cache.font.remove(k);\r\n\t\t}\r\n\t\tfor(k=>s in sound2) {\r\n\t\t\tLimeAssets.cache.audio.remove(k);\r\n\t\t}\r\n\r\n\t\tbitmapData2 = [];\r\n\t\tfont2 = [];\r\n\t\tsound2 = [];\r\n\t}",
+			"src": "public function clearSecondLayer() {\r\n\t\tfor (k=>b in bitmapData2) LimeAssets.cache.image.remove(k);\r\n\t\tfor (k=>f in font2) LimeAssets.cache.font.remove(k);\r\n\t\tfor (k=>s in sound2) LimeAssets.cache.audio.remove(k);\r\n\r\n\t\tbitmapData2 = [];\r\n\t\tfont2 = [];\r\n\t\tsound2 = [];\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

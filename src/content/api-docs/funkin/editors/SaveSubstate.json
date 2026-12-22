@@ -78,7 +78,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function create() {\r\n\t\tsuper.create();\r\n\r\n\t\t#if lime_funkin\r\n\t\tFileDialog.saveFile(FlxG.stage.window, \"Save File\", (fileName:String, activeFilter:FileDialogFilter) -> {\r\n\t\t\tCoolUtil.safeSaveFile(fileName, data);\r\n\t\t\tclose();\r\n\t\t}, [new FileDialogFilter(\"Specified File Extension\", options.saveExt.getDefault(Path.extension(options.defaultSaveFile)))],\r\n\t\t\toptions.defaultSaveFile);\r\n\t\t#else\r\n\t\tvar fileDialog = new FileDialog();\r\n\t\tfileDialog.onCancel.add(function() close());\r\n\t\tfileDialog.onSelect.add(function(str) {\r\n\t\t\tCoolUtil.safeSaveFile(str, data);\r\n\t\t\tclose();\r\n\t\t});\r\n\t\tfileDialog.browse(SAVE, options.saveExt.getDefault(Path.extension(options.defaultSaveFile)), options.defaultSaveFile);\r\n\t\t#end\r\n\t}",
+			"src": "public override function create() {\r\n\t\tsuper.create();\r\n\r\n\t\t#if lime_funkin\r\n\t\tFileDialog.saveFile(FlxG.stage.window, \"Save File\", (fileName:String, activeFilter:FileDialogFilter) -> {\r\n\t\t\tif (fileName != null) CoolUtil.safeSaveFile(fileName, data);\r\n\t\t\tclose();\r\n\t\t}, [new FileDialogFilter(\"Specified File Extension\", options.saveExt.getDefault(Path.extension(options.defaultSaveFile)))],\r\n\t\t\toptions.defaultSaveFile);\r\n\t\t#else\r\n\t\tvar fileDialog = new FileDialog();\r\n\t\tfileDialog.onCancel.add(function() close());\r\n\t\tfileDialog.onSelect.add(function(str) {\r\n\t\t\tCoolUtil.safeSaveFile(str, data);\r\n\t\t\tclose();\r\n\t\t});\r\n\t\tfileDialog.browse(SAVE, options.saveExt.getDefault(Path.extension(options.defaultSaveFile)), options.defaultSaveFile);\r\n\t\t#end\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

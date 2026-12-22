@@ -7,21 +7,6 @@
 	"fields": [
 		{
 			"kind": "var",
-			"name": "extra",
-			"type": "Map<String, Dynamic>",
-			"access": "",
-			"isStatic": false,
-			"doc": {
-				"text": "Extra data that can be added to the strum.",
-				"params": {},
-				"returns": null,
-				"throws": null,
-				"deprecated": null
-			},
-			"meta": []
-		},
-		{
-			"kind": "var",
 			"name": "animSuffix",
 			"type": "String",
 			"access": "",
@@ -366,7 +351,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function update(elapsed:Float) {\r\n\t\tsuper.update(elapsed);\r\n\t\tif (cpu) {\r\n\t\t\tif (lastHit + (Conductor.crochet * 0.5) < Conductor.songPosition && getAnim() == \"confirm\") {\r\n\t\t\t\tplayAnim(\"static\");\r\n\t\t\t}\r\n\t\t}\r\n\t}",
+			"src": "public override function update(elapsed:Float) {\r\n\t\tsuper.update(elapsed);\r\n\t\tif (cpu && getAnimName() == \"confirm\" && lastHit + (Conductor.crochet * 0.5) < Conductor.songPosition)\r\n\t\t\tplayAnim(\"static\");\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -377,7 +362,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function draw() {\r\n\t\tif (cameras.length == 1) {\r\n\t\t\tif (lastDrawCameras.length != 1 || lastDrawCameras[0] != cameras[0]) {\r\n\t\t\t\tlastDrawCameras = [cameras[0]];\r\n\t\t\t}\r\n\t\t} else {\r\n\t\t\tlastDrawCameras = cameras.copy();\r\n\t\t}\r\n\t\tsuper.draw();\r\n\t}",
+			"src": "public override function draw() {\r\n\t\tvar cams = cameras;\r\n\t\tvar len = cams.length;\r\n\t\tif (lastDrawCameras.length != len)\r\n\t\t\tlastDrawCameras = cams.copy();\r\n\t\telse\r\n\t\t\tfor (i in 0...len) lastDrawCameras[i] = cams[i];\r\n\r\n\t\tsuper.draw();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -479,7 +464,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function updatePlayerInput(pressed:Bool, justPressed:Bool, justReleased:Bool) {\r\n\t\tswitch(getAnim()) {\r\n\t\t\tcase \"confirm\":\r\n\t\t\t\tif (justReleased || !pressed)\r\n\t\t\t\t\tplayAnim(\"static\");\r\n\t\t\tcase \"pressed\":\r\n\t\t\t\tif (justReleased || !pressed)\r\n\t\t\t\t\tplayAnim(\"static\");\r\n\t\t\tcase \"static\":\r\n\t\t\t\tif (justPressed || pressed)\r\n\t\t\t\t\tplayAnim(\"pressed\");\r\n\t\t\tcase null:\r\n\t\t\t\tplayAnim(\"static\");\r\n\t\t}\r\n\t}",
+			"src": "public function updatePlayerInput(pressed:Bool, justPressed:Bool, justReleased:Bool) {\r\n\t\tswitch(getAnimName()) {\r\n\t\t\tcase \"confirm\":\r\n\t\t\t\tif (justReleased || !pressed)\r\n\t\t\t\t\tplayAnim(\"static\");\r\n\t\t\tcase \"pressed\":\r\n\t\t\t\tif (justReleased || !pressed)\r\n\t\t\t\t\tplayAnim(\"static\");\r\n\t\t\tcase \"static\":\r\n\t\t\t\tif (justPressed || pressed)\r\n\t\t\t\t\tplayAnim(\"pressed\");\r\n\t\t\tcase null:\r\n\t\t\t\tplayAnim(\"static\");\r\n\t\t}\r\n\t}",
 			"doc": {
 				"text": "Updates the animation state based on the player input.",
 				"params": {
@@ -524,45 +509,46 @@
 			"name": "playAnim",
 			"args": [
 				{
-					"name": "anim",
+					"name": "AnimName",
 					"type": "String",
 					"optional": false,
 					"def": null
 				},
 				{
-					"name": "force",
+					"name": "Force",
+					"type": "Null<Bool>",
+					"optional": true,
+					"def": "true"
+				},
+				{
+					"name": "Context",
+					"type": "PlayAnimContext",
+					"optional": false,
+					"def": "LOCK"
+				},
+				{
+					"name": "Reversed",
 					"type": "Bool",
 					"optional": false,
-					"def": "true"
+					"def": "false"
+				},
+				{
+					"name": "Frame",
+					"type": "Int",
+					"optional": false,
+					"def": "0"
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function playAnim(anim:String, force:Bool = true) {\r\n\t\tanimation.play(anim, force);\r\n\t\tcenterOffsets();\r\n\t\tcenterOrigin();\r\n\t}",
+			"src": "override public function playAnim(AnimName:String, ?Force:Null<Bool> = true, Context:PlayAnimContext = LOCK, Reversed:Bool = false, Frame:Int = 0) {\r\n\t\tsuper.playAnim(AnimName, Force, LOCK /* so it keeps old behavior */, Reversed, Frame);\r\n\t\tcenterOffsets();\r\n\t\tcenterOrigin();\r\n\t}",
 			"doc": {
 				"text": "Plays an animation.",
 				"params": {
 					"anim": "The animation name",
 					"force": "Whenever the animation should be forced to play"
 				},
-				"returns": null,
-				"throws": null,
-				"deprecated": null
-			},
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "getAnim",
-			"args": [],
-			"ret": "Void",
-			"isStatic": false,
-			"isInline": true,
-			"src": "public inline function getAnim() {\r\n\t\treturn animation.name;\r\n\t}",
-			"doc": {
-				"text": "Gets the current animation name.",
-				"params": {},
 				"returns": null,
 				"throws": null,
 				"deprecated": null

@@ -1,0 +1,44 @@
+{
+	"kind": "class",
+	"name": "InspectorObjectProperties",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "show",
+			"args": [
+				{
+					"name": "objectData",
+					"type": "InspectorObject",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "justChanged",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function show(objectData:InspectorObject, justChanged:Bool) {\r\n\t\tboolPool.reset();\r\n\t\tfloatPool.reset();\r\n\t\tintPool.reset();\r\n\t\tfloat4Pool.reset();\r\n\t\tstringPool.reset();\r\n\r\n\t\tif (justChanged) {\r\n\t\t\tmainImageViewer.viewReset = true;\r\n\t\t\timageViewerMap.clear();\r\n\t\t}\r\n\r\n\t\tvar selectedObject:Dynamic = objectData.obj;\r\n\r\n\t\tImGui.setNextWindowPos(ImGuiUtil.getWindowSpaceX() + Lib.application.window.width - 300, ImGuiUtil.getWindowSpaceY(), ImGuiCond.FirstUseEver);\r\n\t\tImGui.setNextWindowSize(300, Lib.application.window.height, ImGuiCond.FirstUseEver);\r\n\t\tif (ImGui.begin(\"Object Properties\")) {\r\n\t\t\tImGui.text(objectData.name + \" - \" + objectData.type);\r\n\r\n\t\t\tvar basic:FlxBasic = selectedObject is FlxBasic ? cast selectedObject : null;\r\n\t\t\tif (basic != null) {\r\n\t\t\t\tshowFlxBasicProperties(basic);\r\n\t\t\t\t//TODO: script stuff here\r\n\t\t\t}\r\n\t\t\t#if foxlite\r\n\t\t\tvar foxbasic:FoxBasic = selectedObject is FoxBasic ? cast selectedObject : null;\r\n\t\t\tif (foxbasic != null) {\r\n\t\t\t\tshowFoxBasicProps(foxbasic);\r\n\t\t\t}\r\n\t\t\t#end\r\n\t\t}\r\n\t\tImGui.end();\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

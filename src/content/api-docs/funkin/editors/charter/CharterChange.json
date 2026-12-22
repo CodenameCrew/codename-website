@@ -4,5 +4,309 @@
 	"pkg": "funkin.editors.charter",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "CCreateStrumLine",
+			"args": [
+				{
+					"name": "strumLineID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "strumLine",
+					"type": "ChartStrumLine",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditStrumLine",
+			"args": [
+				{
+					"name": "strumLineID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldStrumLine",
+					"type": "ChartStrumLine",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newStrumLine",
+					"type": "ChartStrumLine",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "COrderStrumLine",
+			"args": [
+				{
+					"name": "strumLineID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CDeleteStrumLine",
+			"args": [
+				{
+					"name": "strumLineID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "strumLine",
+					"type": "ChartStrumLine",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCreateSelection",
+			"args": [
+				{
+					"name": "selection",
+					"type": "Selection",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CDeleteSelection",
+			"args": [
+				{
+					"name": "selection",
+					"type": "Selection",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CSelectionDrag",
+			"args": [
+				{
+					"name": "selectionDrags",
+					"type": "Array<SelectionDragChange>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditSustains",
+			"args": [
+				{
+					"name": "notes",
+					"type": "Array<NoteSustainChange>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditEvent",
+			"args": [
+				{
+					"name": "event",
+					"type": "CharterEvent",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldEvents",
+					"type": "Array<ChartEvent>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newEvents",
+					"type": "Array<ChartEvent>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditEventGroups",
+			"args": [
+				{
+					"name": "events",
+					"type": "Array<CharterEvent>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditChartData",
+			"args": [
+				{
+					"name": "oldData",
+					"type": "{stage:String, speed:Float}",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newData",
+					"type": "{stage:String, speed:Float}",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditNoteTypes",
+			"args": [
+				{
+					"name": "oldArray",
+					"type": "Array<String>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newArray",
+					"type": "Array<String>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditBookmarks",
+			"args": [
+				{
+					"name": "oldArray",
+					"type": "Array<ChartBookmark>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newArray",
+					"type": "Array<ChartBookmark>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CEditSpecNotesType",
+			"args": [
+				{
+					"name": "notes",
+					"type": "Array<CharterNote>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldNoteTypes",
+					"type": "Array<Int>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newNoteTypes",
+					"type": "Array<Int>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CChangeBundle",
+			"args": [
+				{
+					"name": "changes",
+					"type": "Array<CharterChange>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

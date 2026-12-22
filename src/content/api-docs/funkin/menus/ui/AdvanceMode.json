@@ -1,0 +1,45 @@
+{
+	"kind": "enum abstract",
+	"name": "AdvanceMode",
+	"pkg": "funkin.menus.ui",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "EMPTY",
+			"type": "AdvanceMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "GIVEN",
+			"type": "AdvanceMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "AUTO",
+			"type": "AdvanceMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "CALCULATED",
+			"type": "AdvanceMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

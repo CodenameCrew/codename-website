@@ -6,6 +6,33 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "LEFT",
+			"type": "AlphabetAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "CENTER",
+			"type": "AlphabetAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "RIGHT",
+			"type": "AlphabetAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "getMultiplier",
 			"args": [],

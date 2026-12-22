@@ -6,6 +6,141 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "NONE",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_LEFT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_BOTTOM",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_TOP",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_RIGHT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_TOP_LEFT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_TOP_RIGHT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_BOTTOM_LEFT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SCALE_BOTTOM_RIGHT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MOVE_CENTER",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SKEW_TOP",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SKEW_LEFT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SKEW_RIGHT",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SKEW_BOTTOM",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ROTATE",
+			"type": "StageEditorMouseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "toString",
 			"args": [],

@@ -1,0 +1,67 @@
+{
+	"kind": "class",
+	"name": "DownloadProgress",
+	"pkg": "funkin.backend.system.net",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "step",
+			"type": "DownloadStep",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "bytesLoaded",
+			"type": "Int",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "bytesTotal",
+			"type": "Int",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "done",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "reset",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function reset() {\r\n\t\tthis.step = PREPARING;\r\n\r\n\t\tthis.bytesLoaded = 0;\r\n\t\tthis.bytesTotal = 1;\r\n\r\n\t\tthis.done = false;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

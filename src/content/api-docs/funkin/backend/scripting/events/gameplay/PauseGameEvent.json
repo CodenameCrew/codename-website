@@ -1,0 +1,39 @@
+{
+	"kind": "final class",
+	"name": "PauseGameEvent",
+	"pkg": "funkin.backend.scripting.events.gameplay",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "excludeList",
+			"type": "Array<ParentDisableable>",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "List of ParentDisableable instances that FunkinParentDisabler will exclude from\nits disabling list on instanciation. Instances in the list will startDelay enabled.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "allowGitaroo",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whether the pause will be allowed to trigger the Gitaroo pause menu easter egg.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
+}

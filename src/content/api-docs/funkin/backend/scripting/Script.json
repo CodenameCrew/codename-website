@@ -378,6 +378,39 @@
 		},
 		{
 			"kind": "function",
+			"name": "callOne",
+			"args": [
+				{
+					"name": "func",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "arg",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Dynamic",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function callOne(func:String, arg:Dynamic):Dynamic\r\n\t{\r\n\t\t_ONE_ARG[0] = arg;\r\n\t\treturn call(func, _ONE_ARG);\r\n\t}",
+			"doc": {
+				"text": "Calls the function `func` defined in the script with a single argument, reusing an internal array to avoid allocations.",
+				"params": {
+					"func": "Name of the function",
+					"arg": "Argument of the function"
+				},
+				"returns": "Result (if void, then null)",
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
 			"name": "loadFromString",
 			"args": [
 				{

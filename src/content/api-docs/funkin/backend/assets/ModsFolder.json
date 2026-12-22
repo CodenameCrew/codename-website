@@ -188,6 +188,24 @@
 		},
 		{
 			"kind": "function",
+			"name": "getModConfig",
+			"args": [
+				{
+					"name": "mod",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Map<String, Map<String, String>>",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function getModConfig(mod:String):Map<String, Map<String, String>> {\r\n\t\tfor (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {\r\n\t\t\tvar path = modsPath + mod + \".\" + ext;\r\n\t\t\tif (!FileSystem.exists(path))\r\n\t\t\t\tcontinue;\r\n\r\n\t\t\tvar zip = new SysZip(path);\r\n\t\t\tfor (entry in zip.entries) {\r\n\t\t\t\tif (entry.fileName.toLowerCase() == \"data/config/modpack.ini\") {\r\n\t\t\t\t\tvar bytes = zip.unzipEntry(entry);\r\n\t\t\t\t\treturn IniUtil.parseString(bytes.getString(0, bytes.length));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tbreak; // theoretically once it finds a zip mod, it'll stop even if there's no config\r\n\t\t}\r\n\r\n\t\tvar filePath = modsPath + mod + \"/data/config/modpack.ini\";\r\n\t\tif (FileSystem.exists(filePath))\r\n\t\t\treturn IniUtil.parseString(sys.io.File.getContent(filePath));\r\n\r\n\t\treturn [];\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
 			"name": "getModsList",
 			"args": [
 				{

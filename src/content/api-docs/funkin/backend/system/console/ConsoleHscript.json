@@ -1,0 +1,201 @@
+{
+	"kind": "class",
+	"name": "ConsoleHscript",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "extraImports",
+			"type": "Map<String, Dynamic>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "interp",
+			"type": "Interp",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "parser",
+			"type": "Parser",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "expr",
+			"type": "Expr",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "variableFields",
+			"type": "Array<ConsoleHscriptField>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {\r\n\t\tparser = new Parser();\r\n\t\tparser.allowJSON = parser.allowMetadata = parser.allowTypes = true;\r\n\t\t\r\n\t\tinterp = new Interp();\r\n\t\tinterp.importEnabled = false;\r\n\r\n\t\tresetVariables();\r\n\t\tFlxG.signals.postStateSwitch.add(function() {\r\n\t\t\tresetVariables();\r\n\t\t});\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "set",
+			"args": [
+				{
+					"name": "val",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "value",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function set(val:String, value:Dynamic) {\r\n\t\tinterp.variables.set(val, value);\r\n\t\tvariableFields.push({\r\n\t\t\tname: val,\r\n\t\t\ttype: value is Class ? Type.getClassName(value) : getFieldTypeName(value),\r\n\t\t\tisStatic: (value is Class),\r\n\t\t\tisScriptVar: false,\r\n\t\t\tvalue: \"\"\r\n\t\t});\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:privateAccess"
+			]
+		},
+		{
+			"kind": "function",
+			"name": "prepareString",
+			"args": [
+				{
+					"name": "str",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function prepareString(str:String) {\r\n\t\tif (str.endsWith(\";\")) str = str.substr(0, -1);\r\n\t\treturn str;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getObj",
+			"args": [
+				{
+					"name": "str",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getObj(str:String) {\r\n\t\tvar obj:Dynamic = null;\r\n\t\ttry {\r\n\t\t\tobj = interp.expr(parser.parseString(str, \"console\"));\r\n\t\t} catch(e:Error) {\r\n\t\t\t//ignore errors while getting fields\r\n\t\t} catch(e) {\r\n\t\t\t\r\n\t\t}\r\n\t\treturn obj;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getFieldTypeName",
+			"args": [
+				{
+					"name": "obj",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getFieldTypeName(obj:Dynamic) {\r\n\t\tswitch(Type.typeof(obj)) {\r\n\t\t\tcase TBool:\r\n\t\t\t\treturn \"Bool\";\r\n\t\t\tcase TInt:\r\n\t\t\t\treturn \"Int\";\r\n\t\t\tcase TFloat:\r\n\t\t\t\treturn \"Float\";\r\n\t\t\tcase TFunction:\r\n\t\t\t\treturn \"Function\";\r\n\t\t\tcase TObject:\r\n\t\t\t\treturn \"Dynamic\";\r\n\t\t\tcase TEnum(c):\r\n\t\t\t\treturn Type.getEnumName(c);\r\n\t\t\tcase TClass(c):\r\n\t\t\t\treturn Type.getClassName(c);\r\n\t\t\tdefault:\r\n\t\t\t\treturn Type.getClassName(Type.getClass(obj));\r\n\t\t}\r\n\t\treturn \"Unknown\";\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getFieldTypeValue",
+			"args": [
+				{
+					"name": "obj",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getFieldTypeValue(obj:Dynamic) {\r\n\t\tswitch(Type.typeof(obj)) {\r\n\t\t\tcase TBool:\r\n\t\t\t\treturn Std.string(obj);\r\n\t\t\tcase TInt:\r\n\t\t\t\treturn Std.string(obj);\r\n\t\t\tcase TFloat:\r\n\t\t\t\treturn Std.string(obj);\r\n\t\t\tcase TFunction:\r\n\t\t\t\treturn \"\";\r\n\t\t\tcase TObject:\r\n\t\t\t\treturn \"\";\r\n\t\t\tcase TEnum(c):\r\n\t\t\t\treturn Std.string(obj);\r\n\t\t\tcase TClass(c):\r\n\t\t\t\tif (getFieldTypeName(obj) == \"Array\" && obj != null) {\r\n\t\t\t\t\treturn \"Length: \" + obj.length + (obj.length > 0 ? \", \" + getFieldTypeName(obj[0]) : \"\"); //guess the type based on first element\r\n\t\t\t\t} else if (getFieldTypeName(obj) == \"String\") {\r\n\t\t\t\t\treturn \"\\\"\" + Std.string(obj) + \"\\\"\";\r\n\t\t\t\t} else if (Reflect.hasField(obj, \"toString\")) {\r\n\t\t\t\t\treturn Std.string(obj);\r\n\t\t\t\t}\r\n\t\t\tdefault:\r\n\t\t\t\treturn \"\";\r\n\t\t}\r\n\t\treturn \"\";\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "tryGetFields",
+			"args": [
+				{
+					"name": "str",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function tryGetFields(str:String) {\r\n\t\tvar obj:Dynamic = getObj(prepareString(str));\r\n\t\tif (obj == null) return [];\r\n\r\n\t\tvar returnFields:Array<ConsoleHscriptField> = [];\r\n\t\tvar fields:Array<String> = [];\r\n\t\tvar isStatic = (obj is Class);\r\n\t\tvar isEnum = (obj is Enum);\r\n\t\tvar isObject = Reflect.isObject(obj);\r\n\t\tvar hasClass = Type.getClass(obj) != null;\r\n\r\n\t\tif (isStatic) {\r\n\t\t\tfields = Type.getClassFields(obj);\r\n\t\t} else if (isEnum) {\r\n\t\t\tfields = Type.getEnumConstructs(obj);\r\n\t\t} else if (obj is CustomClass) {\r\n\t\t\tvar customClass:CustomClass = cast obj;\r\n\t\t\t@:privateAccess\r\n\t\t\tfor (f in customClass.getSuperFields()) {\r\n\t\t\t\tif (!f.startsWith(\"_HX_SUPER__\") && !customClassVariableBlacklist.contains(f)) {\r\n\t\t\t\t\tfields.push(f);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t} else if (hasClass) {\r\n\t\t\tfields = Type.getInstanceFields(Type.getClass(obj));\r\n\t\t} else if (isObject) { //usually for dynamic structs\r\n\t\t\tfields = Reflect.fields(obj);\r\n\t\t}\r\n\r\n\t\tvar filteredFields:Array<String> = [];\r\n\t\tfor (field in fields) {\r\n\t\t\tif (field.startsWith(\"get_\") || field.startsWith(\"set_\")) {\r\n\t\t\t\tvar name = field.substr(4);\r\n\t\t\t\tif (!fields.contains(name) && !filteredFields.contains(name))\r\n\t\t\t\t\tfilteredFields.push(name);\r\n\t\t\t}\r\n\t\t\telse {\r\n\t\t\t\tfilteredFields.push(field);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfor (field in filteredFields) {\r\n\t\t\tvar fieldObj = getObj(prepareString(str) + \".\" + field);\r\n\t\t\tif (fieldObj != null) {\r\n\t\t\t\treturnFields.push({\r\n\t\t\t\t\tname: field,\r\n\t\t\t\t\ttype: getFieldTypeName(fieldObj),\r\n\t\t\t\t\tisStatic: isStatic,\r\n\t\t\t\t\tisScriptVar: false,\r\n\t\t\t\t\tvalue: getFieldTypeValue(fieldObj)\r\n\t\t\t\t});\r\n\t\t\t} else {\r\n\t\t\t\treturnFields.push({\r\n\t\t\t\t\tname: field,\r\n\t\t\t\t\ttype: \"Unknown\",\r\n\t\t\t\t\tisStatic: isStatic,\r\n\t\t\t\t\tisScriptVar: false,\r\n\t\t\t\t\tvalue: \"\"\r\n\t\t\t\t});\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn returnFields;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "tryExecute",
+			"args": [
+				{
+					"name": "cmd",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function tryExecute(cmd:String) {\r\n\t\tcmd = cmd.trim();\r\n\t\tif (!cmd.endsWith(\";\")) cmd += \";\";\r\n\t\tvar ret = null;\r\n\t\ttry {\r\n\t\t\tret = interp.execute(parser.parseString(cmd, \"console\"));\r\n\t\t} catch(e:Error) {\r\n\t\t\tret = e.toString();\r\n\t\t} catch(e) {\r\n\t\t\tret = e.toString();\r\n\t\t}\r\n\t\treturn ret;\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:privateAccess"
+			]
+		}
+	]
+}

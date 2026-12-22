@@ -4,5 +4,45 @@
 	"pkg": "funkin.backend.system",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "Solo",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "Duo",
+			"args": [
+				{
+					"name": "first",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "None",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "Custom",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

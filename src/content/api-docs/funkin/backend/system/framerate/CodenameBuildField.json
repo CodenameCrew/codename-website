@@ -6,6 +6,15 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "contentDirty",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "new",
 			"args": [],
@@ -23,7 +32,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function reload() {\r\n\t\tdefaultTextFormat = Framerate.textFormat;\r\n\r\n\t\t#if TEST_BUILD\r\n\t\ttext = '${Flags.VERSION_MESSAGE} (Test Build)';\r\n\t\t#elseif COMPILE_EXPERIMENTAL\r\n\t\ttext = '${Flags.VERSION_MESSAGE} (Experimental Build)';\r\n\t\t#else\r\n\t\ttext = '${Flags.VERSION_MESSAGE}';\r\n\t\t#end\r\n\r\n\t\t#if (debug || COMPILE_EXPERIMENTAL)\r\n\t\ttext += '\\n${Flags.COMMIT_MESSAGE}';\r\n\t\t#end\r\n\t}",
+			"src": "public function reload() {\r\n\t\tdefaultTextFormat = Framerate.textFormat;\r\n\r\n\t\t#if TEST_BUILD\r\n\t\ttext = '${Flags.VERSION_MESSAGE} (Test Build)';\r\n\t\t#elseif COMPILE_EXPERIMENTAL\r\n\t\ttext = '${Flags.VERSION_MESSAGE} (Experimental Build)';\r\n\t\t#else\r\n\t\ttext = '${Flags.VERSION_MESSAGE}';\r\n\t\t#end\r\n\r\n\t\t#if (debug || COMPILE_EXPERIMENTAL)\r\n\t\ttext += '\\n${Flags.COMMIT_MESSAGE}';\r\n\t\t#end\r\n\r\n\t\tcontentDirty = true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

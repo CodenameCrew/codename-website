@@ -6,6 +6,62 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "final",
+			"name": "LOG_WARNING_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_ERROR_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_TRACE_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_VERBOSE_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_SUCCESS_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_FAILURE_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "final",
+			"name": "LOG_INFORMATION_TEXT",
+			"type": "Dynamic",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "var",
 			"name": "nativeTrace",
 			"type": "Dynamic",
@@ -21,7 +77,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function init() {\r\n\t\tLog.trace = function(v:Dynamic, ?infos:Null<haxe.PosInfos>) {\r\n\t\t\tvar data = [\r\n\t\t\t\tlogText('${infos.fileName}:${infos.lineNumber}: ', CYAN),\r\n\t\t\t\tlogText(Std.string(v))\r\n\t\t\t];\r\n\r\n\t\t\tif (infos.customParams != null) {\r\n\t\t\t\tfor (i in infos.customParams) {\r\n\t\t\t\t\tdata.push(\r\n\t\t\t\t\t\tlogText(\",\" + Std.string(i))\r\n\t\t\t\t\t);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\ttraceColored(data, TRACE);\r\n\t\t};\r\n\r\n\t\tLogFrontEnd.onLogs = function(data, style, fireOnce) {\r\n\t\t\tvar prefix = \"[FLIXEL]\";\r\n\t\t\tvar color:ConsoleColor = LIGHTGRAY;\r\n\t\t\tvar level:Level = INFO;\r\n\t\t\tif (style == LogStyle.CONSOLE)  // cant place a switch here as these aren't inline values  - Nex\r\n\t\t\t{\r\n\t\t\t\tprefix = \"> \";\r\n\t\t\t\tcolor = WHITE;\r\n\t\t\t\tlevel = INFO;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.ERROR)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = RED;\r\n\t\t\t\tlevel = ERROR;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.NORMAL)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = WHITE;\r\n\t\t\t\tlevel = INFO;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.NOTICE)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = GREEN;\r\n\t\t\t\tlevel = VERBOSE;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.WARNING)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = YELLOW;\r\n\t\t\t\tlevel = WARNING;\r\n\t\t\t}\r\n\r\n\t\t\tvar d:Dynamic = data;\r\n\t\t\tif (!(d is Array))\r\n\t\t\t\td = [d];\r\n\t\t\tvar a:Array<Dynamic> = d;\r\n\t\t\tvar strs = [for(e in a) Std.string(e)];\r\n\t\t\tfor(e in strs)\r\n\t\t\t{\r\n\t\t\t\tLogs.trace('$prefix $e', level, color);\r\n\t\t\t}\r\n\t\t};\r\n\t}",
+			"src": "public static function init() {\r\n\t\tLog.trace = function(v:Dynamic, ?infos:Null<haxe.PosInfos>) {\r\n\t\t\tvar data = [\r\n\t\t\t\tlogText('${infos.fileName}:${infos.lineNumber}: ', CYAN, TRACE),\r\n\t\t\t\tlogText(Std.string(v), LIGHTGRAY, TRACE)\r\n\t\t\t];\r\n\r\n\t\t\tif (infos.customParams != null) {\r\n\t\t\t\tfor (i in infos.customParams) {\r\n\t\t\t\t\tdata.push(\r\n\t\t\t\t\t\tlogText(\",\" + Std.string(i), LIGHTGRAY, TRACE)\r\n\t\t\t\t\t);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\ttraceColored(data, TRACE);\r\n\t\t};\r\n\r\n\t\tLogFrontEnd.onLogs = function(data, style, fireOnce) {\r\n\t\t\tvar prefix = \"[FLIXEL]\";\r\n\t\t\tvar color:ConsoleColor = LIGHTGRAY;\r\n\t\t\tvar level:Level = INFO;\r\n\t\t\tif (style == LogStyle.CONSOLE)  // cant place a switch here as these aren't inline values  - Nex\r\n\t\t\t{\r\n\t\t\t\tprefix = \"> \";\r\n\t\t\t\tcolor = WHITE;\r\n\t\t\t\tlevel = INFO;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.ERROR)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = RED;\r\n\t\t\t\tlevel = ERROR;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.NORMAL)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = WHITE;\r\n\t\t\t\tlevel = INFO;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.NOTICE)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = GREEN;\r\n\t\t\t\tlevel = VERBOSE;\r\n\t\t\t}\r\n\t\t\telse if (style == LogStyle.WARNING)\r\n\t\t\t{\r\n\t\t\t\tprefix = \"[FLIXEL]\";\r\n\t\t\t\tcolor = YELLOW;\r\n\t\t\t\tlevel = WARNING;\r\n\t\t\t}\r\n\r\n\t\t\tvar d:Dynamic = data;\r\n\t\t\tif (!(d is Array))\r\n\t\t\t\td = [d];\r\n\t\t\tvar a:Array<Dynamic> = d;\r\n\t\t\tvar strs = [for(e in a) Std.string(e)];\r\n\t\t\tfor(e in strs)\r\n\t\t\t{\r\n\t\t\t\tLogs.trace('$prefix $e', level, color);\r\n\t\t\t}\r\n\t\t};\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -45,7 +101,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function prepareColoredTrace(text:Array<LogText>, level:Level = INFO) {\r\n\t\tvar time = Date.now();\r\n\t\tvar superCoolText = [\r\n\t\t\tlogText('[  '),\r\n\t\t\tlogText('${Std.string(time.getHours()).addZeros(2)}:${Std.string(time.getMinutes()).addZeros(2)}:${Std.string(time.getSeconds()).addZeros(2)}', DARKMAGENTA),\r\n\t\t\tlogText('  |'),\r\n\t\t\tswitch (level)\r\n\t\t\t{\r\n\t\t\t\tcase WARNING:\tlogText('   WARNING   ', DARKYELLOW);\r\n\t\t\t\tcase ERROR:\t\tlogText('    ERROR    ', DARKRED);\r\n\t\t\t\tcase TRACE:\t\tlogText('    TRACE    ', GRAY);\r\n\t\t\t\tcase VERBOSE:\tlogText('   VERBOSE   ', DARKMAGENTA);\r\n\t\t\t\tcase SUCCESS:\tlogText('   SUCCESS   ', GREEN);\r\n\t\t\t\tcase FAILURE:\tlogText('   FAILURE   ', RED);\r\n\t\t\t\tdefault:\t\tlogText(' INFORMATION ', CYAN);\r\n\t\t\t},\r\n\t\t\tlogText('] ')\r\n\t\t];\r\n\t\tfor(k=>e in superCoolText)\r\n\t\t\ttext.insert(k, e);\r\n\t\treturn text;\r\n\t}",
+			"src": "public static function prepareColoredTrace(text:Array<LogText>, level:Level = INFO) {\r\n\t\tvar time = Date.now();\r\n\t\tvar superCoolText = [\r\n\t\t\tlogText('[  ', LIGHTGRAY, level),\r\n\t\t\tlogText('${Std.string(time.getHours()).addZeros(2)}:${Std.string(time.getMinutes()).addZeros(2)}:${Std.string(time.getSeconds()).addZeros(2)}', DARKMAGENTA, level),\r\n\t\t\tlogText('  |', LIGHTGRAY, level),\r\n\t\t\tswitch (level)\r\n\t\t\t{\r\n\t\t\t\tcase WARNING:\tlogText(LOG_WARNING_TEXT, DARKYELLOW, level);\r\n\t\t\t\tcase ERROR:\t\tlogText(LOG_ERROR_TEXT, DARKRED, level);\r\n\t\t\t\tcase TRACE:\t\tlogText(LOG_TRACE_TEXT, GRAY, level);\r\n\t\t\t\tcase VERBOSE:\tlogText(LOG_VERBOSE_TEXT, DARKMAGENTA, level);\r\n\t\t\t\tcase SUCCESS:\tlogText(LOG_SUCCESS_TEXT, GREEN, level);\r\n\t\t\t\tcase FAILURE:\tlogText(LOG_FAILURE_TEXT, RED, level);\r\n\t\t\t\tdefault:\t\tlogText(LOG_INFORMATION_TEXT, CYAN, level);\r\n\t\t\t},\r\n\t\t\tlogText('] ', LIGHTGRAY, level)\r\n\t\t];\r\n\t\tfor(k=>e in superCoolText)\r\n\t\t\ttext.insert(k, e);\r\n\t\treturn text;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -64,12 +120,18 @@
 					"type": "ConsoleColor",
 					"optional": false,
 					"def": "LIGHTGRAY"
+				},
+				{
+					"name": "level",
+					"type": "Level",
+					"optional": false,
+					"def": "INFO"
 				}
 			],
 			"ret": "LogText",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function logText(text:String, color:ConsoleColor = LIGHTGRAY):LogText {\r\n\t\treturn {\r\n\t\t\ttext: text,\r\n\t\t\tcolor: color\r\n\t\t};\r\n\t}",
+			"src": "public static function logText(text:String, color:ConsoleColor = LIGHTGRAY, level:Level = INFO):LogText {\r\n\t\treturn {\r\n\t\t\ttext: text,\r\n\t\t\tcolor: color,\r\n\t\t\tlevel: level\r\n\t\t};\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -87,7 +149,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function __showInConsole(text:Array<LogText>) {\r\n\t\t#if (sys && !mobile)\r\n\t\twhile(__showing) {\r\n\t\t\tSys.sleep(0.05);\r\n\t\t}\r\n\t\t__showing = true;\r\n\t\tfor(t in text) {\r\n\t\t\tNativeAPI.setConsoleColors(t.color);\r\n\t\t\tSys.print(t.text);\r\n\t\t}\r\n\t\tNativeAPI.setConsoleColors();\r\n\t\tSys.println(\"\\r\");\r\n\t\t__showing = false;\r\n\t\t#elseif mobile\r\n\t\twhile(__showing) {\r\n\t\t\tSys.sleep(0.05);\r\n\t\t}\r\n\t\t__showing = true;\r\n\t\t@:privateAccess\r\n\t\tSys.print([for(t in text) t.text].join(\"\"));\r\n\t\t__showing = false;\r\n\t\t#else\r\n\t\t@:privateAccess\r\n\t\tnativeTrace([for(t in text) t.text].join(\"\"));\r\n\t\t#end\r\n\t}",
+			"src": "public static function __showInConsole(text:Array<LogText>) {\r\n\t\t#if (sys && !mobile)\r\n\t\twhile(__showing) {\r\n\t\t\tSys.sleep(0.05);\r\n\t\t}\r\n\t\t__showing = true;\r\n\t\tfor(t in text) {\r\n\t\t\tNativeAPI.setConsoleColors(t.color);\r\n\t\t\tSys.print(t.text);\r\n\t\t}\r\n\t\tNativeAPI.setConsoleColors();\r\n\t\tSys.println(\"\\r\");\r\n\t\t__showing = false;\r\n\t\t#elseif mobile\r\n\t\twhile(__showing) {\r\n\t\t\tSys.sleep(0.05);\r\n\t\t}\r\n\t\t__showing = true;\r\n\t\t@:privateAccess\r\n\t\tSys.print([for(t in text) t.text].join(\"\"));\r\n\t\t__showing = false;\r\n\t\t#else\r\n\t\t@:privateAccess\r\n\t\tnativeTrace([for(t in text) t.text].join(\"\"));\r\n\t\t#end\r\n\r\n\t\t#if IMGUI_ENABLED\r\n\t\t@:privateAccess\r\n\t\tConsoleUI.instance.addToConsole(text);\r\n\t\t#end\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -114,6 +176,7 @@
 			"src": "public inline static function traceColored(text:Array<LogText>, level:Level = INFO)\r\n\t\t__showInConsole(prepareColoredTrace(text, level));",
 			"doc": null,
 			"meta": [
+				"@:privateAccess",
 				"@:privateAccess",
 				"@:privateAccess"
 			]
@@ -150,7 +213,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function trace(text:String, level:Level = INFO, color:ConsoleColor = LIGHTGRAY, ?prefix:String) {\r\n\t\tvar text = [logText(text, color)];\r\n\t\tif(prefix != null) text.insert(0, getPrefix(prefix));\r\n\t\ttraceColored(text, level);\r\n\t}",
+			"src": "public static function trace(text:String, level:Level = INFO, color:ConsoleColor = LIGHTGRAY, ?prefix:String) {\r\n\t\tvar text = [logText(text, color, level)];\r\n\t\tif(prefix != null) text.insert(0, getPrefix(prefix, level));\r\n\t\ttraceColored(text, level);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -163,12 +226,18 @@
 					"type": "String",
 					"optional": false,
 					"def": null
+				},
+				{
+					"name": "level",
+					"type": "Level",
+					"optional": false,
+					"def": "INFO"
 				}
 			],
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public inline static function getPrefix(prefix:String)\r\n\t\treturn logText('[${prefix}] ', BLUE);",
+			"src": "public inline static function getPrefix(prefix:String, level:Level = INFO)\r\n\t\treturn logText('[${prefix}] ', BLUE, level);",
 			"doc": null,
 			"meta": []
 		},

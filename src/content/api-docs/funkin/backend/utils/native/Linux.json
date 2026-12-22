@@ -4,7 +4,7 @@
 	"pkg": "funkin.backend.utils.native",
 	"doc": null,
 	"meta": [
-		"@:cppFileCode(\"#include <stdio.h>\")",
+		"@:cppFileCode(\"#include <stdio.h>\\n#include <time.h>\")",
 		"@:dox(hide)"
 	],
 	"fields": [
@@ -19,6 +19,19 @@
 			"doc": null,
 			"meta": [
 				"@:functionCode('\r\n\t\tFILE *meminfo = fopen(\"/proc/meminfo\", \"r\");\r\n\r\n\t\tif(meminfo == NULL)\r\n\t\t\treturn -1;\r\n\r\n\t\tchar line[256];\r\n\t\twhile(fgets(line, sizeof(line), meminfo))\r\n\t\t{\r\n\t\t\tint ram;\r\n\t\t\tif(sscanf(line, \"MemTotal: %d kB\", &ram) == 1)\r\n\t\t\t{\r\n\t\t\t\tfclose(meminfo);\r\n\t\t\t\treturn (ram / 1024);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfclose(meminfo);\r\n\t\treturn -1;\r\n\t')"
+			]
+		},
+		{
+			"kind": "function",
+			"name": "getCurrentProcessMemory",
+			"args": [],
+			"ret": "Float",
+			"isStatic": true,
+			"isInline": false,
+			"src": "')\r\n\tpublic static function getCurrentProcessMemory():Float\r\n\t{\r\n\t\treturn 0;\r\n\t}",
+			"doc": null,
+			"meta": [
+				"@:functionCode('\r\n\tstruct timespec now;\r\n\tclock_gettime(CLOCK_MONOTONIC, &now);\r\n\tlong long nowMs = now.tv_sec * 1000LL + now.tv_nsec / 1000000LL;\r\n\r\n\t// cache the value and only re-read /proc every 500ms, to avoid polling the kernel file every frame\r\n\tstatic long long lastReadMs = 0;\r\n\tstatic double cached = 0.0;\r\n\r\n\tif (cached != 0.0 && (nowMs - lastReadMs) < 500)\r\n\t\treturn cached;\r\n\r\n\tlastReadMs = nowMs;\r\n\r\n\tFILE *status = fopen(\"/proc/self/status\", \"r\");\r\n\tif (status == NULL) return cached;\r\n\r\n\tchar line[256];\r\n\twhile (fgets(line, sizeof(line), status)) {\r\n\t\tunsigned long long rss; // use 64-bit so the kB -> bytes conversion never overflows on 32-bit builds\r\n\t\tif (sscanf(line, \"VmRSS: %llu kB\", &rss) == 1) {\r\n\t\t\tfclose(status);\r\n\t\t\treturn cached = (double)rss * 1024.0; // kB -> bytes\r\n\t\t}\r\n\t}\r\n\tfclose(status);\r\n\treturn cached;\r\n')"
 			]
 		}
 	]

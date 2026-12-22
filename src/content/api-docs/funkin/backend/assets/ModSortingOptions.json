@@ -1,0 +1,45 @@
+{
+	"kind": "typedef",
+	"name": "ModSortingOptions",
+	"pkg": "funkin.backend.assets",
+	"doc": {
+		"text": "Describes how mods should be sorted when getting the mods list.",
+		"params": {},
+		"returns": null,
+		"throws": null,
+		"deprecated": null
+	},
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "descending",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whether or not the list should go in descending order (e.g. `[2, 1, 0]`).",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "mode",
+			"type": "ModSortingMode",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "The sorting mode to use.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
+}

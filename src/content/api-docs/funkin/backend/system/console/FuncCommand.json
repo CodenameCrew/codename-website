@@ -1,0 +1,78 @@
+{
+	"kind": "class",
+	"name": "FuncCommand",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "func",
+			"type": "Array<String>->Void",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "argsDesc",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "desc",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "func",
+					"type": "Array<String>->Void",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "autoRegister",
+					"type": "Bool",
+					"optional": false,
+					"def": "true"
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function new (name:String, argsDesc:String, desc:String, func:Array<String>->Void, autoRegister:Bool = true) {\r\n\t\tsuper(name, argsDesc, desc, autoRegister);\r\n\t\tthis.func = func;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "execute",
+			"args": [
+				{
+					"name": "raw",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function execute(raw:String) {\r\n\t\tfunc(BaseCommand.parseArgs(raw));\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

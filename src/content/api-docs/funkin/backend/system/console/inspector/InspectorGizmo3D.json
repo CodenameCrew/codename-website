@@ -1,0 +1,50 @@
+{
+	"kind": "class",
+	"name": "InspectorGizmo3D",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "show",
+			"args": [
+				{
+					"name": "objectData",
+					"type": "InspectorObject",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "object",
+					"type": "FoxObject",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "justChanged",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function show(objectData:InspectorObject, object:FoxObject, justChanged:Bool) {\r\n\t\tvar model:FoxModel = cast object;\r\n\t\tvar drawList = ImGui.getBackgroundDrawList(ImGui.getMainViewport());\r\n\t\tvar scene:FoxScene = object.scene;\r\n\t\tif (scene == null) scene = figureOutScene(objectData, object);\r\n\t\tvar camera:FoxCamera = scene.foxCameras[0];\r\n\t\tif (camera == null) return;\r\n\r\n\t\tvar position = camera.getScreenPoint(object.position);\r\n\t\tposition.x = ((position.x*0.5) + 0.5) * scene.__width;\r\n\t\tposition.y = (-((position.y*0.5) + 0.5) + 1.0) * scene.__height;\r\n\r\n\t\tvar position = object.position.clone();\r\n\t\ttransformVector3DWorldSpaceToScreenSpace(position, camera, scene);\r\n\t\ttransformVector3DScreenSpaceToWindowSpace(position);\r\n\t\tif (position.z < 1.0) drawList.addCircleFilled(position.x, position.y, 10, 0xFFFF0000);\r\n\r\n\t\tif (model != null) {\r\n\t\t\tfor (mesh in model.meshes) {\r\n\t\t\t\tif (mesh.bounds != null) {\r\n\t\t\t\t\t\r\n\t\t\t\t\tvar topTopLeft = model.transform.transformVector(new Vector3D(mesh.bounds.center.x - mesh.bounds.extents.x, mesh.bounds.center.y - mesh.bounds.extents.y, mesh.bounds.center.z - mesh.bounds.extents.z));\r\n\t\t\t\t\tvar topTopRight = model.transform.transformVector(new Vector3D(mesh.bounds.center.x + mesh.bounds.extents.x, mesh.bounds.center.y - mesh.bounds.extents.y, mesh.bounds.center.z - mesh.bounds.extents.z));\r\n\t\t\t\t\tvar topBottomLeft = model.transform.transformVector(new Vector3D(mesh.bounds.center.x - mesh.bounds.extents.x, mesh.bounds.center.y - mesh.bounds.extents.y, mesh.bounds.center.z + mesh.bounds.extents.z));\r\n\t\t\t\t\tvar topBottomRight = model.transform.transformVector(new Vector3D(mesh.bounds.center.x + mesh.bounds.extents.x, mesh.bounds.center.y - mesh.bounds.extents.y, mesh.bounds.center.z + mesh.bounds.extents.z));\r\n\r\n\t\t\t\t\tvar bottomTopLeft = model.transform.transformVector(new Vector3D(mesh.bounds.center.x - mesh.bounds.extents.x, mesh.bounds.center.y + mesh.bounds.extents.y, mesh.bounds.center.z - mesh.bounds.extents.z));\r\n\t\t\t\t\tvar bottomTopRight = model.transform.transformVector(new Vector3D(mesh.bounds.center.x + mesh.bounds.extents.x, mesh.bounds.center.y + mesh.bounds.extents.y, mesh.bounds.center.z - mesh.bounds.extents.z));\r\n\t\t\t\t\tvar bottomBottomLeft = model.transform.transformVector(new Vector3D(mesh.bounds.center.x - mesh.bounds.extents.x, mesh.bounds.center.y + mesh.bounds.extents.y, mesh.bounds.center.z + mesh.bounds.extents.z));\r\n\t\t\t\t\tvar bottomBottomRight = model.transform.transformVector(new Vector3D(mesh.bounds.center.x + mesh.bounds.extents.x, mesh.bounds.center.y + mesh.bounds.extents.y, mesh.bounds.center.z + mesh.bounds.extents.z));\r\n\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(topTopLeft, camera, scene); transformVector3DScreenSpaceToWindowSpace(topTopLeft);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(topTopRight, camera, scene); transformVector3DScreenSpaceToWindowSpace(topTopRight);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(topBottomLeft, camera, scene); transformVector3DScreenSpaceToWindowSpace(topBottomLeft);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(topBottomRight, camera, scene); transformVector3DScreenSpaceToWindowSpace(topBottomRight);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(bottomTopLeft, camera, scene); transformVector3DScreenSpaceToWindowSpace(bottomTopLeft);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(bottomTopRight, camera, scene); transformVector3DScreenSpaceToWindowSpace(bottomTopRight);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(bottomBottomLeft, camera, scene); transformVector3DScreenSpaceToWindowSpace(bottomBottomLeft);\r\n\t\t\t\t\ttransformVector3DWorldSpaceToScreenSpace(bottomBottomRight, camera, scene); transformVector3DScreenSpaceToWindowSpace(bottomBottomRight);\r\n\r\n\t\t\t\t\t//drawList.addQuad([topTopLeft.x, topTopLeft.y, topTopRight.x, topTopRight.y, topBottomRight.x, topBottomRight.y, topBottomLeft.x, topBottomLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topTopLeft.z < 1.0 && topTopRight.z < 1.0) drawList.addLine([topTopLeft.x, topTopLeft.y, topTopRight.x, topTopRight.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topTopRight.z < 1.0 && topBottomRight.z < 1.0) drawList.addLine([topTopRight.x, topTopRight.y, topBottomRight.x, topBottomRight.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topBottomRight.z < 1.0 && topBottomLeft.z < 1.0) drawList.addLine([topBottomRight.x, topBottomRight.y, topBottomLeft.x, topBottomLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topBottomLeft.z < 1.0 && topTopLeft.z < 1.0) drawList.addLine([topBottomLeft.x, topBottomLeft.y, topTopLeft.x, topTopLeft.y], 0xFFB922F5, 4);\r\n\r\n\t\t\t\t\tif (topTopLeft.z < 1.0 && bottomTopLeft.z < 1.0) drawList.addLine([topTopLeft.x, topTopLeft.y, bottomTopLeft.x, bottomTopLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topTopRight.z < 1.0 && bottomTopRight.z < 1.0) drawList.addLine([topTopRight.x, topTopRight.y, bottomTopRight.x, bottomTopRight.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topBottomLeft.z < 1.0 && bottomBottomLeft.z < 1.0) drawList.addLine([topBottomLeft.x, topBottomLeft.y, bottomBottomLeft.x, bottomBottomLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (topBottomRight.z < 1.0 && bottomBottomRight.z < 1.0) drawList.addLine([topBottomRight.x, topBottomRight.y, bottomBottomRight.x, bottomBottomRight.y], 0xFFB922F5, 4);\r\n\r\n\t\t\t\t\tif (bottomTopLeft.z < 1.0 && bottomTopRight.z < 1.0) drawList.addLine([bottomTopLeft.x, bottomTopLeft.y, bottomTopRight.x, bottomTopRight.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (bottomTopRight.z < 1.0 && bottomBottomRight.z < 1.0) drawList.addLine([bottomTopRight.x, bottomTopRight.y, bottomBottomRight.x, bottomBottomRight.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (bottomBottomRight.z < 1.0 && bottomBottomLeft.z < 1.0) drawList.addLine([bottomBottomRight.x, bottomBottomRight.y, bottomBottomLeft.x, bottomBottomLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\tif (bottomBottomLeft.z < 1.0 && bottomTopLeft.z < 1.0) drawList.addLine([bottomBottomLeft.x, bottomBottomLeft.y, bottomTopLeft.x, bottomTopLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t\t//drawList.addQuad([bottomTopLeft.x, bottomTopLeft.y, bottomTopRight.x, bottomTopRight.y, bottomBottomRight.x, bottomBottomRight.y, bottomBottomLeft.x, bottomBottomLeft.y], 0xFFB922F5, 4);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (justChanged) {\r\n\r\n\t\t}\r\n\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.Q)) gizmoMode = -1;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.W)) gizmoMode = 0;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.E)) gizmoMode = 1;\r\n\t\tif (ImGui.isKeyPressed(ImGuiKey.R)) gizmoMode = 2;\r\n\r\n\t\tif (gizmoMode > -1 && position.z < 1.0) {\r\n\t\t\tvar windowX = position.x-(size/2);\r\n\t\t\tvar windowY = position.y-(size/2);\r\n\t\t\tImGui.setNextWindowPos(windowX, windowY);\r\n\t\t\tImGui.setNextWindowSize(size, size);\r\n\t\t\tvar flags = ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing;\r\n\t\t\tif ((ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) == 0 || lastViewportID == ImGui.getMainViewport().id) {\r\n\t\t\t\tflags |= ImGuiWindowFlags.NoBackground;\r\n\t\t\t\tImGui.setNextWindowBGAlpha(0);\r\n\t\t\t}\r\n\t\t\tImGui.begin(\"3dGizmo\", null, flags);\r\n\t\t\tif ((ImGuiIO.configFlags & ImGuiConfigFlags.ViewportsEnable) != 0) lastViewportID = ImGui.getWindowViewport().id;\r\n\t\t\t\r\n\t\t\tif (gizmoMode == 0) {\r\n\t\t\t\t//showPositionGizmo(object, position);\r\n\t\t\t} else if (gizmoMode == 1) {\r\n\t\t\t\t//showRotationGizmo(object, position);\r\n\t\t\t} else if (gizmoMode == 2) {\r\n\t\t\t\t//showScaleGizmo(sprite, position);\r\n\t\t\t}\r\n\r\n\t\t\tImGui.end();\t\r\n\t\t}\r\n\t\t\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

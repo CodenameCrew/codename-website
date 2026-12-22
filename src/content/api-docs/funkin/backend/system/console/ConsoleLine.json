@@ -1,0 +1,27 @@
+{
+	"kind": "typedef",
+	"name": "ConsoleLine",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "segs",
+			"type": "Array<ConsoleSegment>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "plain",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

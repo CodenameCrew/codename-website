@@ -18,7 +18,22 @@
 			"access": "",
 			"isStatic": false,
 			"doc": {
-				"text": "Whenever the camera should flip the y axis.\nKeeps the sprites not flipped, but the positions are flipped.",
+				"text": "Whenever the camera should flip the y axis.\nSprites stay visually intact, only their Y positions are flipped.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "noFlip",
+			"type": "Array<FlxObject>",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "A blacklist array of which sprites NOT to flip.\nMay be helpful for manual positioning in scripts, but must be initialized first.\nIt may not work correctly on notes and strums, for now",
 				"params": {},
 				"returns": null,
 				"throws": null,
@@ -46,7 +61,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function alterScreenPosition(spr:FlxObject, pos:FlxPoint) {\r\n\t\tif (downscroll) {\r\n\t\t\tpos.set(pos.x, height - pos.y - spr.height);\r\n\t\t}\r\n\t\treturn pos;\r\n\t}",
+			"src": "public override function alterScreenPosition(spr:FlxObject, pos:FlxPoint) {\r\n\t\tif (noFlip != null && noFlip.length > 0 && noFlip.contains(spr)) return pos;\r\n\t\tif (downscroll) {\r\n\t\t\tpos.set(pos.x, height - pos.y - spr.height);\r\n\t\t}\r\n\t\treturn pos;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

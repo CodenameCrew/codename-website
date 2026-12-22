@@ -52,6 +52,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "centeredFields",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "ghostTapping",
 			"type": "Bool",
 			"access": "",
@@ -80,6 +89,51 @@
 		{
 			"kind": "var",
 			"name": "fpsCounter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fpsCounterConductor",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fpsCounterFlixel",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fpsCounterSystem",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fpsCounterAssets",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fpsCounterStats",
 			"type": "Bool",
 			"access": "",
 			"isStatic": true,
@@ -142,6 +196,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "discordRPC",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "gameplayShaders",
 			"type": "Bool",
 			"access": "",
@@ -178,7 +241,7 @@
 		},
 		{
 			"kind": "var",
-			"name": "betaUpdates",
+			"name": "splashesEnabled",
 			"type": "Bool",
 			"access": "",
 			"isStatic": true,
@@ -187,7 +250,16 @@
 		},
 		{
 			"kind": "var",
-			"name": "splashesEnabled",
+			"name": "legacyMemoryCounter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "legacyModMenuNames",
 			"type": "Bool",
 			"access": "",
 			"isStatic": true,
@@ -207,16 +279,6 @@
 			]
 		},
 		{
-			"kind": "final",
-			"name": "maxFrameRate",
-			"type": "Int",
-			"isStatic": true,
-			"doc": null,
-			"meta": [
-				"@:doNotSave"
-			]
-		},
-		{
 			"kind": "var",
 			"name": "songOffset",
 			"type": "Float",
@@ -228,6 +290,15 @@
 		{
 			"kind": "var",
 			"name": "framerate",
+			"type": "Int",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "framePacerMode",
 			"type": "Int",
 			"access": "",
 			"isStatic": true,
@@ -290,8 +361,8 @@
 		},
 		{
 			"kind": "var",
-			"name": "modchartingHoldSubdivisions",
-			"type": "Int",
+			"name": "lastLoadedMod",
+			"type": "String",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
@@ -299,8 +370,32 @@
 		},
 		{
 			"kind": "var",
-			"name": "lastLoadedMod",
-			"type": "String",
+			"name": "disabledAddons",
+			"type": "Array<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "allowUpdates",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "UPDATER SETTINGS",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "allowReleaseCandidates",
+			"type": "Bool",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
@@ -569,6 +664,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "charterPauseQuant",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "stageSelected",
 			"type": "String",
 			"access": "",
@@ -612,7 +716,16 @@
 		{
 			"kind": "var",
 			"name": "characterDragging",
-			"type": "Bool",
+			"type": "CharacterDragMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "characterPosGuideAlpha",
+			"type": "Float",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
@@ -625,6 +738,162 @@
 			"access": "",
 			"isStatic": true,
 			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleTimeFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "CONSOLE",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleTypeFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleInfoFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleWarningFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleErrorFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleTraceFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleVerboseFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleCommandsFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleClassFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleFunctionFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleBasicTypesFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleObjectsFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleScriptsFilter",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "consoleCountDuplicatedOutput",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "useNativeConsole",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "imguiMultiViewport",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "IMGUI",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -797,6 +1066,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "P1_FULLSCREEN",
+			"type": "Array<FlxKey>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "P1_DEV_ACCESS",
 			"type": "Array<FlxKey>",
 			"access": "",
@@ -816,6 +1094,15 @@
 		{
 			"kind": "var",
 			"name": "P1_DEV_RELOAD",
+			"type": "Array<FlxKey>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "P1_DEV_INSPECTOR",
 			"type": "Array<FlxKey>",
 			"access": "",
 			"isStatic": true,
@@ -992,6 +1279,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "P2_FULLSCREEN",
+			"type": "Array<FlxKey>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "P2_DEV_ACCESS",
 			"type": "Array<FlxKey>",
 			"access": "",
@@ -1011,6 +1307,15 @@
 		{
 			"kind": "var",
 			"name": "P2_DEV_RELOAD",
+			"type": "Array<FlxKey>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "P2_DEV_INSPECTOR",
 			"type": "Array<FlxKey>",
 			"access": "",
 			"isStatic": true,
@@ -1187,6 +1492,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "SOLO_FULLSCREEN",
+			"type": "Array<FlxKey>",
+			"access": "get, null",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "SOLO_DEV_ACCESS",
 			"type": "Array<FlxKey>",
 			"access": "get, null",
@@ -1213,6 +1527,27 @@
 			"meta": []
 		},
 		{
+			"kind": "var",
+			"name": "SOLO_DEV_INSPECTOR",
+			"type": "Array<FlxKey>",
+			"access": "get, null",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "modchartingHoldSubdivisions",
+			"type": "Int",
+			"access": "get, set",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:dox(hide)",
+				"@:doNotSave"
+			]
+		},
+		{
 			"kind": "function",
 			"name": "load",
 			"args": [],
@@ -1230,7 +1565,18 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function applySettings() {\r\n\t\tapplyKeybinds();\r\n\t\tapplyQuality();\r\n\r\n\t\tflixel.sound.FlxSoundData.allowStreaming = streamedMusic;\r\n\t\tFlxG.sound.defaultMusicGroup.volume = volumeMusic;\r\n\t\tFlxG.autoPause = autoPause;\r\n\r\n\t\tvar _framerate = framerate;\r\n\t\tif (_framerate > maxFrameRate) _framerate = 0;\r\n\r\n\t\tif (FlxG.updateFramerate < framerate) FlxG.drawFramerate = FlxG.updateFramerate = _framerate;\r\n\t\telse FlxG.updateFramerate = FlxG.drawFramerate = _framerate;\r\n\t}",
+			"src": "public static function applySettings() {\r\n\t\tapplyKeybinds();\r\n\t\tapplyQuality();\r\n\t\tapplyFramePacerMode();\r\n\r\n\t\tflixel.sound.FlxSoundData.allowStreaming = streamedMusic;\r\n\t\tFlxG.sound.defaultMusicGroup.volume = volumeMusic;\r\n\t\tFlxG.autoPause = autoPause;\r\n\r\n\t\t#if IMGUI_ENABLED\r\n\t\tif (imguiMultiViewport) {\r\n\t\t\tImGuiIO.configFlags |= ImGuiConfigFlags.ViewportsEnable;\r\n\t\t} else {\r\n\t\t\tImGuiIO.configFlags = ImGuiIO.configFlags & ~ImGuiConfigFlags.ViewportsEnable;\r\n\t\t}\r\n\t\t#end\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "applyFramePacerMode",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function applyFramePacerMode() {\r\n\t\tLib.application.window.framePacerMode = framePacerMode == 3 ? 0 : framePacerMode;\r\n\r\n\t\tvar _framerate = framePacerMode == 3 ? 0 : framerate;\r\n\t\tif (FlxG.updateFramerate < _framerate) FlxG.drawFramerate = FlxG.updateFramerate = _framerate;\r\n\t\telse FlxG.updateFramerate = FlxG.drawFramerate = _framerate;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

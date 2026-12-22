@@ -1,0 +1,68 @@
+{
+	"kind": "class",
+	"name": "ConsoleInspector",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "hscript",
+					"type": "ConsoleHscript",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(hscript:ConsoleHscript) {\r\n\t\tthis.hscript = hscript;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "displayUI",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function displayUI() {\r\n\t\t\r\n\t\tupdateObjects();\r\n\r\n\t\tFlxG.mouse.visible = true; //TODO: rework this, temp force on\r\n\t\t\r\n\t\tImGui.setNextWindowPos(ImGuiUtil.getWindowSpaceX(), ImGuiUtil.getWindowSpaceY(), ImGuiCond.FirstUseEver);\r\n\t\tImGui.setNextWindowSize(300, Lib.application.window.height, ImGuiCond.FirstUseEver);\r\n\t\tif (ImGui.begin(\"Inspector\")) {\r\n\t\t\tImGui.separatorText(\"Tools/Gizmo\");\r\n\t\t\tImGui.indent();\r\n\t\t\tif (ImGui.selectable(\"None (Q)\", gizmo.gizmoMode == -1)) gizmo.gizmoMode = -1;\r\n\t\t\tif (ImGui.selectable(\"Position (W)\", gizmo.gizmoMode == 0)) gizmo.gizmoMode = 0;\r\n\t\t\tif (ImGui.selectable(\"Rotation (E)\", gizmo.gizmoMode == 1)) gizmo.gizmoMode = 1;\r\n\t\t\tif (ImGui.selectable(\"Scale (R)\", gizmo.gizmoMode == 2)) gizmo.gizmoMode = 2;\r\n\t\t\tImGui.unindent();\r\n\t\t\tImGui.separatorText(\"States\");\r\n\t\t\tfor (member in currentStateObjects) {\r\n\t\t\t\tvar flags = ImGuiTreeNodeFlags.DefaultOpen;\r\n\t\t\t\tif (member.obj == selectedObject) flags |= ImGuiTreeNodeFlags.Selected;\r\n\t\t\t\tif (ImGui.treeNodeEx(member.nodeID, flags, member.label)) {\r\n\t\t\t\t\tif (ImGui.isItemClicked()) {\r\n\t\t\t\t\t\tselectObject(member.obj);\r\n\t\t\t\t\t}\r\n\t\t\t\t\tif (member.members.length > 0) {\r\n\t\t\t\t\t\tgenerateTreeForMembers(member);\r\n\t\t\t\t\t}\r\n\t\t\t\t\tImGui.treePop();\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\t//ImGui.separatorText(\"Cameras\");\r\n\t\t}\r\n\t\tImGui.end();\r\n\r\n\t\tif (selectedObject != null) {\r\n\t\t\tselectedObjectValidThisFrame = false;\r\n\t\t\tfor (member in currentStateObjects) {\r\n\t\t\t\tif (member.obj == selectedObject) {\r\n\t\t\t\t\tselectedObjectValidThisFrame = true;\r\n\t\t\t\t\tselectedObjectData = member;\r\n\t\t\t\t\tbreak;\r\n\t\t\t\t}\r\n\t\t\t\tcheckForSelectedObjectThisFrame(member);\r\n\t\t\t}\r\n\r\n\t\t\tif (selectedObjectValidThisFrame) {\r\n\t\t\t\tobjectProperties.show(selectedObjectData, justChangedObject);\r\n\t\t\t\tif (selectedObject is FlxObject) {\r\n\t\t\t\t\tgizmo.show(selectedObjectData, cast selectedObject, justChangedObject);\r\n\t\t\t\t} #if foxlite else if (selectedObject is FoxObject) {\r\n\t\t\t\t\tgizmo3D.show(selectedObjectData, cast selectedObject, justChangedObject);\r\n\t\t\t\t}\r\n\t\t\t\t#end\r\n\t\t\t\tjustChangedObject = false;\r\n\t\t\t} else {\r\n\t\t\t\tselectedObject = null;\r\n\t\t\t\tselectedObjectData = null;\r\n\t\t\t}\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "figureOutObjectName",
+			"args": [
+				{
+					"name": "packageName",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "parent",
+					"type": "Dynamic",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "object",
+					"type": "FlxBasic",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function figureOutObjectName(packageName:String, parent:Dynamic, object:FlxBasic) {\r\n\t\tif (object == null) return \"Null Member\";\r\n\t\tif (!cachedInstanceFields.exists(packageName)) {\r\n\t\t\tcachedInstanceFields.set(packageName, Type.getInstanceFields(Type.getClass(parent)));\r\n\t\t}\r\n\t\tvar instanceFields:Array<String> = cachedInstanceFields.get(packageName);\r\n\t\tvar uselessFields:Array<String> = [];\r\n\t\tfor (field in instanceFields) {\r\n\t\t\tif (field == \"members\") {\r\n\t\t\t\tuselessFields.push(field);\r\n\t\t\t\tcontinue;\r\n\t\t\t}\r\n\r\n\t\t\tvar fieldObj:Dynamic = Reflect.getProperty(parent, field);\r\n\t\t\tif (fieldObj != null) {\r\n\t\t\t\tif (fieldObj is FlxBasic) {\r\n\t\t\t\t\tif (object == fieldObj) {\r\n\t\t\t\t\t\treturn field;\r\n\t\t\t\t\t} else if (fieldObj is Stage) {\r\n\t\t\t\t\t\tvar stage:Stage = cast fieldObj;\r\n\t\t\t\t\t\tfor (name => stageObj in stage.stageSprites) {\r\n\t\t\t\t\t\t\tif (object == stageObj) return name;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t\tfor (name => posObj in stage.characterPoses) {\r\n\t\t\t\t\t\t\tif (object == posObj) return name;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t} else if (fieldObj is Array) {\r\n\t\t\t\t\tvar arr:Array<Dynamic> = cast fieldObj;\r\n\t\t\t\t\tvar firstMember = arr[0];\r\n\t\t\t\t\tif (firstMember != null && firstMember is FlxBasic) {\r\n\t\t\t\t\t\tfor (index => arrayObj in arr) {\r\n\t\t\t\t\t\t\tif (object == arrayObj) {\r\n\t\t\t\t\t\t\t\treturn field + \"[\" + index + \"]\";\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t} else {\r\n\t\t\t\t\tuselessFields.push(field);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\tif (uselessFields.length > 0) { //these aren't flxbasic\r\n\t\t\tfor (field in uselessFields) {\r\n\t\t\t\tinstanceFields.remove(field);\r\n\t\t\t}\r\n\t\t\tcachedInstanceFields.set(packageName, instanceFields);\r\n\t\t}\r\n\r\n\t\tvar scriptPacksToCheck:Array<ScriptPack> = [];\r\n\t\tif (parent is MusicBeatState) {\r\n\t\t\tvar state:MusicBeatState = cast parent;\r\n\t\t\tscriptPacksToCheck.push(state.stateScripts);\r\n\t\t}\r\n\t\tif (parent is PlayState) {\r\n\t\t\tvar playstate:PlayState = cast parent;\r\n\t\t\tfor (strumLineIndex => strumLine in playstate.strumLines.members) {\r\n\t\t\t\tfor (charIndex => char in strumLine.characters) {\r\n\t\t\t\t\tif (object == char) {\r\n\t\t\t\t\t\treturn \"strumLines[\" + strumLineIndex + \"].characters[\" + charIndex + \"] (\" + char.curCharacter + \")\";\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tscriptPacksToCheck.push(playstate.scripts);\r\n\t\t}\r\n\t\t\r\n\t\tfor (pack in scriptPacksToCheck) {\r\n\t\t\t\r\n\t\t\tfor (script in pack.scripts) {\r\n\t\t\t\tif (script is HScript) {\r\n\t\t\t\t\tvar hscript:HScript = cast script;\r\n\t\t\t\t\tif (hscript.interp == null) continue;\r\n\t\t\t\t\tfor (name => scriptObj in hscript.interp.variables) {\r\n\t\t\t\t\t\tif (scriptObj is FlxBasic) {\r\n\t\t\t\t\t\t\tif (scriptObj == object) return name;\r\n\t\t\t\t\t\t} else if (scriptObj is Array) {\r\n\t\t\t\t\t\t\tvar arr:Array<Dynamic> = cast scriptObj;\r\n\t\t\t\t\t\t\tvar firstMember = arr[0];\r\n\t\t\t\t\t\t\tif (firstMember != null && firstMember is FlxBasic) {\r\n\t\t\t\t\t\t\t\tfor (index => arrayObj in arr) {\r\n\t\t\t\t\t\t\t\t\tif (object == arrayObj) {\r\n\t\t\t\t\t\t\t\t\t\treturn name + \"[\" + index + \"]\";\r\n\t\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t\t}\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn \"Unknown\" + object.ID;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

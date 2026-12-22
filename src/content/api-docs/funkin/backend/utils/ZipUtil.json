@@ -91,7 +91,7 @@
 			"ret": "ZipProgress",
 			"isStatic": true,
 			"isInline": false,
-			"src": "#if (!macro && sys)\r\n\tpublic static function uncompressZipAsync(zip:Reader, destFolder:String, ?prog:ZipProgress, ?prefix:String):ZipProgress {\r\n\t\tif (prog == null)\r\n\t\t\tprog = new ZipProgress();\r\n\t\tThread.create(function() {\r\n\t\t\tuncompressZip(zip, destFolder, prefix, prog);\r\n\t\t});\r\n\t\treturn prog;\r\n\t}",
+			"src": "public static function uncompressZipAsync(zip:Reader, destFolder:String, ?prog:ZipProgress, ?prefix:String):ZipProgress {\r\n\t\t#if (!macro && sys)\r\n\t\tif (prog == null) prog = new ZipProgress();\r\n\t\tThread.create(uncompressZip.bind(zip, destFolder, prefix, prog));\r\n\t\treturn prog;\r\n\t\t#else\r\n\t\tuncompressZip(zip, destFolder, prefix, prog);\r\n\t\t#end\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -251,7 +251,7 @@
 			"ret": "ZipProgress",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function writeFolderToZipAsync(zip:ZipWriter, path:String, ?prefix:String):ZipProgress {\r\n\t\tvar zipProg = new ZipProgress();\r\n\t\tThread.create(function() {\r\n\t\t\twriteFolderToZip(zip, path, prefix, zipProg);\r\n\t\t});\r\n\t\treturn zipProg;\r\n\t}",
+			"src": "public static function writeFolderToZipAsync(zip:ZipWriter, path:String, ?prefix:String):ZipProgress {\r\n\t\t#if (!macro && sys)\r\n\t\tvar zipProg = new ZipProgress();\r\n\t\tThread.create(writeFolderToZip.bind(zip, path, prefix, zipProg));\r\n\t\treturn zipProg;\r\n\t\t#else\r\n\t\twriteFolderToZip(zip, path, prefix, zipProg)\r\n\t\t#end\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

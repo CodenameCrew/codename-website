@@ -4,6 +4,7 @@ desc: Basic and (somewhat) Advanced explanation on how AssetLibrary's work.
 lastUpdated: 2025-11-15T05:32:50.298Z
 title: Modding The Engine - AssetLibrary
 ---
+import { siteBase } from '../../../utils/url';
 import Note from '../../../components/Note.astro';
 import InlineCode from '../../../components/InlineCode.astro';
 
@@ -21,7 +22,7 @@ From now on, we will be referencing your Mod as some of the following:
 - Custom Library
 - Compressed Library
 
-This is because your entire mod is based around the **[ModsFolderLibrary](../../../api-docs/funkin/backend/assets/ModsFolderLibrary.html)**, which is an extension of **[AssetLibrary](https://api.openfl.org/openfl/utils/AssetLibrary.html)**. If you wish to fully understand the concept, this guide will attempt to explain it as simple as possible.
+This is because your entire mod is based around the **[ModsFolderLibrary](../../../api-docs/funkin/backend/assets/ModsFolderLibrary/)**, which is an extension of **[AssetLibrary](https://api.openfl.org/openfl/utils/AssetLibrary.html)**. If you wish to fully understand the concept, this guide will attempt to explain it as simple as possible.
 
 It is reccomended you read this section, as it will help you better understand how to use your Modpack to the fullest, using the engine to it's fullest.
 
@@ -48,7 +49,7 @@ This is mainly why you should at least understand the bare concept of Library's,
 
 This section, is for advanced information. You are not required to understand or know this.
 
-In simple terms, A **[ScriptedAssetLibrary](../../../api-docs/funkin/backend/assets/ScriptedAssetLibrary.html)** is a **[ModsFolderLibrary](../../../api-docs/funkin/backend/assets/ModsFolderLibrary.html)** that attaches a script for you to control and path to any files the way you want.
+In simple terms, A **[ScriptedAssetLibrary](../../../api-docs/funkin/backend/assets/ScriptedAssetLibrary/)** is a **[ModsFolderLibrary](../../../api-docs/funkin/backend/assets/ModsFolderLibrary/)** that attaches a script for you to control and path to any files the way you want.
 
 You can have your own Library for handling how you decode assets, audio, etc. It's not exactly useful for most applications, but it does exist and has niche uses.
 
@@ -103,8 +104,8 @@ Usually, you won't need to worry about that. 99.99% of the time your not going t
 <details>
     <summary>If you want to see what this code produces, here:</summary>
 <div style="display: flex; justify-content: center; gap: 15px;">
-    <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"wiki/images/library/Example Script 1.png"} alt="Freeplay."         title="Freeplay."         style="width:50%;"/>
-    <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"wiki/images/library/Example Script 2.png"} alt="Yes, this is UGH." title="Yes, this is UGH." style="width:50%;"/>
+    <img src={siteBase+'/'+"wiki/images/library/Example Script 1.png"} alt="Freeplay."         title="Freeplay."         style="width:50%;"/>
+    <img src={siteBase+'/'+"wiki/images/library/Example Script 2.png"} alt="Yes, this is UGH." title="Yes, this is UGH." style="width:50%;"/>
 </div>
 </details>
 

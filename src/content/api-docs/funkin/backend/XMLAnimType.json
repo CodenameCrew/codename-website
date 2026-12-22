@@ -6,6 +6,33 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "NONE",
+			"type": "XMLAnimType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "BEAT",
+			"type": "XMLAnimType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "LOOP",
+			"type": "XMLAnimType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "fromString",
 			"args": [

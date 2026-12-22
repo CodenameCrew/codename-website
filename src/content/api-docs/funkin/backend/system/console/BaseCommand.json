@@ -1,0 +1,130 @@
+{
+	"kind": "class",
+	"name": "BaseCommand",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "name",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "argsDesc",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "desc",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "argsDesc",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "desc",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "autoRegister",
+					"type": "Bool",
+					"optional": false,
+					"def": "true"
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(name:String, argsDesc:String, desc:String, autoRegister:Bool = true) {\r\n\t\tthis.name = name;\r\n\t\tthis.argsDesc = argsDesc;\r\n\t\tthis.desc = desc;\r\n\t\t_nameLower = name.toLowerCase();\r\n\t\tif (autoRegister) ConsoleCommandManager.registerCommand(this);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "onRegister",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function onRegister() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "onUnregister",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function onUnregister() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "execute",
+			"args": [
+				{
+					"name": "raw",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function execute(raw:String) {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "parseArgs",
+			"args": [
+				{
+					"name": "raw",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function parseArgs(raw:String) {\r\n\t\tvar args:Array<String> = [];\r\n\t\tif (raw == \"\") return args;\r\n\r\n\t\tvar i:Int = 0;\r\n\t\tvar curStr = \"\";\r\n\t\tvar parseState = 0;\r\n\t\twhile(true) {\r\n\t\t\tvar char = raw.charAt(i);\r\n\t\t\tif (parseState == 0 && char == \" \") {\r\n\t\t\t\tif (curStr != \"\") args.push(curStr);\r\n\t\t\t\tcurStr = \"\";\r\n\t\t\t} else if (parseState == 0 && char == \"\\\"\") {\r\n\t\t\t\tparseState = 1;\r\n\t\t\t} else if (parseState == 1 && char == \"\\\"\") {\r\n\t\t\t\tparseState = 0;\r\n\t\t\t} else if (parseState == 0 && char == \"'\") {\r\n\t\t\t\tparseState = 2;\r\n\t\t\t} else if (parseState == 2 && char == \"'\") {\r\n\t\t\t\tparseState = 0;\r\n\t\t\t} else {\r\n\t\t\t\tcurStr += char;\r\n\t\t\t}\r\n\t\t\t\r\n\t\t\ti++;\r\n\t\t\tif (i > raw.length-1) {\r\n\t\t\t\tif (curStr != \"\") args.push(curStr);\r\n\t\t\t\tbreak;\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn args;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -4,5 +4,42 @@
 	"pkg": "funkin.backend.utils",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "MSG_ERROR",
+			"type": "MessageBoxIcon",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MSG_QUESTION",
+			"type": "MessageBoxIcon",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MSG_WARNING",
+			"type": "MessageBoxIcon",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MSG_INFORMATION",
+			"type": "MessageBoxIcon",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

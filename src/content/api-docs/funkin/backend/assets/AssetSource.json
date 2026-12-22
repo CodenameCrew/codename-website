@@ -6,6 +6,33 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "SOURCE",
+			"type": "AssetSource",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MODS",
+			"type": "AssetSource",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "BOTH",
+			"type": "AssetSource",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "fromString",
 			"args": [

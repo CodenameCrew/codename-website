@@ -1,4 +1,5 @@
 ---
+import { siteBase } from '../../utils/url';
 import Page from '../../components/Page.astro';
 import FileUpload from '../../components/FileUpload.astro';
 import '../../styles/code.css';
@@ -20,7 +21,7 @@ import '../../styles/code.css';
             <div class="subpanel" style="display: flex; flex-direction: column;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
                     <div style="display: flex; align-items: center; gap: 12px; text-align: left;">
-                        <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/pixel/json.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+                        <img src={siteBase+'/'+"img/icons/pixel/json.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
                         <span class="phantommuff">Input File (.json)</span>
                     </div>
                     <div style="margin: 3px; display: flex; gap: 12px;">
@@ -41,11 +42,11 @@ import '../../styles/code.css';
             <div class="subpanel" style="display: flex; flex-direction: column;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
                     <div style="display: flex; align-items: center; gap: 12px; text-align: left;">
-                        <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/pixel/xml.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+                        <img src={siteBase+'/'+"img/icons/pixel/xml.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
                         <span class="phantommuff">Output File (.xml)</span>
                     </div>
                     <button id="download">
-                        <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/pixel/download.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+                        <img src={siteBase+'/'+"img/icons/pixel/download.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
                         &nbsp;Download
                     </button>
                 </div>

@@ -6,5 +6,46 @@
 	"meta": [
 		"@:dox(hide)"
 	],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "DREAMY",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "WAVY",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "HEAT_WAVE_HORIZONTAL",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "HEAT_WAVE_VERTICAL",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "FLAG",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

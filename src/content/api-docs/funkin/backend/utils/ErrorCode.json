@@ -6,5 +6,60 @@
 	"meta": [
 		"@:dox(hide)"
 	],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "OK",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FAILED",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MISSING_PROPERTY",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "TYPE_INCORRECT",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "VALUE_NULL",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "REFLECT_ERROR",
+			"type": "ErrorCode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

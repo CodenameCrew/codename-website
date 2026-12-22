@@ -1,0 +1,82 @@
+{
+	"kind": "class",
+	"name": "ImGuiImageViewer",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "viewReset",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new() {}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "drawOptions",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function drawOptions() {\r\n\t\tImGui.setNextItemWidth(150);\r\n\t\tzoom100.value = zoom.value * 100;\r\n\t\tif (ImGui.dragFloat(\"Zoom\", zoom100, 5.0, zoomMin * 100.0, zoomMax * 100, \"%.0f%%\", ImGuiSliderFlags.AlwaysClamp))\r\n\t\t\tzoom.value = zoom100.value / 100.0;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "drawCanvas",
+			"args": [
+				{
+					"name": "canvas_size_x",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "canvas_size_y",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "image_tex_ref",
+					"type": "ImTextureID",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "image_w",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "image_h",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function drawCanvas(canvas_size_x:Float, canvas_size_y:Float, image_tex_ref:ImTextureID, image_w:Int, image_h:Int) {\r\n\t\tvar drawList = ImGui.getWindowDrawList();\r\n\t\tImGui.invisibleButton(\"##Canvas\", canvas_size_x, canvas_size_y);\r\n\t\tvar canvas_min = ImGui.getItemRectMin();\r\n\t\tvar canvas_max = ImGui.getItemRectMax();\r\n\r\n\t\tif (viewReset) {\r\n\t\t\tvar xZoom = canvas_size_x / image_w;\r\n\t\t\tvar yZoom = canvas_size_y / image_h;\r\n\t\t\tzoom.value = (image_w > image_h ? xZoom : yZoom);\r\n\t\t\tviewOffsetX = (canvas_size_x * 0.5 / xZoom) - 0.5;\r\n\t\t\tviewOffsetY = (canvas_size_y * 0.5 / yZoom) - 0.5;\r\n\t\t}\r\n\t\tviewReset = false;\r\n\r\n\t\tif (ImGui.setItemKeyOwner(ImGuiKey.MouseWheelY)) {\r\n\t\t\tif (ImGuiIO.mouseWheel != 0.0) {\r\n\t\t\t\tzoom.value = FlxMath.bound(zoom.value * (1.0 + ImGuiIO.mouseWheel * 0.10), zoomMin, zoomMax);\r\n\t\t\t}\r\n\t\t}\r\n\t\tvar zoomValue = zoom.value;\r\n\t\tif (ImGui.isItemActive() && ImGui.isMouseDragging(0)) {\r\n\t\t\tviewOffsetX -= ImGuiIO.mouseDeltaX / zoomValue;\r\n\t\t\tviewOffsetY -= ImGuiIO.mouseDeltaY / zoomValue;\r\n\t\t}\r\n\r\n\t\tvar minX:Float = Std.int((canvas_min.x - (viewOffsetX * zoomValue)) + (canvas_size_x * 0.5));\r\n\t\tvar minY:Float = Std.int((canvas_min.y - (viewOffsetY * zoomValue)) + (canvas_size_y * 0.5));\r\n\t\tvar maxX:Float = Std.int(minX + image_w * zoomValue);\r\n\t\tvar maxY:Float = Std.int(minY + image_h * zoomValue);\r\n\t\tdrawList.addRect([canvas_min.x - 1.0, canvas_min.y - 1.0, canvas_max.x + 1.0, canvas_max.y + 1.0], 0xFFFFFFFF);\r\n\t\tdrawList.pushClipRect(canvas_min.x, canvas_min.y, canvas_max.x, canvas_max.y, true);\r\n\t\tdrawList.addRectFilled([minX, minY, maxX, maxY], 0xFF646464);\r\n\t\tdrawList.addImage(image_tex_ref, [minX, minY, maxX, maxY]);\r\n\r\n\t\tif (gridEnabled.value && zoomValue > 6.0)\r\n\t\t{\r\n\t\t\tvar step:Float = zoomValue;\r\n\t\t\tfor (px in Std.int((canvas_min.x - minX) / step)...Std.int((canvas_max.x - minX) / step)) {\r\n\t\t\t\tdrawList.addLineV(minX + px * step, canvas_min.y, canvas_max.y, 0x64FFFFFF, 1.0);\r\n\t\t\t}\r\n\t\t\tfor (py in Std.int((canvas_min.y - minY) / step)...Std.int((canvas_max.y - minY) / step)) {\r\n\t\t\t\tdrawList.addLineH(canvas_min.x, canvas_max.x, minY + py * step, 0x64FFFFFF, 1.0);\r\n\t\t\t}\r\n\t\t}\r\n\t\tdrawList.popClipRect();\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

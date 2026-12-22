@@ -1,0 +1,8 @@
+{
+	"kind": "class",
+	"name": "BuiltInCommands",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": []
+}

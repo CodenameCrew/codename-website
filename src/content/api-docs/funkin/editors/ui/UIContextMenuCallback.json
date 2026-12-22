@@ -1,0 +1,9 @@
+{
+	"kind": "typedef",
+	"name": "UIContextMenuCallback",
+	"pkg": "funkin.editors.ui",
+	"doc": null,
+	"meta": [],
+	"fields": [],
+	"alias": "UIContextMenu->Int->UIContextMenuOption->Void"
+}

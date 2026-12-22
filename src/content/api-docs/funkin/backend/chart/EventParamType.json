@@ -4,5 +4,129 @@
 	"pkg": "funkin.backend.chart",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "TBool",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TInt",
+			"args": [
+				{
+					"name": "min",
+					"type": "Int",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "max",
+					"type": "Int",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "step",
+					"type": "Float",
+					"optional": true,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TFloat",
+			"args": [
+				{
+					"name": "min",
+					"type": "Float",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "max",
+					"type": "Float",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "step",
+					"type": "Float",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "precision",
+					"type": "Int",
+					"optional": true,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TString",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TStrumLine",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TColorWheel",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TDropDown",
+			"args": [
+				{
+					"name": "options",
+					"type": "Array<String>",
+					"optional": true,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TCharacter",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "TStage",
+			"args": [],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

@@ -6,6 +6,42 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "DEFAULT",
+			"type": "WindowPreset",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "CNE_CLASSIC",
+			"type": "WindowPreset",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FNF_CLASSIC",
+			"type": "WindowPreset",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FNF_VSLICE",
+			"type": "WindowPreset",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "toString",
 			"args": [],

@@ -1,0 +1,51 @@
+---
+import InlineCode from '../InlineCode.astro';
+import { argumentSignature, type ApiArgument, type ApiDocComment } from '../../utils/api-docs';
+import { renderDoc, renderDocInline } from '../../utils/doc-markdown';
+
+interface Props {
+    doc: ApiDocComment;
+    args?: ApiArgument[];
+    ret?: string;
+}
+
+const { doc, args = [], ret } = Astro.props;
+
+const params = Object.entries(doc.params)
+    .filter(([, description]) => description)
+    .map(([name, description]) => {
+        const arg = args.find((candidate) => candidate.name === name);
+        return { signature: arg ? argumentSignature(arg) : name, description };
+    });
+---
+<div class="api-doc">
+    {doc.text && <div class="api-doc-text" set:html={renderDoc(doc.text)}/>}
+    {(params.length > 0 || doc.returns || doc.throws) && (
+        <dl class="api-tags">
+            {params.length > 0 && (
+                <dt>Parameters</dt>
+                <dd>
+                    <ul class="api-params">
+                        {params.map(({ signature, description }) => (
+                            <li>
+                                <InlineCode lang="haxe" code={signature}/>
+                                <span set:html={renderDocInline(description)}/>
+                            </li>
+                        ))}
+                    </ul>
+                </dd>
+            )}
+            {doc.returns && (
+                <dt>Returns</dt>
+                <dd>
+                    {ret && ret !== 'Void' && <InlineCode lang="haxe" code={ret}/>}
+                    <span set:html={renderDocInline(doc.returns)}/>
+                </dd>
+            )}
+            {doc.throws && (
+                <dt class="throws">Throws</dt>
+                <dd set:html={renderDocInline(doc.throws)}/>
+            )}
+        </dl>
+    )}
+</div>

@@ -82,7 +82,7 @@
 			"ret": "Dynamic",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function onCall(method:String, parameters:Array<Dynamic>):Dynamic {\r\n\t\tvar func = variables.get(method);\r\n\t\tif (Reflect.isFunction(func))\r\n\t\t\treturn (parameters != null && parameters.length > 0) ? Reflect.callMethod(null, func, parameters) : func();\r\n\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function onCall(method:String, parameters:Array<Dynamic>):Dynamic {\r\n\t\tvar func = variables.get(method);\r\n\t\tif (Reflect.isFunction(func))\r\n\t\t\treturn (parameters != null && parameters.length > 0) ? UnsafeReflect.callMethodSafe(null, func, parameters) : func();\r\n\r\n\t\treturn null;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

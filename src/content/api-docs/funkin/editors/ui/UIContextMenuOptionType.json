@@ -4,5 +4,33 @@
 	"pkg": "funkin.editors.ui",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "DEFAULT",
+			"type": "UIContextMenuOptionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SUBMENU",
+			"type": "UIContextMenuOptionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SLIDER",
+			"type": "UIContextMenuOptionType",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

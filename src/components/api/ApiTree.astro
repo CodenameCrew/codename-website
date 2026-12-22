@@ -1,0 +1,24 @@
+---
+import type { ApiTreeNode } from '../../utils/api-docs';
+import { siteUrl } from '../../utils/url';
+
+interface Props {
+    nodes: ApiTreeNode[];
+    current?: string;
+}
+
+const { nodes, current } = Astro.props;
+---
+{nodes.map((node) => node.children.length > 0 ? (
+    <div class="docs-group">
+        <div class="docs-folder" onclick="this.nextElementSibling.classList.toggle('hidden')">
+            <span>{node.name}</span>
+            <img src={siteUrl('img/icons/pixel/menu.png')} alt="Show/Hide" title="Show/Hide" width="16" height="16"/>
+        </div>
+        <div class:list={['docs-subfolder', { hidden: !current?.startsWith(`${node.path}/`) }]}>
+            <Astro.self nodes={node.children} current={current}/>
+        </div>
+    </div>
+) : (
+    <a data-name={node.name} href={siteUrl(`api-docs/${node.path}/`)} class:list={['docs-link', { selected: node.path === current }]}>{node.name}</a>
+))}

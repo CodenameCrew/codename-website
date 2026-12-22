@@ -7,6 +7,15 @@
 	"fields": [
 		{
 			"kind": "var",
+			"name": "noDefaultAnims",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "sustainSpr",
 			"type": "UISprite",
 			"access": "",
@@ -60,13 +69,46 @@
 			"meta": []
 		},
 		{
+			"kind": "var",
+			"name": "extra",
+			"type": "Map<String, Dynamic>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "callScriptOnNote",
+			"args": [
+				{
+					"name": "event",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "note",
+					"type": "CharterNote",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function callScriptOnNote(event:String, note:CharterNote) {\r\n\t\tif (Charter.instance != null) {\r\n\t\t\t__stupidScriptParamArray[0] = note;\r\n\t\t\tCharter.instance.stateScripts.call(event, __stupidScriptParamArray);\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "new",
 			"args": [],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper();\r\n\r\n\t\tantialiasing = true; ID = -1;\r\n\t\tloadGraphic(Paths.image('editors/charter/note'), true, 157, 154);\r\n\t\tanimation.add(\"note\", [for(i in 0...frames.frames.length) i], 0, true);\r\n\t\tanimation.play(\"note\");\r\n\t\tthis.setUnstretchedGraphicSize(40, 40, false);\r\n\r\n\t\tsustainSpr = new UISprite(10, 20);\r\n\t\tsustainSpr.makeSolid(1, 1, -1, false, \"note-sustain\");\r\n\t\tsustainSpr.scale.set(10, 0);\r\n\t\tmembers.push(sustainSpr);\r\n\r\n\t\tthis.type = 0;\r\n\r\n\t\tcursor = sustainSpr.cursor = CLICK;\r\n\t\tmoves = false;\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper();\r\n\r\n\t\tantialiasing = true; ID = -1;\r\n\t\tloadGraphic(Paths.image('editors/charter/note'), true, 157, 154);\r\n\t\tanimation.add(\"note\", [for(i in 0...frames.frames.length) i], 0, true);\r\n\t\tanimation.play(\"note\");\r\n\t\tthis.setUnstretchedGraphicSize(40, 40, false);\r\n\r\n\t\tsustainSpr = new UISprite(10, 20);\r\n\t\tsustainSpr.makeSolid(1, 1, -1, false, \"note-sustain\");\r\n\t\tsustainSpr.scale.set(10, 0);\r\n\t\tmembers.push(sustainSpr);\r\n\r\n\t\tthis.type = 0;\r\n\r\n\t\tcursor = sustainSpr.cursor = CLICK;\r\n\t\tmoves = false;\r\n\r\n\t\t/*\r\n\t\t\tthis would also call it on the hoverer and deleter and . i dont think i want that\r\n\t\t\tfor unsuspecting users so it will be comented out but can still be edited after\r\n\t\t\tin a charter state script\r\n\t\t*/\r\n\t\t// callScriptOnNote('onCharterNoteCreation', this);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -231,7 +273,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function updatePos(step:Float, id:Int, susLength:Float = 0, ?type:Int = 0, ?strumLine:CharterStrumline = null) {\r\n\t\tthis.step = step;\r\n\t\tthis.id = id;\r\n\t\tthis.susLength = Math.max(susLength, 0);\r\n\t\tthis.type = type;\r\n\t\tif (strumLine != null) this.strumLine = strumLine;\r\n\r\n\t\tsustainSpr.exists = susLength != 0;\r\n\r\n\t\ty = step * 40;\r\n\r\n\t\tif (angleTween != null) angleTween.cancel();\r\n\r\n\t\tvar destAngle:Float = switch(animation.curAnim.curFrame = (id % 4)) {\r\n\t\t\tcase 0: 270;\r\n\t\t\tcase 1: 180;\r\n\t\t\tcase 2: 0;\r\n\t\t\tcase 3: 90;\r\n\t\t\tdefault: 0; // how is that even possible\r\n\t\t};\r\n\r\n\t\tsustainSpr.color = colors[animation.curAnim.curFrame];\r\n\r\n\t\tif (!__doAnim) {\r\n\t\t\tangle = destAngle;\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tif (angle == destAngle) return;\r\n\r\n\t\tif(angleTween != null)\r\n\t\t\tangleTween.cancel();\r\n\r\n\t\tdestAngle = CoolUtil.getClosestAngle(angle, destAngle);\r\n\t\t\r\n\t\tangleTween = FlxTween.angle(this, angle, destAngle, (2/3)/__animSpeed, {ease: function(t) {\r\n\t\t\treturn ((Math.sin(t * Math.PI) * 0.35) * 3 * t * Math.sqrt(1 - t)) + t;\r\n\t\t}});\r\n\t}",
+			"src": "public function updatePos(step:Float, id:Int, susLength:Float = 0, ?type:Int = 0, ?strumLine:CharterStrumline = null) {\r\n\t\tthis.step = step;\r\n\t\tthis.id = id;\r\n\t\tthis.susLength = Math.max(susLength, 0);\r\n\t\tthis.type = type;\r\n\t\tif (strumLine != null) this.strumLine = strumLine;\r\n\r\n\t\tsustainSpr.exists = susLength != 0;\r\n\r\n\t\ty = step * 40;\r\n\r\n\t\tif (angleTween != null) angleTween.cancel();\r\n\r\n\t\tif (noDefaultAnims) {\r\n\t\t\t// angle = 0;\r\n\t\t\treturn callScriptOnNote('onCharterNoteUpdatePos', this);\r\n\t\t}\r\n\r\n\t\tvar destAngle:Float = switch(animation.curAnim.curFrame = (id % 4)) {\r\n\t\t\tcase 0: 270;\r\n\t\t\tcase 1: 180;\r\n\t\t\tcase 2: 0;\r\n\t\t\tcase 3: 90;\r\n\t\t\tdefault: 0; // how is that even possible\r\n\t\t};\r\n\r\n\t\tsustainSpr.color = colors[animation.curAnim.curFrame];\r\n\r\n\t\tif (!__doAnim) {\r\n\t\t\tangle = destAngle;\r\n\t\t\treturn callScriptOnNote('onCharterNoteUpdatePos', this);\r\n\t\t}\r\n\r\n\t\tif (angle == destAngle) return callScriptOnNote('onCharterNoteUpdatePos', this);\r\n\r\n\t\tif(angleTween != null)\r\n\t\t\tangleTween.cancel();\r\n\r\n\t\tdestAngle = CoolUtil.getClosestAngle(angle, destAngle);\r\n\t\t\r\n\t\tangleTween = FlxTween.angle(this, angle, destAngle, (2/3)/__animSpeed, {ease: function(t) {\r\n\t\t\treturn ((Math.sin(t * Math.PI) * 0.35) * 3 * t * Math.sqrt(1 - t)) + t;\r\n\t\t}});\r\n\t\t\r\n\t\tcallScriptOnNote('onCharterNoteUpdatePos', this);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -242,7 +284,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function kill() {\r\n\t\tif (angleTween != null) {\r\n\t\t\tangleTween.cancel();\r\n\t\t\tangleTween = null;\r\n\t\t\tangle = switch(animation.curAnim.curFrame = (id % 4)) {\r\n\t\t\t\tcase 0: 270;\r\n\t\t\t\tcase 1: 180;\r\n\t\t\t\tcase 2: 0;\r\n\t\t\t\tcase 3: 90;\r\n\t\t\t\tdefault: 0; // how is that even possible\r\n\t\t\t};\r\n\t\t\t__doAnim = false;\r\n\t\t}\r\n\t\tsuper.kill();\r\n\t}",
+			"src": "public override function kill() {\r\n\t\tif (!noDefaultAnims) {\r\n\t\t\tif (angleTween != null) {\r\n\t\t\t\tangleTween.cancel();\r\n\t\t\t\tangleTween = null;\r\n\t\t\t\tangle = switch(animation.curAnim.curFrame = (id % 4)) {\r\n\t\t\t\t\tcase 0: 270;\r\n\t\t\t\t\tcase 1: 180;\r\n\t\t\t\t\tcase 2: 0;\r\n\t\t\t\t\tcase 3: 90;\r\n\t\t\t\t\tdefault: 0; // how is that even possible\r\n\t\t\t\t};\r\n\t\t\t\t__doAnim = false;\r\n\t\t\t}\r\n\t\t}\r\n\t\tsuper.kill();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -260,7 +302,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function update(elapsed:Float) {\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\tif(susLength != 0) {\r\n\t\t\tvar sprLength:Float = (40 * (susLength+tempSusLength)) + ((susLength+tempSusLength) != 0 ? (height/2) : 0);\r\n\t\t\tsustainSpr.scale.set(10, __susInstaLerp ? sprLength : CoolUtil.fpsLerp(sustainSpr.scale.y, sprLength, 1/2));\r\n\t\t\tsustainSpr.updateHitbox();\r\n\t\t\tsustainSpr.follow(this, 15, 20);\r\n\t\t}\r\n\r\n\t\tsustainDraggable = false;\r\n\t\tif (!hovered && susLength != 0) {\r\n\t\t\tsustainSpr.updateSpriteRect();\r\n\t\t\tsustainDraggable = UIState.state.isOverlapping(sustainSpr, @:privateAccess sustainSpr.__rect);\r\n\t\t}\r\n\r\n\t\tif (__passed != (__passed = step < Conductor.curStepFloat + (Options.songOffsetAffectEditors ? (Conductor.songOffset / Conductor.stepCrochet) : 0))) {\r\n\t\t\tif (__passed && FlxG.sound.music.playing) {\r\n\t\t\t\tCharter.instance.playHitsound(strumLineID);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (strumLine != null) {\r\n\t\t\tvar isVisible = strumLine.strumLine.visible;\r\n\t\t\tsustainSpr.alpha = alpha = !isVisible ? (__passed ? 0.2 : 0.4) : (__passed ? 0.6 : 1);\r\n\t\t\ttypeAlpha = !isVisible ? (__passed ? 0.4 : 0.6) : (__passed ? 0.8 : 1);\r\n\t\t}\r\n\r\n\t\tcolorTransform.redMultiplier = colorTransform.greenMultiplier = colorTransform.blueMultiplier = selected ? 0.75 : 1;\r\n\t\tcolorTransform.redOffset = colorTransform.greenOffset = selected ? 96 : 0;\r\n\t\tcolorTransform.blueOffset = selected ? 168 : 0;\r\n\r\n\t\t__doAnim = true;\r\n\t}",
+			"src": "public override function update(elapsed:Float) {\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\tif(susLength != 0) {\r\n\t\t\tvar sprLength:Float = (40 * (susLength-1+tempSusLength)) + ((susLength+tempSusLength) != 0 ? (height/2) : 0);\r\n\t\t\tsustainSpr.scale.set(10, __susInstaLerp ? sprLength : CoolUtil.fpsLerp(sustainSpr.scale.y, sprLength, 1/2));\r\n\t\t\tsustainSpr.updateHitbox();\r\n\t\t\tsustainSpr.follow(this, 15, 20);\r\n\t\t}\r\n\r\n\t\tsustainDraggable = false;\r\n\t\tif (!hovered && susLength != 0) {\r\n\t\t\tsustainSpr.updateSpriteRect();\r\n\t\t\tsustainDraggable = UIState.state.isOverlapping(sustainSpr, @:privateAccess sustainSpr.__rect);\r\n\t\t}\r\n\r\n\t\tif (__passed != (__passed = step < Conductor.curStepFloat + (Options.songOffsetAffectEditors ? (Conductor.songOffset / Conductor.stepCrochet) : 0))) {\r\n\t\t\tcallScriptOnNote('onCharterNotePassed', this);\r\n\t\t\tif (__passed && FlxG.sound.music.playing) {\r\n\t\t\t\tCharter.instance.playHitsound(strumLineID);\r\n\t\t\t\tcallScriptOnNote('onCharterNoteHit', this);\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (strumLine != null) {\r\n\t\t\tvar isVisible = strumLine.strumLine.visible;\r\n\t\t\tsustainSpr.alpha = alpha = !isVisible ? (__passed ? 0.2 : 0.4) : (__passed ? 0.6 : 1);\r\n\t\t\ttypeAlpha = !isVisible ? (__passed ? 0.4 : 0.6) : (__passed ? 0.8 : 1);\r\n\t\t}\r\n\r\n\t\tif (__selected != (__selected = selected)) {\r\n\t\t\tcolorTransform.redMultiplier = colorTransform.greenMultiplier = colorTransform.blueMultiplier = selected ? 0.75 : 1;\r\n\t\t\tcolorTransform.redOffset = colorTransform.greenOffset = selected ? 96 : 0;\r\n\t\t\tcolorTransform.blueOffset = selected ? 168 : 0;\r\n\t\t\tcallScriptOnNote('onCharterNoteSelect', this);\r\n\t\t}\r\n\r\n\t\talpha = susLength == 1 ? 0.6 : alpha;\r\n\t\t__doAnim = true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

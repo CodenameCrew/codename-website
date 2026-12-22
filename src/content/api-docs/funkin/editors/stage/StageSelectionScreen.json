@@ -23,12 +23,18 @@
 					"type": "String",
 					"optional": false,
 					"def": null
+				},
+				{
+					"name": "folder",
+					"type": "String",
+					"optional": true,
+					"def": "''"
 				}
 			],
 			"ret": "TextOption",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function makeStageOption(stage:String):TextOption {\r\n\t\treturn new TextOption(stage, getID('acceptStage'), () -> {\r\n\t\t\tFlxG.switchState(new StageEditor(stage));\r\n\t\t});\r\n\t}",
+			"src": "public function makeStageOption(stage:String, ?folder:String = ''):TextOption {\r\n\t\treturn new TextOption(stage, getID('acceptStage'), () -> {\r\n\t\t\tFlxG.switchState(new StageEditor(folder + stage));\r\n\t\t});\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -39,7 +45,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper('editor.stage.name', 'stageSelection.desc', 'stageSelection.', 'newStage', 'acceptNewStage', () -> {\r\n\t\t\tparent.openSubState(new StageCreationScreen(saveStage));\r\n\t\t});\r\n\r\n\t\tvar modsList:Array<String> = Stage.getList(true, true);\r\n\t\tfor (stage in (modsList.length == 0 ? Stage.getList(false, true) : modsList)) {\r\n\t\t\tstages.push(stage.toLowerCase());\r\n\t\t\tadd(makeStageOption(stage));\r\n\t\t}\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper('editor.stage.name', 'stageSelection.desc', 'stageSelection.', 'newStage', 'acceptNewStage', () -> {\r\n\t\t\tparent.openSubState(new StageCreationScreen(saveStage));\r\n\t\t});\r\n\r\n\t\tvar isMods:Bool = true;\r\n\t\tvar modsList = Stage.getList(true, true, true);\r\n\r\n\t\tif (modsList.length == 0) {\r\n\t\t\tmodsList = Stage.getList(false, true, true);\r\n\t\t\tisMods = false;\r\n\t\t}\r\n\r\n\t\tfunction generateList(modsList:Array<String>, isMods:Bool, folderPath:String = \"\"):Array<FlxSprite> {\r\n\t\t\tvar list:Array<FlxSprite> = [];\r\n\r\n\t\t\tfor (char in modsList) {\r\n\t\t\t\tif (char.endsWith(\"/\")) {\r\n\t\t\t\t\tvar folderName = CoolUtil.getFilename(char.substr(0, char.length-1));\r\n\r\n\t\t\t\t\tlist.push(new FolderOption(folderName + ' >', getID('acceptFolder'), () -> {\r\n\t\t\t\t\t\tvar newModsList = Stage.getList(isMods, true, true, char);\r\n\t\t\t\t\t\tvar newList:Array<FlxSprite> = generateList(newModsList, isMods, folderPath + folderName + \"/\");\r\n\t\t\t\t\t\tparent.addMenu(new EditorTreeMenuScreen(folderName, translate('desc-folder', [folderPath + folderName + \"/\"]), newList));\r\n\t\t\t\t\t}));\r\n\t\t\t\t}\r\n\t\t\t\telse {\r\n\t\t\t\t\tlist.push(makeStageOption(char, folderPath));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\treturn list;\r\n\t\t}\r\n\r\n\t\tfor (o in generateList(modsList, isMods)) add(o);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

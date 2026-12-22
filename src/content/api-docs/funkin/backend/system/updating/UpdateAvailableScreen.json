@@ -53,7 +53,7 @@
 		{
 			"kind": "var",
 			"name": "check",
-			"type": "UpdateCheckCallback",
+			"type": "UpdateCheckResult",
 			"access": "",
 			"isStatic": false,
 			"doc": null,
@@ -101,7 +101,7 @@
 			"args": [
 				{
 					"name": "check",
-					"type": "UpdateCheckCallback",
+					"type": "UpdateCheckResult",
 					"optional": false,
 					"def": null
 				}
@@ -109,7 +109,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(check:UpdateCheckCallback) {\r\n\t\tsuper();\r\n\r\n\t\tthis.check = check;\r\n\t\tif (Date.now().getTime() - check.date.getTime() > 15000) {\r\n\t\t\tif ((check = UpdateUtil.checkForUpdates(true)).newUpdate) this.check = check;\r\n\t\t}\r\n\t}",
+			"src": "public function new(check:UpdateCheckResult) {\r\n\t\tsuper();\r\n\r\n\t\tthis.check = check;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -120,7 +120,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function create() {\r\n\t\tsuper.create();\r\n\t\tMusicBeatState.skipTransIn = true;\r\n\t\tFlxG.mouse.visible = true;\r\n\r\n\t\tFlxG.camera.flash(0xFF000000, 0.25);\r\n\r\n\t\tbg = new FlxSprite().loadAnimatedGraphic(Paths.image(\"menus/menuDesat\"));\r\n\t\tbg.color = 0xFF181818;\r\n\t\tbg.antialiasing = true;\r\n\t\tbg.scrollFactor.set();\r\n\t\tbg.screenCenter();\r\n\t\tadd(bg);\r\n\r\n\t\t// which file should i put this in?\r\n\t\t// Misc.xml?\r\n\t\ttitle = new Alphabet(0, 10, TU.translate(\"updateAvailable.title\"), true);\r\n\t\ttitle.screenCenter(X);\r\n\t\ttitle.scrollFactor.set();\r\n\r\n\t\tversionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${check.currentVersionTag} < ${check.newVersionTag}', 28, false);\r\n\t\tversionDifferenceLabel.color = 0xFFFFFFFF;\r\n\t\tversionDifferenceLabel.alignment = CENTER;\r\n\t\tversionDifferenceLabel.scrollFactor.set();\r\n\r\n\t\tversionCheckBG = new FlxSprite(-1, -1).makeGraphic(1, 1, 0xFFFFFFFF);\r\n\t\tversionCheckBG.alpha = 0.75;\r\n\t\tversionCheckBG.color = 0xFF000000;\r\n\t\tversionCheckBG.scale.set(FlxG.width + 2, versionDifferenceLabel.y + versionDifferenceLabel.height + 14);\r\n\t\tversionCheckBG.updateHitbox();\r\n\t\tversionCheckBG.scrollFactor.set();\r\n\r\n\t\tchangeLogText = new FunkinText(0, versionCheckBG.y + versionCheckBG.height + 10, FlxG.width, \"\", 20, true);\r\n\t\tchangeLogText.borderColor = 0xFF000000;\r\n\t\tMarkdownUtil.applyMarkdownText(changeLogText, check.updates.last().body);\r\n\r\n\t\tinstallButton = new FunkinText(0, FlxG.height - 25, Std.int(FlxG.width / 2), \"PLACEHOLDER\", 32);\r\n\t\tskipButton = new FunkinText(Std.int(FlxG.width / 2), FlxG.height - 25, Std.int(FlxG.width / 2), \"PLACEHOLDER\", 32);\r\n\r\n\t\tskipButton.y -= skipButton.height;\r\n\t\tinstallButton.y -= installButton.height;\r\n\r\n\t\tinstallButton.alignment = skipButton.alignment = CENTER;\r\n\r\n\t\toptionsBG = new FlxSprite(-1, installButton.y - 25).makeGraphic(1, 1, 0xFFFFFFFF);\r\n\t\toptionsBG.alpha = 0.75;\r\n\t\toptionsBG.color = 0xFF000000;\r\n\t\toptionsBG.scale.set(FlxG.width + 2, Std.int(FlxG.height - optionsBG.y));\r\n\t\toptionsBG.updateHitbox();\r\n\r\n\t\tinstallButton.scrollFactor.set();\r\n\t\tskipButton.scrollFactor.set();\r\n\t\toptionsBG.scrollFactor.set();\r\n\r\n\t\tadd(changeLogText);\r\n\r\n\t\tadd(versionCheckBG);\r\n\t\tadd(title);\r\n\t\tadd(versionDifferenceLabel);\r\n\r\n\t\tadd(optionsBG);\r\n\t\tadd(installButton);\r\n\t\tadd(skipButton);\r\n\r\n\t\toldPos = FlxG.mouse.getScreenPosition();\r\n\r\n\t\tchangeSelection(false);\r\n\r\n\t\tDiscordUtil.call(\"onMenuLoaded\", [\"Update Available Screen\"]);\r\n\t}",
+			"src": "public override function create() {\r\n\t\tsuper.create();\r\n\t\tMusicBeatState.skipTransIn = true;\r\n\t\tFlxG.mouse.visible = true;\r\n\r\n\t\tFlxG.camera.flash(0xFF000000, 0.25);\r\n\r\n\t\tbg = new FlxSprite().loadAnimatedGraphic(Paths.image(\"menus/menuDesat\"));\r\n\t\tbg.color = 0xFF181818;\r\n\t\tbg.antialiasing = true;\r\n\t\tbg.scrollFactor.set();\r\n\t\tbg.screenCenter();\r\n\t\tadd(bg);\r\n\r\n\t\t// which file should i put this in?\r\n\t\t// Misc.xml?\r\n\t\ttitle = new Alphabet(0, 10, TU.translate(\"updateAvailable.title\"), true);\r\n\t\ttitle.screenCenter(X);\r\n\t\ttitle.scrollFactor.set();\r\n\r\n\t\tversionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${Flags.UPDATER_VERSION_TAG} -> ${check.versionTag}', 28, false);\r\n\t\tversionDifferenceLabel.color = 0xFFFFFFFF;\r\n\t\tversionDifferenceLabel.alignment = CENTER;\r\n\t\tversionDifferenceLabel.scrollFactor.set();\r\n\r\n\t\tversionCheckBG = new FlxSprite(-1, -1).makeGraphic(1, 1, 0xFFFFFFFF);\r\n\t\tversionCheckBG.alpha = 0.75;\r\n\t\tversionCheckBG.color = 0xFF000000;\r\n\t\tversionCheckBG.scale.set(FlxG.width + 2, versionDifferenceLabel.y + versionDifferenceLabel.height + 14);\r\n\t\tversionCheckBG.updateHitbox();\r\n\t\tversionCheckBG.scrollFactor.set();\r\n\r\n\t\tchangeLogText = new FunkinText(0, versionCheckBG.y + versionCheckBG.height + 10, FlxG.width, \"\", 20, true);\r\n\t\tchangeLogText.borderColor = 0xFF000000;\r\n\t\tMarkdownUtil.applyMarkdownText(changeLogText, check.releases[0].body);\r\n\r\n\t\tinstallButton = new FunkinText(0, FlxG.height - 25, Std.int(FlxG.width / 2), \"PLACEHOLDER\", 32);\r\n\t\tskipButton = new FunkinText(Std.int(FlxG.width / 2), FlxG.height - 25, Std.int(FlxG.width / 2), \"PLACEHOLDER\", 32);\r\n\r\n\t\tskipButton.y -= skipButton.height;\r\n\t\tinstallButton.y -= installButton.height;\r\n\r\n\t\tinstallButton.alignment = skipButton.alignment = CENTER;\r\n\r\n\t\toptionsBG = new FlxSprite(-1, installButton.y - 25).makeGraphic(1, 1, 0xFFFFFFFF);\r\n\t\toptionsBG.alpha = 0.75;\r\n\t\toptionsBG.color = 0xFF000000;\r\n\t\toptionsBG.scale.set(FlxG.width + 2, Std.int(FlxG.height - optionsBG.y));\r\n\t\toptionsBG.updateHitbox();\r\n\r\n\t\tinstallButton.scrollFactor.set();\r\n\t\tskipButton.scrollFactor.set();\r\n\t\toptionsBG.scrollFactor.set();\r\n\r\n\t\tadd(changeLogText);\r\n\r\n\t\tadd(versionCheckBG);\r\n\t\tadd(title);\r\n\t\tadd(versionDifferenceLabel);\r\n\r\n\t\tadd(optionsBG);\r\n\t\tadd(installButton);\r\n\t\tadd(skipButton);\r\n\r\n\t\toldPos = FlxG.mouse.getScreenPosition();\r\n\r\n\t\tchangeSelection(false);\r\n\r\n\t\tDiscordUtil.call(\"onMenuLoaded\", [\"Update Available Screen\"]);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

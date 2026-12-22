@@ -1,0 +1,90 @@
+{
+	"kind": "class",
+	"name": "FileDownloaderURL",
+	"pkg": "funkin.backend.system.net",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "onStart",
+			"type": "FlxTypedSignal<DownloadProgress -> Void>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "onProgress",
+			"type": "FlxTypedSignal<DownloadProgress -> Void>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "onComplete",
+			"type": "FlxTypedSignal<ByteArray -> Void>",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "progress",
+			"type": "DownloadProgress",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "url",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "format",
+					"type": "URLLoaderDataFormat",
+					"optional": false,
+					"def": "BINARY"
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function new(format:URLLoaderDataFormat = BINARY) {\r\n\t\tsuper();\r\n\t\tthis.dataFormat = format;\r\n\t\r\n\t\tthis.addEventListener(Event.OPEN, (e) -> {\r\n\t\t\tthis.progress.step = DOWNLOADING;\r\n\t\t\tthis.onStart.dispatch(this.progress);\r\n\t\t});\r\n\t\tthis.addEventListener(ProgressEvent.PROGRESS, function(e) {\r\n\t\t\tthis.progress.bytesLoaded = Std.int(e.bytesLoaded);\r\n\t\t\tthis.progress.bytesTotal = Std.int(e.bytesTotal);\r\n\t\t\tthis.onProgress.dispatch(progress);\r\n\t\t});\r\n\t\tthis.addEventListener(Event.COMPLETE, complete);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "start",
+			"args": [
+				{
+					"name": "_url",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function start(_url:String) {\r\n\t\tif (!this.progress.done) return;\r\n\t\tthis.url = _url;\r\n\t\tprogress.reset();\r\n\t\tthis.load(new URLRequest(this.url));\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

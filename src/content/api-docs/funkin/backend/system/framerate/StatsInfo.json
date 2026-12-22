@@ -12,7 +12,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper(\"Asset Libraries Tree Info\");\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper(\"Asset Libraries Tree Info\");\r\n\t\tvisible = Options.fpsCounterStats;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -30,7 +30,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function __enterFrame(t:Float) {\r\n\t\tif (alpha <= 0.05) return;\r\n\r\n\t\tvar buf = new StringBuf();\r\n\t\tStringMacro.addLine(buf, 'totalDC: ${Context3DStats.totalDrawCalls()}');\r\n\t\tStringMacro.addLine(buf, '\\nstageDC: ${Context3DStats.contextDrawCalls(DrawCallContext.STAGE)}');\r\n\t\tStringMacro.addLine(buf, '\\nstage3DDC: ${Context3DStats.contextDrawCalls(DrawCallContext.STAGE3D)}');\r\n\t\t_text = buf.toString();\r\n\r\n\t\tthis.text.text = _text;\r\n\t\tsuper.__enterFrame(t);\r\n\t}",
+			"src": "public override function __enterFrame(t:Float) {\r\n\t\tif (alpha <= 0.05 || !visible) return;\r\n\r\n\t\tvar buf = new StringBuf();\r\n\t\tStringMacro.addLine(buf, 'totalDC: ${Context3DStats.totalDrawCalls()}');\r\n\t\tStringMacro.addLine(buf, '\\nstageDC: ${Context3DStats.contextDrawCalls(DrawCallContext.STAGE)}');\r\n\t\tStringMacro.addLine(buf, '\\nstage3DDC: ${Context3DStats.contextDrawCalls(DrawCallContext.STAGE3D)}');\r\n\t\t_text = buf.toString();\r\n\r\n\t\tthis.text.text = _text;\r\n\t\tsuper.__enterFrame(t);\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

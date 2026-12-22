@@ -1,0 +1,63 @@
+{
+	"kind": "typedef",
+	"name": "TitleStateImage",
+	"pkg": "funkin.menus",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "name",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "path",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "scale",
+			"type": "Null<Float>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "flipX",
+			"type": "Null<Bool>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "flipY",
+			"type": "Null<Bool>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		}
+	]
+}

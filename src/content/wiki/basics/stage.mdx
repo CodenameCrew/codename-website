@@ -10,7 +10,7 @@ import Note from '../../../components/Note.astro';
 <Note>
 **For Beginners:**
 
-To make a stage without needing to understand any of this, see [Stages (in editor)](/wiki/basics/stage-editor/).
+To make a stage without needing to understand any of this, see [Stages (in editor)](../stage-editor/).
 
 You may skip this page if that's the case.
 </Note>
@@ -46,7 +46,7 @@ These are located in `./data/stages/`, which then you put on your songs by going
 
 - <InlineCode lang="xml" code={`<stage>`}/>: The whole container for the stage. EVERYTHING goes here.
     - `name`: Doesn't do much on its own, but still recommended to keep it.
-    - `folder`: The starting folder for your sprite paths. See [**Troubleshooting** § Stage Assets](/wiki/troubleshooting#game-cant-find-assets-for-my-stage--stage-editor-doesnt-show-my-sprites).
+    - `folder`: The starting folder for your sprite paths. See [**Troubleshooting** § Stage Assets](../../troubleshooting/#game-cant-find-assets-for-my-stage--stage-editor-doesnt-show-my-sprites).
     - `zoom`: The default zoom for the stage, this will also be the starting value for <InlineCode lang="haxe" code={`PlayState.instance.defaultCamZoom`}/>.
     - `startCamPosX/Y`: The camera position on the very first frame of entering gameplay.
 
@@ -79,7 +79,7 @@ These are located in `./data/stages/`, which then you put on your songs by going
 
     - `color`: Also not mentioned but very useful. Tints this sprite by a hex color. Uses values like <code class="token string" set:html='"#98C379"'/>.
 
-    - `sprite` **(attribute, notice it's orange, not red)**: The path to your sprite, with the <InlineCode lang="xml" code={`<stage folder>`}/> prefixed automatically. Once again, see [**Troubleshooting** § Stage Assets](/wiki/troubleshooting#game-cant-find-assets-for-my-stage--stage-editor-doesnt-show-my-sprites).
+    - `sprite` **(attribute, notice it's orange, not red)**: The path to your sprite, with the <InlineCode lang="xml" code={`<stage folder>`}/> prefixed automatically. Once again, see [**Troubleshooting** § Stage Assets](../../troubleshooting/#game-cant-find-assets-for-my-stage--stage-editor-doesnt-show-my-sprites).
 
     This node can also be named <InlineCode lang="xml" code={`<spr>`}/> or <InlineCode lang="xml" code={`<sparrow>`}/>... although I now think that last one is a little dated, there's support for multiple types of spritesheets.
 
@@ -152,7 +152,7 @@ It should look like this, using the Limo Dancers as an example:
     
         - <InlineCode lang="ini" code={`type="loop"`}/>: One animation must exist in your spritesheet. You **don't** need an <InlineCode lang="xml" code={`<anim>`}/> node in this case. Actually, that applies to the previous one, too!
     
-    - `anim` **(ORANGE, not red)**: The actual animation name in your spritesheet file. For Animate Atlases, this will require the full path to the anim. See [**Troubleshooting** § Atlas Animations](/wiki/troubleshooting#atlas-animations-not-working-usually-in-characters).
+    - `anim` **(ORANGE, not red)**: The actual animation name in your spritesheet file. For Animate Atlases, this will require the full path to the anim. See [**Troubleshooting** § Atlas Animations](../../troubleshooting/#atlas-animations-not-working-usually-in-characters).
     
     - `loop`: whether this anim should loop or not. **DIFFERENT** from <InlineCode lang="ini" code={`type="loop"`}/> in the parent node.
     

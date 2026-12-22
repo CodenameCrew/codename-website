@@ -108,12 +108,18 @@
 					"type": "Dynamic",
 					"optional": false,
 					"def": "20000.0"
+				},
+				{
+					"name": "logScale",
+					"type": "Dynamic",
+					"optional": false,
+					"def": "true"
 				}
 			],
 			"ret": "Array<Float>",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function getSpectrumFromFrequencies(frequencies:Array<Float>, sampleRate:Int, barCount:Int, ?spectrum:Array<Float>, ratio = 0.0, minDb = -63.0, maxDb = -10.0, minFreq = 20.0, maxFreq = 20000.0):Array<Float> {\r\n\t\tif (spectrum == null) spectrum = [];\r\n\t\tif (spectrum.length != barCount) spectrum.resize(barCount);\r\n\r\n\t\tvar logMin = Math.log(minFreq), n = frequencies.length - 1;\r\n\t\tvar logRange = Math.log(maxFreq) - logMin, dbRangeRate = 1 / (maxDb - minDb), rate = frequencies.length * 2 / sampleRate;\r\n\t\tinline function calculateScale(i:Int)\r\n\t\t\treturn FlxMath.bound(Math.exp(logMin + (logRange * i / (barCount + 1))) * rate, 0, n);\r\n\r\n\t\tvar s1 = calculateScale(0), s2;\r\n\t\tvar i1 = Math.floor(s1), i2;\r\n\t\tvar v, range;\r\n\t\tfor (i in 0...barCount) {\r\n\t\t\tif ((range = (s2 = calculateScale(i + 1)) - s1) < 1) {\r\n\t\t\t\ti2 = Math.ceil(s2);\r\n\t\t\t\tif (i2 == i1) v = frequencies[i1] * range;\r\n\t\t\t\telse v = (frequencies[i1] + (frequencies[i2] - frequencies[i1]) * (s1 - i1)) * range;\r\n\t\t\t}\r\n\t\t\telse {\r\n\t\t\t\tv = frequencies[i1] * (Math.ceil(s1) - i1);\r\n\t\t\t\tif (i1 != (i2 = Math.floor(s2))) {\r\n\t\t\t\t\twhile (++i1 < i2) v += frequencies[i1];\r\n\t\t\t\t\tv += frequencies[i2] * (s2 - Math.floor(s2));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\ti1 = Math.floor(s1 = s2);\r\n\r\n\t\t\tv = FlxMath.bound((Math.log(v) * 8.685889638065035 - minDb) * dbRangeRate, 0, 1);\r\n\t\t\tif (ratio > 0 && ratio < 1 && v < spectrum[i]) spectrum[i] -= (spectrum[i] - v) * ratio;\r\n\t\t\telse spectrum[i] = v;\r\n\t\t}\r\n\r\n\t\treturn spectrum;\r\n\t}",
+			"src": "public static function getSpectrumFromFrequencies(frequencies:Array<Float>, sampleRate:Int, barCount:Int, ?spectrum:Array<Float>, ratio = 0.0, minDb = -63.0, maxDb = -10.0, minFreq = 20.0, maxFreq = 20000.0, logScale = true):Array<Float> {\r\n\t\tif (spectrum == null) spectrum = [];\r\n\t\tif (spectrum.length < barCount) spectrum.resize(barCount);\r\n\r\n\t\tvar n = frequencies.length - 1;\r\n\r\n\t\tvar base = logScale ? Math.log(minFreq) : minFreq;\r\n\t\tvar span = (logScale ? Math.log(maxFreq) : maxFreq) - base;\r\n\r\n\t\tvar dbRangeRate = 1.0 / (maxDb - minDb), rate = frequencies.length * 2.0 / sampleRate;\r\n\r\n\t\tinline function calculateScale(i:Int) {\r\n\t\t\tvar t = base + span * i / (barCount + 1);\r\n\t\t\treturn CoolUtil.bound((logScale ? Math.exp(t) : t) * rate, 0, n);\r\n\t\t}\r\n\r\n\t\tvar s1 = calculateScale(0), s2;\r\n\t\tvar i1 = Math.floor(s1), i2;\r\n\t\tvar v, range;\r\n\t\tfor (i in 0...barCount) {\r\n\t\t\tif ((range = (s2 = calculateScale(i + 1)) - s1) < 1.0) {\r\n\t\t\t\tvar c = (s1 + s2) * 0.5;\r\n\t\t\t    var s = Math.floor(c);\r\n\t\t\t    var e = s + 1;\r\n\t\t\t    if (e > n) e = n;\r\n\t\t\t    v = frequencies[s] + (frequencies[e] - frequencies[s]) * (c - s);\r\n\t\t\t}\r\n\t\t\telse {\r\n\t\t\t\tv = frequencies[i1] * (Math.ceil(s1) - s1);\r\n\t\t\t\tif (i1 != (i2 = Math.floor(s2))) {\r\n\t\t\t\t\twhile (++i1 < i2) v += frequencies[i1];\r\n\t\t\t\t\tv += frequencies[i2] * (s2 - Math.floor(s2));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\ti1 = Math.floor(s1 = s2);\r\n\r\n\t\t\tv = CoolUtil.bound((Math.log(v) * 8.685889638065035/*20 / 2.302585092994046*/ - minDb) * dbRangeRate, 0, 1);\r\n\t\t\tif (ratio > 0 && ratio < 1 && v < spectrum[i]) spectrum[i] -= (spectrum[i] - v) * ratio;\r\n\t\t\telse spectrum[i] = v;\r\n\t\t}\r\n\r\n\t\treturn spectrum;\r\n\t}",
 			"doc": {
 				"text": "Gets spectrum from the frequencies with specified sample rate.",
 				"params": {
@@ -125,7 +131,8 @@
 					"minDb": "The minimum decibels to cap (Optional, default -63.0, -120 is pure silence).",
 					"maxDb": "The maximum decibels to cap (Optional, default -10.0, Above 0 is not recommended).",
 					"minFreq": "The minimum frequency to cap (Optional, default 20.0, Below 8.0 is not recommended).",
-					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended)."
+					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended).",
+					"logScale": "Whether to map the frequencies logarithmically (Optional, default true, set false for linear frequency display)."
 				},
 				"returns": "Output of spectrum/bars that ranges from 0 to 1.",
 				"throws": null,
@@ -219,6 +226,74 @@
 		},
 		{
 			"kind": "function",
+			"name": "getRMSFromSamples",
+			"args": [
+				{
+					"name": "samples",
+					"type": "Array<Float>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "sampleRate",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "window",
+					"type": "WindowFunction",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "minDb",
+					"type": "Float",
+					"optional": true,
+					"def": "-63.0"
+				},
+				{
+					"name": "maxDb",
+					"type": "Float",
+					"optional": true,
+					"def": "-10.0"
+				},
+				{
+					"name": "minFreq",
+					"type": "Float",
+					"optional": true,
+					"def": "20.0"
+				},
+				{
+					"name": "maxFreq",
+					"type": "Float",
+					"optional": true,
+					"def": "22000.0"
+				}
+			],
+			"ret": "Float",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getRMSFromSamples(samples:Array<Float>, sampleRate:Int, ?window:WindowFunction, ?minDb:Float = -63.0, ?maxDb:Float = -10.0, ?minFreq:Float = 20.0, ?maxFreq:Float = 22000.0):Float {\r\n\t\tfinal aLP = Math.min(1, WindowFunctions.TWO_PI * maxFreq / sampleRate);\r\n\t\tfinal aHP = 1 / (1 + WindowFunctions.TWO_PI * minFreq / sampleRate);\r\n\t\tfinal hasLP = aLP < 1, hasHP = aHP > 0;\r\n\r\n\t\tvar sum = 0.0, lp = 0.0, hp = 0.0, x = 0.0, xPrev = 0.0;\r\n\t\tfor (i in 0...fftN) {\r\n\t\t\tx = samples[i];\r\n\t\t\tif (hasHP) {\r\n\t\t\t\thp = aHP * (hp + x - xPrev);\r\n\t\t\t\txPrev = x;\r\n\t\t\t\tx = hp;\r\n\t\t\t}\r\n\t\t\tif (hasLP) lp += aLP * (x - lp);\r\n\t\t\telse lp = x;\r\n\t\t\tsum += lp * lp;\r\n\t\t}\r\n\r\n\t\tfinal rms = Math.sqrt(sum / fftN);\r\n\t\treturn CoolUtil.bound((Math.log(rms) * 8.685889638065035/*20 / 2.302585092994046*/ - minDb) / (maxDb - minDb), 0, 1);\r\n\t}",
+			"doc": {
+				"text": "Gets RMS from the samples, without FFT computation.",
+				"params": {
+					"samples": "The samples (can be from AudioAnalyzer.getSamples).",
+					"sampleRate": "Sample Rate input.",
+					"window": "Unused, only kept for parameter compatibility with getSpectrum (Optional).",
+					"minDb": "The minimum decibels to cap (Optional, default -63.0, -120 is pure silence).",
+					"maxDb": "The maximum decibels to cap (Optional, default -10.0, Above 0 is not recommended).",
+					"minFreq": "The minimum frequency to cap (Optional, default 20.0, Below 8.0 is not recommended).",
+					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended)."
+				},
+				"returns": "Output energy that ranges from 0 to 1.",
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
 			"name": "getFrequenciesFromSamples",
 			"args": [
 				{
@@ -249,11 +324,11 @@
 			"ret": "Array<Float>",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function getFrequenciesFromSamples(samples:Array<Float>, ?window:WindowFunction, ?frequencies:Array<Float>, ?fftN:Int):Array<Float> {\r\n\t\tif (fftN == null) fftN = samples.length;\r\n\r\n\t\tvar bits = 0;\r\n\t\twhile ((fftN >>= 1) > 0) bits++;\r\n\t\tif (bits == 0) throw \"FunkinAudioAnalyzer.getFrequenciesFromSamples: Cannot insert a sample length or fftN of 1\";\r\n\r\n\t\tfftN = 1 << bits;\r\n\t\tvar fftN2 = fftN >> 1, n = fftN - 1;\r\n\r\n\t\tvar permutation:Array<Int>, twiddleReal:Array<Float>, twiddleImag:Array<Float>;\r\n\t\t_mutex.acquire();\r\n\r\n\t\tvar real:Array<Float> = _reals[_freqCalculating], imag:Array<Float> = _imags[_freqCalculating];\r\n\t\tif (real == null) {\r\n\t\t\t_reals.push(real = []);\r\n\t\t\t_imags.push(imag = []);\r\n\t\t}\r\n\t\t_freqCalculating++;\r\n\r\n\t\tif (_permutations.exists(bits)) {\r\n\t\t\tpermutation = _permutations.get(bits);\r\n\t\t\ttwiddleReal = _twiddleReals.get(bits);\r\n\t\t\ttwiddleImag = _twiddleImags.get(bits);\r\n\t\t}\r\n\t\telse {\r\n\t\t\t(permutation = []).resize(fftN);\r\n\t\t\t(twiddleReal = []).resize(fftN2);\r\n\t\t\t(twiddleImag = []).resize(fftN2);\r\n\r\n\t\t\tvar ang:Float;\r\n\t\t\tfor (i in 0...fftN) {\r\n\t\t\t\tpermutation[i] = _bitReverse(i, bits);\r\n\t\t\t\tif (i < fftN2) {\r\n\t\t\t\t\ttwiddleReal[i] = Math.cos((ang = -6.283185307179586 * i / n));\r\n\t\t\t\t\ttwiddleImag[i] = Math.sin(ang);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\t_permutations.set(bits, permutation);\r\n\t\t\t_twiddleReals.set(bits, twiddleReal);\r\n\t\t\t_twiddleImags.set(bits, twiddleImag);\r\n\t\t}\r\n\r\n\t\t_mutex.release();\r\n\r\n\t\tif (fftN > real.length) {\r\n\t\t\treal.resize(fftN);\r\n\t\t\timag.resize(fftN);\r\n\t\t}\r\n\r\n\t\tif (frequencies == null) frequencies = [];\r\n\t\tif (frequencies.length != fftN2) frequencies.resize(fftN2);\r\n\r\n\t\tvar tr = 1 / n;\r\n\t\tfor (i in 0...fftN) {\r\n\t\t\treal[permutation[i]] = samples[i];\r\n\t\t\tif (window != null) real[permutation[i]] *= window(i * tr);\r\n\t\t\timag[i] = 0;\r\n\t\t}\r\n\r\n\t\tvar half = 1, g:Int, b:Int, r:Int, i0:Int, i1:Int, ti:Float;\r\n\t\twhile (fftN2 > 0) {\r\n\t\t\tg = 0;\r\n\t\t\twhile (g < fftN) {\r\n\t\t\t\tb = r = 0;\r\n\t\t\t\twhile (b < half) {\r\n\t\t\t\t\ti1 = (i0 = g + b) + half;\r\n\t\t\t\t\ttr = real[i1] * twiddleReal[r] - imag[i1] * twiddleImag[r];\r\n\t\t\t\t\tti = real[i1] * twiddleImag[r] + imag[i1] * twiddleReal[r];\r\n\t\t\t\t\treal[i1] = real[i0] - tr;\r\n\t\t\t\t\timag[i1] = imag[i0] - ti;\r\n\t\t\t\t\treal[i0] += tr;\r\n\t\t\t\t\timag[i0] += ti;\r\n\t\t\t\t\tb++;\r\n\t\t\t\t\tr += fftN2;\r\n\t\t\t\t}\r\n\t\t\t\tg += half << 1;\r\n\t\t\t}\r\n\t\t\thalf <<= 1;\r\n\t\t\tfftN2 >>= 1;\r\n\t\t}\r\n\r\n\t\ttr = 1.0 / fftN;\r\n\t\ti0 = frequencies.length - 1;\r\n\t\tfor (i in 1...i0) frequencies[i] = 2 * Math.sqrt(real[i] * real[i] + imag[i] * imag[i]) * tr;\r\n\t\tfrequencies[0] = Math.sqrt(real[0] * real[0] + imag[0] * imag[0]) * tr;\r\n\t\tfrequencies[i0] = Math.sqrt(real[i0] * real[i0] + imag[i0] * imag[i0]) * tr;\r\n\r\n\t\t_mutex.acquire();\r\n\t\t_freqCalculating--;\r\n\t\t_mutex.release();\r\n\r\n\t\treturn frequencies;\r\n\t}",
+			"src": "public static function getFrequenciesFromSamples(samples:Array<Float>, ?window:WindowFunction, ?frequencies:Array<Float>, ?fftN:Int):Array<Float> {\r\n\t\tif (fftN == null) fftN = samples.length;\r\n\r\n\t\tvar bits = 0;\r\n\t\twhile ((fftN >>= 1) > 0) bits++;\r\n\t\tif (bits == 0) throw \"AudioAnalyzer.getFrequenciesFromSamples: Cannot insert a sample length or fftN of 1\";\r\n\r\n\t\tfftN = 1 << bits;\r\n\t\tvar fftN2 = fftN >> 1, scale = 1.0 / fftN;\r\n\r\n\t\tvar permutation:Array<Int>, twiddleReal:Array<Float>, twiddleImag:Array<Float>;\r\n\t\t_mutex.acquire();\r\n\r\n\t\tvar real:Array<Float> = _reals[_freqCalculating], imag:Array<Float> = _imags[_freqCalculating];\r\n\t\tif (real == null) {\r\n\t\t\t_reals.push(real = []);\r\n\t\t\t_imags.push(imag = []);\r\n\t\t}\r\n\t\t_freqCalculating++;\r\n\r\n\t\tif (_permutations.exists(bits)) {\r\n\t\t\tpermutation = _permutations.get(bits);\r\n\t\t\ttwiddleReal = _twiddleReals.get(bits);\r\n\t\t\ttwiddleImag = _twiddleImags.get(bits);\r\n\t\t}\r\n\t\telse {\r\n\t\t\t(permutation = []).resize(fftN);\r\n\t\t\t(twiddleReal = []).resize(fftN2);\r\n\t\t\t(twiddleImag = []).resize(fftN2);\r\n\r\n\t\t\tvar ang:Float;\r\n\t\t\tfor (i in 0...fftN) {\r\n\t\t\t\tpermutation[i] = _bitReverse(i, bits);\r\n\t\t\t\tif (i < fftN2) {\r\n\t\t\t\t\ttwiddleReal[i] = Math.cos((ang = -6.283185307179586 * i / fftN));\r\n\t\t\t\t\ttwiddleImag[i] = Math.sin(ang);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\t_permutations.set(bits, permutation);\r\n\t\t\t_twiddleReals.set(bits, twiddleReal);\r\n\t\t\t_twiddleImags.set(bits, twiddleImag);\r\n\t\t}\r\n\r\n\t\t_mutex.release();\r\n\r\n\t\tif (fftN > real.length) {\r\n\t\t\treal.resize(fftN);\r\n\t\t\timag.resize(fftN);\r\n\t\t}\r\n\r\n\t\tif (frequencies == null) frequencies = [];\r\n\t\tif (frequencies.length < fftN2) frequencies.resize(fftN2);\r\n\r\n\t\tvar g = samples.length, tr:Float;\r\n\t\tfor (i in 0...fftN) {\r\n\t\t\tif (i < g) {\r\n\t\t\t\ttr = samples[i];\r\n\t\t\t\tif (window != null) tr *= window(i * scale);\r\n\t\t\t}\r\n\t\t\telse tr = 0.0;\r\n\r\n\t\t\treal[permutation[i]] = tr;\r\n\t\t\timag[i] = 0;\r\n\t\t}\r\n\r\n\t\tvar half = 1, b:Int, r:Int, i0:Int, i1:Int, ti:Float;\r\n\t\tbits = fftN2;\r\n\t\twhile (bits > 0) {\r\n\t\t\tg = 0;\r\n\t\t\twhile (g < fftN) {\r\n\t\t\t\tb = r = 0;\r\n\t\t\t\twhile (b < half) {\r\n\t\t\t\t\ti1 = (i0 = g + b) + half;\r\n\t\t\t\t\ttr = real[i1] * twiddleReal[r] - imag[i1] * twiddleImag[r];\r\n\t\t\t\t\tti = real[i1] * twiddleImag[r] + imag[i1] * twiddleReal[r];\r\n\t\t\t\t\treal[i1] = real[i0] - tr;\r\n\t\t\t\t\timag[i1] = imag[i0] - ti;\r\n\t\t\t\t\treal[i0] += tr;\r\n\t\t\t\t\timag[i0] += ti;\r\n\t\t\t\t\tb++;\r\n\t\t\t\t\tr += bits;\r\n\t\t\t\t}\r\n\t\t\t\tg += half << 1;\r\n\t\t\t}\r\n\t\t\thalf <<= 1;\r\n\t\t\tbits >>= 1;\r\n\t\t}\r\n\r\n\t\tfrequencies[0] = Math.sqrt(real[0] * real[0] + imag[0] * imag[0]) * scale;\r\n\t\tfor (i in 1...fftN2) frequencies[i] = 2 * Math.sqrt(real[i] * real[i] + imag[i] * imag[i]) * scale;\r\n\r\n\t\t_mutex.acquire();\r\n\t\t_freqCalculating--;\r\n\t\t_mutex.release();\r\n\r\n\t\treturn frequencies;\r\n\t}",
 			"doc": {
 				"text": "Gets frequencies from the samples.",
 				"params": {
-					"samples": "The samples (can be from FunkinAudioAnalyzer.getSamples).",
+					"samples": "The samples (can be from AudioAnalyzer.getSamples).",
 					"window": "The windowing function to use when passed.",
 					"frequencies": "The output for getting the frequencies, to avoid memory leaks (Optional)."
 				},
@@ -316,6 +391,21 @@
 			"isStatic": false,
 			"doc": {
 				"text": "The current byteSize from buffer.\nExample the byteSize of 16 BitsPerSample is 32768 (1 << (16 - 1))",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ignoreDataVolume",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": {
+				"text": "Whether or not should it ignore FlxSoundData.volume",
 				"params": {},
 				"returns": null,
 				"throws": null,
@@ -416,12 +506,18 @@
 					"type": "Float",
 					"optional": true,
 					"def": null
+				},
+				{
+					"name": "logScale",
+					"type": "Bool",
+					"optional": true,
+					"def": null
 				}
 			],
 			"ret": "Array<Float>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getSpectrum(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, barCount:Int, ?spectrum:Array<Float>, ?ratio:Float, ?minDb:Float, ?maxDb:Float, ?minFreq:Float, ?maxFreq:Float):Array<Float> {\r\n\t\treturn getSpectrumFromFrequencies(_frequencies = getFrequencies(pos, timeUnit, gain, window, _frequencies), data.sampleRate, barCount, spectrum, ratio, minDb, maxDb, minFreq, maxFreq);\r\n\t}",
+			"src": "public function getSpectrum(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, barCount:Int, ?spectrum:Array<Float>, ?ratio:Float, ?minDb:Float, ?maxDb:Float, ?minFreq:Float, ?maxFreq:Float, ?logScale:Bool):Array<Float> {\r\n\t\treturn getSpectrumFromFrequencies(_frequencies = getFrequencies(pos, timeUnit, gain, window, _frequencies), data.sampleRate, barCount, spectrum, ratio, minDb, maxDb, minFreq, maxFreq, logScale != false);\r\n\t}",
 			"doc": {
 				"text": "Gets spectrum from an attached sound from position.",
 				"params": {
@@ -434,7 +530,8 @@
 					"minDb": "The minimum decibels to cap (Optional, default -63.0, -120 is pure silence).",
 					"maxDb": "The maximum decibels to cap (Optional, default -10.0, Above 0 is not recommended).",
 					"minFreq": "The minimum frequency to cap (Optional, default 20.0, Below 8.0 is not recommended).",
-					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended)."
+					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended).",
+					"logScale": "Whether to map the frequencies logarithmically (Optional, default true, set false for linear frequency display)."
 				},
 				"returns": "Output of spectrum/bars that ranges from 0 to 1.",
 				"throws": null,
@@ -528,6 +625,81 @@
 		},
 		{
 			"kind": "function",
+			"name": "getRMS",
+			"args": [
+				{
+					"name": "pos",
+					"type": "Float",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "timeUnit",
+					"type": "TimeUnit",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "gain",
+					"type": "Float",
+					"optional": true,
+					"def": "1.0"
+				},
+				{
+					"name": "window",
+					"type": "WindowFunction",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "minDb",
+					"type": "Float",
+					"optional": true,
+					"def": "-63.0"
+				},
+				{
+					"name": "maxDb",
+					"type": "Float",
+					"optional": true,
+					"def": "-10.0"
+				},
+				{
+					"name": "minFreq",
+					"type": "Float",
+					"optional": true,
+					"def": "20.0"
+				},
+				{
+					"name": "maxFreq",
+					"type": "Float",
+					"optional": true,
+					"def": "22000.0"
+				}
+			],
+			"ret": "Float",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getRMS(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float = 1.0, ?window:WindowFunction, ?minDb:Float = -63.0, ?maxDb:Float = -10.0, ?minFreq:Float = 20.0, ?maxFreq:Float = 22000.0):Float {\r\n\t\t_check();\r\n\t\tif (data == null) return 0;\r\n\r\n\t\tif (pos == null) {\r\n\t\t\tif (sound == null) return 0;\r\n\t\t\tif ((pos = sound.time / 1000 * data.sampleRate - fftN) < 0) pos = 0;\r\n\t\t\ttimeUnit = SAMPLE;\r\n\t\t}\r\n\r\n\t\treturn getRMSFromSamples(_samples = getSamples(pos, timeUnit, fftN, true, -1, gain, _samples), data.sampleRate, window, minDb, maxDb, minFreq, maxFreq);\r\n\t}",
+			"doc": {
+				"text": "Gets RMS from an attached sound from position, without FFT computation.",
+				"params": {
+					"pos": "Position to get (Optional).",
+					"timeUnit": "TimeUnit to use for positions (Optional).",
+					"gain": "How much gain multiplier will it affect the output. (Optional, default 1.0).",
+					"window": "Unused, only kept for parameter compatibility with getSpectrum (Optional).",
+					"minDb": "The minimum decibels to cap (Optional, default -63.0, -120 is pure silence).",
+					"maxDb": "The maximum decibels to cap (Optional, default -10.0, Above 0 is not recommended).",
+					"minFreq": "The minimum frequency to cap (Optional, default 20.0, Below 8.0 is not recommended).",
+					"maxFreq": "The maximum frequency to cap (Optional, default 20000.0, Above 23000.0 is not recommended)."
+				},
+				"returns": "Output energy that ranges from 0 to 1.",
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
 			"name": "getFrequencies",
 			"args": [
 				{
@@ -564,7 +736,7 @@
 			"ret": "Array<Float>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getFrequencies(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, ?frequencies:Array<Float>):Array<Float> {\r\n\t\tif (pos == null) {\r\n\t\t\tif (sound == null) return frequencies;\r\n\t\t\t_check();\r\n\t\t\tif ((pos = sound.time / 1000 * data.sampleRate - fftN) < 0) pos = 0;\r\n\t\t\ttimeUnit = SAMPLE;\r\n\t\t}\r\n\t\treturn getFrequenciesFromSamples(_freqSamples = getSamples(pos, timeUnit, fftN, true, -1, gain, _freqSamples), window, frequencies);\r\n\t}",
+			"src": "public function getFrequencies(?pos:Float, ?timeUnit:TimeUnit, ?gain:Float, ?window:WindowFunction, ?frequencies:Array<Float>):Array<Float> {\r\n\t\tif (pos == null) {\r\n\t\t\tif (sound == null) return frequencies;\r\n\t\t\t_check();\r\n\t\t\tif ((pos = sound.time / 1000 * data.sampleRate - fftN) < 0) pos = 0;\r\n\t\t\ttimeUnit = SAMPLE;\r\n\t\t}\r\n\t\treturn getFrequenciesFromSamples(_samples = getSamples(pos, timeUnit, fftN, true, -1, gain, _samples), window, frequencies);\r\n\t}",
 			"doc": {
 				"text": "Gets frequencies from an attached sound from position.",
 				"params": {
@@ -618,7 +790,7 @@
 			"ret": "Float",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function analyze(startPos:Float, endPos:Float, ?timeUnit:TimeUnit, ?outOrOutMins:Array<Float>, ?outMaxs:Array<Float>):Float {\r\n\t\tvar hasOut = outOrOutMins != null;\r\n\t\tvar hasTwoOut = hasOut && outMaxs != null;\r\n\r\n\t\t_check();\r\n\t\tvar conversion:Float = switch (timeUnit) {\r\n\t\t\tcase SAMPLE: 1;\r\n\t\t\tcase SECOND: data.sampleRate;\r\n\t\t\tdefault: data.sampleRate / 1000;\r\n\t\t}\r\n\t\tfor (i in 0...data.channels) _mins[i] = _maxs[i] = -0x7FFFFFFF;\r\n\t\tif (startPos > endPos) _read(Math.floor(startPos * conversion), Math.floor(endPos * conversion), _analyzeRead);\r\n\r\n\t\tvar min = -0x7FFFFFFF, max = -0x7FFFFFFF, v = 1 / byteSize, f:Float;\r\n\t\tfor (i in 0...data.channels) {\r\n\t\t\tif (hasTwoOut) {\r\n\t\t\t\tif ((f = _mins[i] * v) > outOrOutMins[i]) outOrOutMins[i] = f;\r\n\t\t\t\tif ((f = _maxs[i] * v) > outMaxs[i]) outMaxs[i] = f;\r\n\t\t\t}\r\n\t\t\tif (_maxs[i] > max) max = _maxs[i];\r\n\t\t\tif (_mins[i] > min) min = _mins[i];\r\n\t\t}\r\n\r\n\t\tif (hasOut && outMaxs == null) {\r\n\t\t\tif ((f = min * v) > outOrOutMins[0]) outOrOutMins[0] = f;\r\n\t\t\tif ((f = max * v) > outOrOutMins[1]) outOrOutMins[1] = f;\r\n\t\t}\r\n\t\treturn (max + min) * v;\r\n\t}",
+			"src": "public function analyze(startPos:Float, endPos:Float, ?timeUnit:TimeUnit, ?outOrOutMins:Array<Float>, ?outMaxs:Array<Float>):Float {\r\n\t\tvar hasOut = outOrOutMins != null;\r\n\t\tvar hasTwoOut = hasOut && outMaxs != null;\r\n\r\n\t\t_check();\r\n\t\tvar conversion:Float = switch (timeUnit) {\r\n\t\t\tcase SAMPLE: 1;\r\n\t\t\tcase SECOND: data.sampleRate;\r\n\t\t\tdefault: data.sampleRate / 1000;\r\n\t\t}\r\n\t\tfor (i in 0...data.channels) _mins[i] = _maxs[i] = -0x7FFFFFFF;\r\n\t\tif (startPos < endPos) _read(Math.floor(startPos * conversion), Math.floor(endPos * conversion), _analyzeRead);\r\n\r\n\t\tvar min = -0x7FFFFFFF, max = -0x7FFFFFFF, v = 1 / byteSize, f:Float;\r\n\t\tfor (i in 0...data.channels) {\r\n\t\t\tif (hasTwoOut) {\r\n\t\t\t\tif ((f = _mins[i] * v) > outOrOutMins[i]) outOrOutMins[i] = f;\r\n\t\t\t\tif ((f = _maxs[i] * v) > outMaxs[i]) outMaxs[i] = f;\r\n\t\t\t}\r\n\t\t\tif (_maxs[i] > max) max = _maxs[i];\r\n\t\t\tif (_mins[i] > min) min = _mins[i];\r\n\t\t}\r\n\r\n\t\tif (hasOut && outMaxs == null) {\r\n\t\t\tif ((f = min * v) > outOrOutMins[0]) outOrOutMins[0] = f;\r\n\t\t\tif ((f = max * v) > outOrOutMins[1]) outOrOutMins[1] = f;\r\n\t\t}\r\n\t\treturn (max + min) * v;\r\n\t}",
 			"doc": {
 				"text": "Analyzes an attached sound from startPos to endPos in milliseconds to get the amplitudes.",
 				"params": {

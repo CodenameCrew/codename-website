@@ -56,12 +56,18 @@
 					"type": "NameEvent->Void",
 					"optional": true,
 					"def": null
+				},
+				{
+					"name": "excludeList",
+					"type": "Array<ParentDisableable>",
+					"optional": true,
+					"def": null
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(?items:Array<String>, ?selectCall:NameEvent->Void) {\r\n\t\tsuper();\r\n\t\tmenuItems = items != null ? items : Flags.DEFAULT_PAUSE_ITEMS.copy();\r\n\t\tthis.selectCall = selectCall;\r\n\t}",
+			"src": "public function new(?items:Array<String>, ?selectCall:NameEvent->Void, ?excludeList:Array<ParentDisableable>) {\r\n\t\tsuper();\r\n\r\n\t\tparentDisablerExcludeList = excludeList != null ? excludeList : [];\r\n\t\tmenuItems = items != null ? items : Flags.DEFAULT_PAUSE_ITEMS.copy();\r\n\t\tthis.selectCall = selectCall;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

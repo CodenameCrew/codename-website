@@ -10,5 +10,36 @@
 		"deprecated": null
 	},
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "CLEAN",
+			"type": "ModSortingMode",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "Use the original list received from reading the directory. This may depend\non the current platform, but remains for legacy purposes.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "ALPHABETICAL",
+			"type": "ModSortingMode",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "The list should be in alphabetical order.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
 }

@@ -73,7 +73,37 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "#end\r\n\r\n\tpublic function removeLibrary(lib:AssetLibrary) {\r\n\t\tif (lib != null) {\r\n\t\t\tlibraries.remove(lib);\r\n\t\t\t#if TRANSLATIONS_SUPPORT\r\n\t\t\t// TODO: improve this code\r\n\t\t\tfor(k=>l in libraries) {\r\n\t\t\t\tif(l == null) continue;\r\n\t\t\t\tif(l is TranslatedAssetLibrary) {\r\n\t\t\t\t\tvar tlib = cast(l, TranslatedAssetLibrary);\r\n\t\t\t\t\tvar lib:Dynamic = lib;\r\n\t\t\t\t\tif(tlib.forLibrary == lib) {\r\n\t\t\t\t\t\tlibraries.remove(tlib);\r\n\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\t#end\r\n\t\t}\r\n\t\treturn lib;\r\n\t}",
+			"src": "#end\r\n\r\n\tpublic function removeLibrary(lib:AssetLibrary) {\r\n\t\tif (lib != null) {\r\n\t\t\tlibraries.remove(lib);\r\n\t\t\t#if TRANSLATIONS_SUPPORT\r\n\t\t\t// TODO: improve this code\r\n\t\t\tfor(k=>l in libraries) {\r\n\t\t\t\tif(l == null) continue;\r\n\t\t\t\tif(l is TranslatedAssetLibrary) {\r\n\t\t\t\t\tvar tlib = cast(l, TranslatedAssetLibrary);\r\n\t\t\t\t\tvar lib:Dynamic = lib;\r\n\t\t\t\t\tif(tlib.forLibrary == lib) {\r\n\t\t\t\t\t\tlibraries.remove(tlib);\r\n\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\t#end\r\n\t\t\tresetAssetPathCache();\r\n\t\t}\r\n\t\treturn lib;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getAssetPathLibrary",
+			"args": [
+				{
+					"name": "id",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "type",
+					"type": "String",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "source",
+					"type": "AssetSource",
+					"optional": false,
+					"def": "BOTH"
+				}
+			],
+			"ret": "Null<AssetLibrary>",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getAssetPathLibrary(id:String, ?type:String, source:AssetSource = BOTH):Null<AssetLibrary> {\r\n\t\tvar cacheLibraryPaths:Map<String, AssetLibrary> = null;\r\n\r\n\t\tif (Flags.PATHS_CACHE_LIFETIME != 0) {\r\n\t\t\t// Prevent massive lags on repetitive usage, primarily with getting note sprite sheets in mania charts (usually 2k+ notes)\r\n\t\t\tfinal time = lime.system.System.getTimer() * 0.001;\r\n\r\n\t\t\tvar cacheLibraryTypes = assetPathCacheLibrary.get(source), cacheTimeTypes = assetPathCacheTime.get(source);\r\n\t\t\tif (cacheLibraryTypes == null) {\r\n\t\t\t\tassetPathCacheLibrary.set(source, cacheLibraryTypes = []);\r\n\t\t\t\tassetPathCacheTime.set(source, cacheTimeTypes = []);\r\n\t\t\t}\r\n\r\n\t\t\tcacheLibraryPaths = cacheLibraryTypes.get(type);\r\n\t\t\tvar cacheTimePaths = cacheTimeTypes.get(type);\r\n\t\t\tif (cacheLibraryPaths == null) {\r\n\t\t\t\tcacheLibraryTypes.set(type, cacheLibraryPaths = []);\r\n\t\t\t\tcacheTimeTypes.set(type, cacheTimePaths = []);\r\n\t\t\t}\r\n\t\t\telse if (cacheTimePaths.exists(id)) {\r\n\t\t\t\tif (Flags.PATHS_CACHE_LIFETIME != null) {\r\n\t\t\t\t\tfinal cacheSafeTime = cacheTimePaths.get(id) + Flags.PATHS_CACHE_LIFETIME;\r\n\r\n\t\t\t\t\tif (cacheLibraryPaths.exists(id)) {\r\n\t\t\t\t\t\tfinal library = cacheLibraryPaths.get(id);\r\n\r\n\t\t\t\t\t\tif (time < cacheSafeTime) return library;\r\n\t\t\t\t\t\telse if (!shouldSkipLib(library, source)\r\n\t\t\t\t\t\t\t&& (type == null ? library.exists(id, @:privateAccess library.types.get(id)) : library.exists(id, type))\r\n\t\t\t\t\t\t) {\r\n\t\t\t\t\t\t\tcacheTimePaths.set(id, time);\r\n\t\t\t\t\t\t\treturn library;\r\n\t\t\t\t\t\t}\r\n\r\n\t\t\t\t\t\tcacheLibraryPaths.remove(id);\r\n\t\t\t\t\t}\r\n\t\t\t\t\telse if (time < cacheSafeTime)\r\n\t\t\t\t\t\treturn null;\r\n\t\t\t\t}\r\n\t\t\t\telse\r\n\t\t\t\t\treturn cacheLibraryPaths.get(id);\r\n\t\t\t}\r\n\r\n\t\t\tcacheTimePaths.set(id, time);\r\n\t\t}\r\n\r\n\t\tfor (library in libraries) {\r\n\t\t\tif (shouldSkipLib(library, source)) continue;\r\n\t\t\tif (type == null ? library.exists(id, @:privateAccess library.types.get(id)) : library.exists(id, type)) {\r\n\t\t\t\tif (cacheLibraryPaths != null) cacheLibraryPaths.set(id, library);\r\n\t\t\t\treturn library;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn null;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -103,9 +133,12 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function existsSpecific(id:String, type:String, source:AssetSource = BOTH) {\r\n\t\tif (!id.startsWith(\"assets/\") && existsSpecific('assets/$id', type, source))\r\n\t\t\treturn true;\r\n\r\n\t\t// Prevent massive lags on repetitive usage, primarily with getting note sprite sheets in mania charts (usually 2k+ notes)\r\n\t\tfinal time = haxe.Timer.stamp();\r\n\r\n\t\tvar cacheLibraryTypes = existsSpecificCacheLibrary.get(source), cacheTimeTypes = existsSpecificCacheTime.get(source);\r\n\t\tif (cacheLibraryTypes == null) {\r\n\t\t\texistsSpecificCacheLibrary.set(source, cacheLibraryTypes = []);\r\n\t\t\texistsSpecificCacheTime.set(source, cacheTimeTypes = []);\r\n\t\t}\r\n\r\n\t\tvar cacheLibraryPaths = cacheLibraryTypes.get(type), cacheTimePaths = cacheTimeTypes.get(type);\r\n\t\tif (cacheLibraryPaths == null) {\r\n\t\t\tcacheLibraryTypes.set(type, cacheLibraryPaths = []);\r\n\t\t\tcacheTimeTypes.set(type, cacheTimePaths = []);\r\n\t\t}\r\n\r\n\t\tif (cacheTimePaths.exists(id)) {\r\n\t\t\tfinal cacheSafeTime = cacheTimePaths.get(id) + 6, library = cacheLibraryPaths.get(id);\r\n\t\t\tif (library != null) {\r\n\t\t\t\tif (time < cacheSafeTime) return true;\r\n\t\t\t\telse if (!shouldSkipLib(library, source) && library.exists(id, type)) {\r\n\t\t\t\t\tcacheTimePaths.set(id, time);\r\n\t\t\t\t\treturn true;\r\n\t\t\t\t}\r\n\r\n\t\t\t\tcacheLibraryPaths.remove(id);\r\n\t\t\t}\r\n\t\t\telse if (time < cacheSafeTime) {\r\n\t\t\t\treturn false;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tcacheTimePaths.set(id, time);\r\n\r\n\t\tfor (library in libraries) {\r\n\t\t\tif (shouldSkipLib(library, source)) continue;\r\n\t\t\tif (library.exists(id, type)) {\r\n\t\t\t\tcacheLibraryPaths.set(id, library);\r\n\t\t\t\treturn true;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn false;\r\n\t}",
+			"src": "public function existsSpecific(id:String, type:String, source:AssetSource = BOTH)\r\n\t\treturn (!id.startsWith(\"assets/\") && existsSpecific('assets/$id', type, source)) || getAssetPathLibrary(id, type, source) != null;",
 			"doc": null,
-			"meta": []
+			"meta": [
+				"@:privateAccess",
+				"@:privateAccess"
+			]
 		},
 		{
 			"kind": "function",
@@ -148,10 +181,10 @@
 					"def": "BOTH"
 				}
 			],
-			"ret": "Void",
+			"ret": "Null<String>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getSpecificPath(id:String, source:AssetSource = BOTH) {\r\n\t\tfor(k=>e in libraries) {\r\n\t\t\tif (shouldSkipLib(e, source)) continue;\r\n\r\n\t\t\t@:privateAccess\r\n\t\t\tif (e.exists(id, e.types.get(id))) {\r\n\t\t\t\tvar path = e.getPath(id);\r\n\t\t\t\tif (path != null)\r\n\t\t\t\t\treturn path;\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public function getSpecificPath(id:String, source:AssetSource = BOTH):Null<String> {\r\n\t\tfinal library = getAssetPathLibrary(id, null, source);\r\n\t\tif (library != null) {\r\n\t\t\tfinal path = library.getPath(id);\r\n\t\t\tif (path != null) return path;\r\n\t\t}\r\n\r\n\t\treturn null;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -171,9 +204,7 @@
 			"isInline": true,
 			"src": "public override inline function getPath(id:String)\r\n\t\treturn getSpecificPath(id, BOTH);",
 			"doc": null,
-			"meta": [
-				"@:privateAccess"
-			]
+			"meta": []
 		},
 		{
 			"kind": "function",
@@ -249,7 +280,7 @@
 			"ret": "Dynamic",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getSpecificAsset(id:String, type:String, source:AssetSource = BOTH):Dynamic {\r\n\t\ttry {\r\n\t\t\tif (!id.startsWith(\"assets/\")) {\r\n\t\t\t\tvar ass = getSpecificAsset('assets/$id', type, source);\r\n\t\t\t\tif (ass != null) {\r\n\t\t\t\t\treturn ass;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tfor(k=>l in libraries) {\r\n\t\t\t\tif (shouldSkipLib(l, source)) continue;\r\n\r\n\t\t\t\t@:privateAccess\r\n\t\t\t\tif (l.exists(id, l.types.get(id))) {\r\n\t\t\t\t\tvar asset = l.getAsset(id, type);\r\n\t\t\t\t\tif (asset != null) {\r\n\t\t\t\t\t\treturn asset;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\treturn null;\r\n\t\t} catch(e) {\r\n\t\t\t// TODO: trace the error\r\n\t\t\tthrow e;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public function getSpecificAsset(id:String, type:String, source:AssetSource = BOTH):Dynamic {\r\n\t\tif (!id.startsWith(\"assets/\")) {\r\n\t\t\tfinal asset = getSpecificAsset('assets/$id', type, source);\r\n\t\t\tif (asset != null) return asset;\r\n\t\t}\r\n\r\n\t\tfinal library = getAssetPathLibrary(id, type, source);\r\n\t\tif (library != null) {\r\n\t\t\tfinal asset = library.getAsset(id, type);\r\n\t\t\tif (asset != null) return asset;\r\n\t\t}\r\n\r\n\t\treturn null;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -333,7 +364,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(?base:AssetLibrary) {\r\n\t\tsuper();\r\n\t\tif (base == null) (this.base = Assets.getLibrary(\"default\")).tag = SOURCE;\r\n\t\telse this.base = base;\r\n\t\t__defaultLibraries.push(this.base);\r\n\r\n\t\t#if sys\r\n\r\n\t\t#if TEST_BUILD\r\n\t\tLogs.infos(\"Used cne test / cne build. Switching into source assets.\");\r\n\t\tswitchToSourceAssets();\r\n\t\t#elseif USE_ADAPTED_ASSETS\r\n\t\tif (sys.FileSystem.exists('./${Main.pathBack}assets/') && !sys.FileSystem.exists('./assets/')) {\r\n\t\t\tLogs.infos(\"Source assets detected. Switching into source assets.\");\r\n\t\t\tswitchToSourceAssets();\r\n\t\t}\r\n\t\t#end\r\n\r\n\t\t__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', rootDirectory, true, null, SOURCE));\r\n\r\n\t\t#end\r\n\r\n\t\tfor (d in __defaultLibraries) addLibrary(d);\r\n\t}",
+			"src": "public function new(?base:AssetLibrary) {\r\n\t\tsuper();\r\n\t\tif (base == null) (this.base = Assets.getLibrary(\"default\")).tag = SOURCE;\r\n\t\telse this.base = base;\r\n\t\t__defaultLibraries.push(this.base);\r\n\r\n\t\t#if sys\r\n\r\n\t\t#if TEST_BUILD\r\n\t\tLogs.infos(\"Used cne test / cne build. Switching into source assets.\");\r\n\t\tswitchToSourceAssets();\r\n\t\t#elseif USE_ADAPTED_ASSETS\r\n\t\tif (sys.FileSystem.exists('./${Main.pathBack}assets/data') && !sys.FileSystem.exists('./assets/data')) {\r\n\t\t\tLogs.infos(\"Source assets detected. Switching into source assets.\");\r\n\t\t\tswitchToSourceAssets();\r\n\t\t}\r\n\t\t#end\r\n\r\n\t\t__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', rootDirectory, true, null, SOURCE));\r\n\r\n\t\t#end\r\n\r\n\t\tfor (d in __defaultLibraries) addLibrary(d);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -355,7 +386,18 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function reset() {\r\n\t\tunloadLibraries();\r\n\r\n\t\tfor(source in [AssetSource.SOURCE, AssetSource.MODS, AssetSource.BOTH]) {\r\n\t\t\texistsSpecificCacheLibrary[source]?.clear();\r\n\t\t\texistsSpecificCacheTime[source]?.clear();\r\n\t\t}\r\n\t\texistsSpecificCacheLibrary.clear();\r\n\t\texistsSpecificCacheTime.clear();\r\n\r\n\t\tlibraries.resize(0);\r\n\r\n\t\t// adds default libraries in again\r\n\t\tfor (d in __defaultLibraries) addLibrary(d);\r\n\t}",
+			"src": "public function reset() {\r\n\t\tunloadLibraries();\r\n\t\tresetAssetPathCache();\r\n\r\n\t\tlibraries.resize(0);\r\n\r\n\t\t// adds default libraries in again\r\n\t\tfor (d in __defaultLibraries) addLibrary(d);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "resetAssetPathCache",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function resetAssetPathCache() {\r\n\t\tfor (source in [AssetSource.SOURCE, AssetSource.MODS, AssetSource.BOTH]) {\r\n\t\t\tassetPathCacheLibrary[source]?.clear();\r\n\t\t\tassetPathCacheTime[source]?.clear();\r\n\t\t}\r\n\t\tassetPathCacheLibrary.clear();\r\n\t\tassetPathCacheTime.clear();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

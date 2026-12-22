@@ -85,30 +85,6 @@
 		},
 		{
 			"kind": "function",
-			"name": "formatPath",
-			"args": [
-				{
-					"name": "mainPath",
-					"type": "String",
-					"optional": false,
-					"def": null
-				},
-				{
-					"name": "asset",
-					"type": "String",
-					"optional": true,
-					"def": null
-				}
-			],
-			"ret": "String",
-			"isStatic": false,
-			"isInline": true,
-			"src": "public inline function formatPath(mainPath:String, ?asset:String):String {\r\n\t\tif(!mainPath.endsWith('/')) mainPath += '/';\r\n\t\treturn mainPath + getAssetPath() + (asset == null ? \"\" : asset);\r\n\t}",
-			"doc": null,
-			"meta": []
-		},
-		{
-			"kind": "function",
 			"name": "getAudioBuffer",
 			"args": [
 				{
@@ -121,7 +97,7 @@
 			"ret": "AudioBuffer",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getAudioBuffer(id:String):AudioBuffer\r\n\t{\r\n\t\t// TODO: rewrite this, once it works\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getAudioBuffer(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getAudioBuffer(id:String):AudioBuffer\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getAudioBuffer(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -139,7 +115,7 @@
 			"ret": "Bytes",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getBytes(id:String):Bytes\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getBytes(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getBytes(id:String):Bytes\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getBytes(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -157,7 +133,7 @@
 			"ret": "String",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getText(id:String):String\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getText(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getText(id:String):String\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getText(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -175,7 +151,7 @@
 			"ret": "Font",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getFont(id:String):Font\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getFont(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getFont(id:String):Font\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getFont(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -193,7 +169,7 @@
 			"ret": "Image",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getImage(id:String):Image\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getImage(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getImage(id:String):Image\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getImage(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -211,7 +187,7 @@
 			"ret": "String",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function getPath(id:String):String\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = cast(lib, AssetLibrary).getPath(formatPath(lib.prefix, id));\r\n\t\t\tif(val != null) return val;\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"src": "public override function getPath(id:String):String\r\n\t\treturn (forLibrary is AssetLibrary) ? cast(forLibrary, AssetLibrary).getPath(formatPath(id)) : null;",
 			"doc": null,
 			"meta": []
 		},
@@ -238,7 +214,7 @@
 			"ret": "Array<String>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "// Theres no need to actually make this work  - Nex\r\n\r\n\tpublic function getFiles(folder:String):Array<String>\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = lib.getFiles(formatPath(lib.prefix, folder));\r\n\t\t\tif(val != null && val.length > 0) return val;\r\n\t\t}\r\n\t\treturn [];\r\n\t}",
+			"src": "// Theres no need to actually make this work  - Nex\r\n\r\n\tpublic function getFiles(folder:String):Array<String>\r\n\t\treturn forLibrary.getFiles(formatPath(folder));",
 			"doc": null,
 			"meta": []
 		},
@@ -256,7 +232,7 @@
 			"ret": "Array<String>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getFolders(folder:String):Array<String>\r\n\t{\r\n\t\tvar libs = [forLibrary];\r\n\t\tfor(lib in libs) {\r\n\t\t\tif(!(lib is AssetLibrary)) continue;\r\n\t\t\tvar val = lib.getFolders(formatPath(lib.prefix, folder));\r\n\t\t\tif(val != null && val.length > 0) return val;\r\n\t\t}\r\n\t\treturn [];\r\n\t}",
+			"src": "public function getFolders(folder:String):Array<String>\r\n\t\treturn forLibrary.getFolders(formatPath(folder));",
 			"doc": null,
 			"meta": []
 		},
@@ -280,11 +256,9 @@
 			"ret": "Bool",
 			"isStatic": false,
 			"isInline": false,
-			"src": "#end\r\n\r\n\tpublic override function exists(id:String, type:String):Bool\r\n\t{\r\n\t\tfor(lib in ModsFolder.getLoadedModsLibs(true)) if(lib is AssetLibrary && cast(lib, AssetLibrary).exists(formatPath(lib.prefix, id), type)) return true;\r\n\t\treturn false;\r\n\t}",
+			"src": "#end\r\n\r\n\tpublic override function exists(id:String, type:String):Bool\r\n\t\treturn (forLibrary is AssetLibrary) && cast(forLibrary, AssetLibrary).exists(formatPath(id), type);",
 			"doc": null,
-			"meta": [
-				"@:privateAccess"
-			]
+			"meta": []
 		}
 	]
 }

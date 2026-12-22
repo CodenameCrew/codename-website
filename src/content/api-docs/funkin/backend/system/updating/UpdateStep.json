@@ -1,0 +1,45 @@
+{
+	"kind": "enum abstract",
+	"name": "UpdateStep",
+	"pkg": "funkin.backend.system.updating",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "PREPARING",
+			"type": "UpdateStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "DOWNLOADING",
+			"type": "UpdateStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "EXTRACTING",
+			"type": "UpdateStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "COMPLETE",
+			"type": "UpdateStep",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

@@ -1,0 +1,87 @@
+{
+	"kind": "class",
+	"name": "CrashButton",
+	"pkg": "funkin.backend.system.modules",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "disabled",
+			"type": "Bool",
+			"access": "default, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "text",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "baseColor",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "hoverColor",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "callback",
+					"type": "Void->Void",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(text:String, baseColor:Int, hoverColor:Int, callback:Void->Void) {\r\n\t\tsuper();\r\n\t\tthis.baseColor = baseColor;\r\n\t\tthis.hoverColor = hoverColor;\r\n\r\n\t\t// 6 years in haxe and ive never ever dealt with this, EVER.\r\n\t\tbg = new Shape();\r\n\t\taddChild(bg);\r\n\t\tlabelBitmap = new Bitmap(null,null,false);\r\n\t\taddChild(labelBitmap);\r\n\r\n\t\tvar labelField = bakeLabel(text);\r\n\t\tboxW = labelField.width + PAD_X * 2;\r\n\t\tboxH = labelField.height + PAD_Y * 2;\r\n\t\tif(labelField != null) labelField.dispose();\r\n\t\tlabel = text;\r\n\t\tdrawBg(baseColor);\r\n\r\n\t\tbuttonMode = true;\r\n\t\tmouseChildren = false;\r\n\t\taddEventListener(MouseEvent.CLICK, function(e) {\r\n\t\t\te.stopImmediatePropagation();\r\n\t\t\tif(!disabled) callback();\r\n\t\t});\r\n\t\taddEventListener(MouseEvent.MOUSE_OVER, (_) -> if(!disabled) drawBg(hoverColor));\r\n\t\taddEventListener(MouseEvent.MOUSE_OUT, (_) -> if(!disabled) drawBg(baseColor));\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "tempChange",
+			"args": [
+				{
+					"name": "text",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "ms",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function tempChange(text:String, ms:Int) {\r\n\t\tif(tempTimer!=null) tempTimer.stop();\r\n\t\telse oldLabel = label;\r\n\r\n\t\tlabel = text;\r\n\t\ttempTimer = Timer.delay(()->{\r\n\t\t\tlabel = oldLabel;\r\n\t\t\ttempTimer = null;\r\n\t\t}, ms);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "label",
+			"type": "String",
+			"access": "default, set",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

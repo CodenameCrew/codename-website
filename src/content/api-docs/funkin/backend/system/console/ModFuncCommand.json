@@ -1,0 +1,31 @@
+{
+	"kind": "class",
+	"name": "ModFuncCommand",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "onRegister",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function onRegister() {\r\n\t\tLogs.infos(\"Registered modded command: \" + name, LIGHTGRAY, \"Console\");\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "onUnregister",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "override public function onUnregister() {\r\n\t\tLogs.infos(\"Unregistered modded command: \" + name, LIGHTGRAY, \"Console\");\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

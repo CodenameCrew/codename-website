@@ -1,0 +1,44 @@
+---
+import type { WikiNavEntry } from '../../utils/wiki-nav';
+import { siteUrl } from '../../utils/url';
+
+interface Props {
+    entries: WikiNavEntry[];
+    pages: Set<string>;
+    current: string;
+    root?: string;
+}
+
+const { entries, pages, current, root = '' } = Astro.props;
+---
+{entries.map((entry) => {
+    if (entry === null) return <hr/>;
+
+    const [slug, label, children = []] = entry;
+    const path = root + slug;
+    const written = pages.has(path);
+    const subpages = children.length > 0 && (
+        <div class="docs-subfolder">
+            <Astro.self entries={children} pages={pages} current={current} root={`${path}/`}/>
+        </div>
+    );
+
+    if (written) return (
+        <div class="docs-group">
+            <a href={siteUrl(`wiki/${path}/`)} class:list={['docs-link', { selected: path === current }]}><span set:html={label}/></a>
+            {subpages}
+        </div>
+    );
+
+    if (subpages) return (
+        <div class="docs-group">
+            <div class="docs-folder" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                <span set:html={label}/>
+                <img src={siteUrl('img/icons/pixel/menu.png')} alt="Show/Hide" title="Show/Hide" width="16" height="16"/>
+            </div>
+            {subpages}
+        </div>
+    );
+
+    return <span class="docs-link unwritten" title="This page hasn't been written yet"><span set:html={label}/></span>;
+})}

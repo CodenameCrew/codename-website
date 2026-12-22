@@ -6,5 +6,405 @@
 	"meta": [
 		"@:privateAccess"
 	],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "CCharEditPosition",
+			"args": [
+				{
+					"name": "oldPos",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newPos",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditCamPosition",
+			"args": [
+				{
+					"name": "oldPos",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newPos",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditScale",
+			"args": [
+				{
+					"name": "oldScale",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newScale",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditFlipped",
+			"args": [
+				{
+					"name": "newFlipped",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditAntialiasing",
+			"args": [
+				{
+					"name": "newAntialiasing",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditDesignedAs",
+			"args": [
+				{
+					"name": "newIsPlayer",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditInfo",
+			"args": [
+				{
+					"name": "oldInfo",
+					"type": "CharacterExtraInfo",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newInfo",
+					"type": "CharacterExtraInfo",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharEditSprite",
+			"args": [
+				{
+					"name": "fileID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimCreate",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "animData",
+					"type": "AnimData",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimDelete",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "animData",
+					"type": "AnimData",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditOrder",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newAnimID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditName",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldName",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newName",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditAnim",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldAnim",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newAnim",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditOffset",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldOffset",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newOffset",
+					"type": "FlxPoint",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditFPS",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldFPS",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newFPS",
+					"type": "Float",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditLooping",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newLooping",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditIndices",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldIndicies",
+					"type": "Array<Int>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newIndicies",
+					"type": "Array<Int>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CAnimEditLabel",
+			"args": [
+				{
+					"name": "animID",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newLabel",
+					"type": "Bool",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CCharClearOffsets",
+			"args": [
+				{
+					"name": "oldOffsets",
+					"type": "Map<String, FlxPoint>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

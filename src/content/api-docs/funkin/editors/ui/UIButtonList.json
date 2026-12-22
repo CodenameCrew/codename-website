@@ -70,7 +70,16 @@
 		},
 		{
 			"kind": "var",
-			"name": "buttonOffset",
+			"name": "globalButtonOffset",
+			"type": "FlxPoint",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "buttonsOffset",
 			"type": "FlxPoint",
 			"access": "",
 			"isStatic": false,
@@ -136,7 +145,7 @@
 					"def": null
 				},
 				{
-					"name": "buttonOffset",
+					"name": "globalButtonOffset",
 					"type": "FlxPoint",
 					"optional": true,
 					"def": null
@@ -146,12 +155,18 @@
 					"type": "Float",
 					"optional": true,
 					"def": null
+				},
+				{
+					"name": "buttonsOffset",
+					"type": "FlxPoint",
+					"optional": true,
+					"def": null
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(x:Float, y:Float, width:Int, height:Int, windowName:String, buttonSize:FlxPoint, ?buttonOffset:FlxPoint, ?buttonSpacing:Float) {\r\n\t\tif (buttonSpacing != null) this.buttonSpacing = buttonSpacing;\r\n\t\tthis.buttonSize = buttonSize;\r\n\t\tif (buttonOffset != null) this.buttonOffset = buttonOffset;\r\n\t\tsuper(x, y, width, height, windowName);\r\n\r\n\t\tbuttonCameras = new FlxCamera(Std.int(x), Std.int(y+cameraSpacing), width, height-cameraSpacing-1);\r\n\t\tFlxG.cameras.add(buttonCameras, false);\r\n\t\tbuttonCameras.bgColor = 0;\r\n\r\n\t\taddButton = new UIButton(25, 16, null, null, Std.int(this.buttonSize.x));\r\n\t\taddButton.autoAlpha = false;\r\n\t\taddButton.color = 0xFF00FF00;\r\n\t\taddButton.cameras = [buttonCameras];\r\n\r\n\t\taddIcon = new FlxSprite(addButton.x + addButton.bHeight / 2, addButton.y + (32/2) - 8).loadGraphic(Paths.image('editors/charter/add-button'));\r\n\t\taddIcon.antialiasing = false;\r\n\t\taddButton.members.push(addIcon);\r\n\t\tcontent.add(addButton);\r\n\r\n\t\tcontent.add(buttons);\r\n\t\tnextscrollY = buttonCameras.scroll.y = -this.buttonSpacing;\r\n\t}",
+			"src": "public function new(x:Float, y:Float, width:Int, height:Int, windowName:String, buttonSize:FlxPoint, ?globalButtonOffset:FlxPoint, ?buttonSpacing:Float, ?buttonsOffset:FlxPoint) {\r\n\t\tif (buttonSpacing != null) this.buttonSpacing = buttonSpacing;\r\n\t\tthis.buttonSize = buttonSize;\r\n\t\tif (globalButtonOffset != null) this.globalButtonOffset = globalButtonOffset;\r\n\t\tif (buttonsOffset != null) this.buttonsOffset = buttonsOffset;\r\n\t\tsuper(x, y, width, height, windowName);\r\n\r\n\t\tbuttonCameras = new FlxCamera(Std.int(x), Std.int(y+cameraSpacing), width, height-cameraSpacing-1);\r\n\t\tFlxG.cameras.add(buttonCameras, false);\r\n\t\tbuttonCameras.bgColor = 0;\r\n\r\n\t\taddButton = new UIButton(25, 16, null, null, Std.int(this.buttonSize.x));\r\n\t\taddButton.autoAlpha = false;\r\n\t\taddButton.color = 0xFF00FF00;\r\n\t\taddButton.cameras = [buttonCameras];\r\n\r\n\t\taddIcon = new FlxSprite(addButton.x + addButton.bHeight / 2, addButton.y + (32/2) - 8).loadGraphic(Paths.image('editors/charter/add-button'));\r\n\t\taddIcon.antialiasing = false;\r\n\t\taddButton.members.push(addIcon);\r\n\t\tcontent.add(addButton);\r\n\r\n\t\tcontent.add(buttons);\r\n\t\tnextscrollY = buttonCameras.scroll.y = -this.buttonSpacing;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -229,7 +244,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": true,
-			"src": "public inline function updateButtonsPos(elapsed:Float) {\r\n\t\tvar endButtonY:Float = 0;\r\n\t\tfor (i => button in buttons.members) {\r\n\t\t\tif (button == null) continue;\r\n\t\t\t\r\n\t\t\tif (curMoving != button) {\r\n\t\t\t\tbutton.setPosition(\r\n\t\t\t\t\t(bWidth/2) - (buttonSize.x/2) + buttonOffset.x,\r\n\t\t\t\t\tCoolUtil.fpsLerp(button.y, endButtonY + buttonOffset.y, 0.25));\r\n\t\t\t}\r\n\t\t\tendButtonY += button.bHeight+buttonSpacing;\r\n\t\t\tif (button.hovered && FlxG.mouse.justPressed) curMoving = button;\r\n\t\t}\r\n\r\n\t\tif (addButton != null)\r\n\t\t\taddButton.setPosition(\r\n\t\t\t\t(bWidth/2) - (buttonSize.x/2) + buttonOffset.x,\r\n\t\t\t\tCoolUtil.fpsLerp(addButton.y, endButtonY + buttonOffset.y, 0.25));\r\n\r\n\t\tif (curMoving != null) {\r\n\t\t\tcurMovingInterval += FlxG.mouse.deltaY;\r\n\t\t\tif (Math.abs(curMovingInterval) > addButton.bHeight / 2) {\r\n\t\t\t\tcurMovingInterval = 999;\r\n\t\t\t\tvar mousePos = FlxG.mouse.getWorldPosition(buttonCameras);\r\n\t\t\t\tcurMoving.y = CoolUtil.fpsLerp(curMoving.y, mousePos.y - (curMoving.bHeight / 2), 0.3);\r\n\t\t\t\tbuttons.sort(function(o, a:T, b:T) return FlxSort.byValues(o, a.y + (a.bHeight / 2), b.y + (a.bHeight / 2)), -1);\r\n\t\t\t\tmousePos.put();\r\n\t\t\t}\r\n\t\t\tif (FlxG.mouse.justReleased) {\r\n\t\t\t\tcurMoving = null;\r\n\t\t\t\tcurMovingInterval = 0;\r\n\t\t\t}\r\n\t\t}\r\n\t\taddIcon.x = addButton.x + addButton.bWidth / 2 - addIcon.width / 2;\r\n\t\taddIcon.y = addButton.y + addButton.bHeight / 2 - addIcon.height / 2;\r\n\t}",
+			"src": "public inline function updateButtonsPos(elapsed:Float) {\r\n\t\tvar endButtonY:Float = 0;\r\n\t\tfor (i => button in buttons.members) {\r\n\t\t\tif (button == null) continue;\r\n\t\t\t\r\n\t\t\tif (curMoving != button) {\r\n\t\t\t\tbutton.setPosition(\r\n\t\t\t\t\t(bWidth/2) - (buttonSize.x/2) + globalButtonOffset.x + buttonsOffset.x,\r\n\t\t\t\t\tCoolUtil.fpsLerp(button.y, endButtonY + globalButtonOffset.y + buttonsOffset.y, 0.25));\r\n\t\t\t}\r\n\t\t\tendButtonY += button.bHeight+buttonSpacing;\r\n\t\t\tif (button.hovered && FlxG.mouse.justPressed) curMoving = button;\r\n\t\t}\r\n\r\n\t\tif (addButton != null)\r\n\t\t\taddButton.setPosition(\r\n\t\t\t\t(bWidth/2) - (buttonSize.x/2) + globalButtonOffset.x,\r\n\t\t\t\tCoolUtil.fpsLerp(addButton.y, endButtonY + globalButtonOffset.y, 0.25));\r\n\r\n\t\tif (curMoving != null) {\r\n\t\t\tcurMovingInterval += FlxG.mouse.deltaY;\r\n\t\t\tif (Math.abs(curMovingInterval) > addButton.bHeight / 2) {\r\n\t\t\t\tcurMovingInterval = 999;\r\n\t\t\t\tvar mousePos = FlxG.mouse.getWorldPosition(buttonCameras);\r\n\t\t\t\tcurMoving.y = CoolUtil.fpsLerp(curMoving.y, mousePos.y - (curMoving.bHeight / 2), 0.3);\r\n\t\t\t\tbuttons.sort(function(o, a:T, b:T) return FlxSort.byValues(o, a.y + (a.bHeight / 2), b.y + (a.bHeight / 2)), -1);\r\n\t\t\t\tmousePos.put();\r\n\t\t\t}\r\n\t\t\tif (FlxG.mouse.justReleased) {\r\n\t\t\t\tcurMoving = null;\r\n\t\t\t\tcurMovingInterval = 0;\r\n\t\t\t}\r\n\t\t}\r\n\t\taddIcon.x = addButton.x + addButton.bWidth / 2 - addIcon.width / 2;\r\n\t\taddIcon.y = addButton.y + addButton.bHeight / 2 - addIcon.height / 2;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -247,7 +262,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function update(elapsed:Float) {\r\n\t\tupdateButtonsPos(elapsed);\r\n\t\tdragging = Math.abs(curMovingInterval) > addButton.bHeight / 2;\r\n\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\tnextscrollY = CoolUtil.bound(nextscrollY - (hovered ? FlxG.mouse.wheel : 0) * 12, -buttonSpacing, Math.max((addButton.y + 32 + (buttonSpacing*1.5)) - buttonCameras.height, -buttonSpacing));\r\n\r\n\t\tif (curMoving != null && dragging) {\r\n\t\t\tvar mousePos = FlxG.mouse.getWorldPosition(buttonCameras);\r\n\t\t\tnextscrollY -= Math.min((bHeight - 100) - mousePos.y, 0) / 8;\r\n\t\t\tnextscrollY += Math.min(mousePos.y - 100, 0) / 8;\r\n\t\t\tmousePos.put();\r\n\t\t}\r\n\r\n\t\tbuttonCameras.scroll.y = FlxMath.lerp(buttonCameras.scroll.y, nextscrollY, 1/3);\r\n\r\n\t\tfor (i => button in buttons.members) {\r\n\t\t\tif (button == null) continue;\r\n\t\t\tbutton.selectable = button.shouldPress = (hovered && !dragging);\r\n\t\t\tbutton.cameras = [buttonCameras];\r\n\t\t\tif (button.ID != i) {\r\n\t\t\t\tif (dragCallback != null) dragCallback(cast button, button.ID, i);\r\n\t\t\t\tbutton.ID = i; // Ok back to normal :D\r\n\t\t\t}\r\n\t\t}\r\n\t\taddButton.selectable = (hovered && !dragging);\r\n\r\n\t\tif (__lastDrawCameras[0] != null) {\r\n\t\t\t// -1 on each vertical sides for the little gap at the bottom of the window\r\n\t\t\tbuttonCameras.height = bHeight - cameraSpacing - 2;\r\n\t\t\tbuttonCameras.x = __lastDrawCameras[0].x + x - __lastDrawCameras[0].scroll.x;\r\n\t\t\tbuttonCameras.y = __lastDrawCameras[0].y + y + cameraSpacing - __lastDrawCameras[0].scroll.y+1;\r\n\t\t\tbuttonCameras.zoom = __lastDrawCameras[0].zoom;\r\n\t\t}\r\n\t}",
+			"src": "public override function update(elapsed:Float) {\r\n\t\tupdateButtonsPos(elapsed);\r\n\t\tdragging = Math.abs(curMovingInterval) > addButton.bHeight / 2;\r\n\r\n\t\tsuper.update(elapsed);\r\n\r\n\t\tnextscrollY = CoolUtil.bound(nextscrollY - (hovered ? FlxG.mouse.wheel : 0) * 12 * buttons.members.length, -buttonSpacing, Math.max((addButton.y + 32 + (buttonSpacing*1.5)) - buttonCameras.height, -buttonSpacing));\r\n\r\n\t\tif (curMoving != null && dragging) {\r\n\t\t\tvar mousePos = FlxG.mouse.getWorldPosition(buttonCameras);\r\n\t\t\tnextscrollY -= Math.min((bHeight - 100) - mousePos.y, 0) / 8;\r\n\t\t\tnextscrollY += Math.min(mousePos.y - 100, 0) / 8;\r\n\t\t\tmousePos.put();\r\n\t\t}\r\n\r\n\t\tbuttonCameras.scroll.y = FlxMath.lerp(buttonCameras.scroll.y, nextscrollY, 1/3);\r\n\r\n\t\tfor (i => button in buttons.members) {\r\n\t\t\tif (button == null) continue;\r\n\t\t\tbutton.selectable = button.shouldPress = (hovered && !dragging);\r\n\t\t\tbutton.cameras = [buttonCameras];\r\n\t\t\tif (button.ID != i) {\r\n\t\t\t\tif (dragCallback != null) dragCallback(cast button, button.ID, i);\r\n\t\t\t\tbutton.ID = i; // Ok back to normal :D\r\n\t\t\t}\r\n\t\t}\r\n\t\taddButton.selectable = (hovered && !dragging);\r\n\r\n\t\tif (__lastDrawCameras[0] != null) {\r\n\t\t\t// -1 on each vertical sides for the little gap at the bottom of the window\r\n\t\t\tbuttonCameras.height = bHeight - cameraSpacing - 2;\r\n\t\t\tbuttonCameras.x = __lastDrawCameras[0].x + x - __lastDrawCameras[0].scroll.x;\r\n\t\t\tbuttonCameras.y = __lastDrawCameras[0].y + y + cameraSpacing - __lastDrawCameras[0].scroll.y+1;\r\n\t\t\tbuttonCameras.zoom = __lastDrawCameras[0].zoom;\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

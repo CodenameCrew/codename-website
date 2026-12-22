@@ -1,0 +1,29 @@
+{
+	"kind": "typedef",
+	"name": "AddonInfo",
+	"pkg": "funkin.backend.system",
+	"doc": null,
+	"meta": [
+		"@dox(hide)"
+	],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "name",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "path",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
+}

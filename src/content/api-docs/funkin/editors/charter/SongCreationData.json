@@ -1,0 +1,102 @@
+{
+	"kind": "typedef",
+	"name": "SongCreationData",
+	"pkg": "funkin.editors.charter",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "meta",
+			"type": "ChartMetaData",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "instBytes",
+			"type": "Bytes",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "voicesBytes",
+			"type": "Bytes",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "playerVocals",
+			"type": "Bytes",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "oppVocals",
+			"type": "Bytes",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "instExt",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "voicesExt",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "playerExt",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "oppExt",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": [
+				"@:optional"
+			]
+		}
+	]
+}

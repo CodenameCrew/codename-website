@@ -173,7 +173,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getOldInfo(char:Character) {\r\n\t\treturn {\r\n\t\t\tx: char.x, y: char.y,\r\n\t\t\tscrollX: char.scrollFactor.x, scrollY: char.scrollFactor.y,\r\n\t\t\tscaleX: char.scale.x, scaleY: char.scale.y,\r\n\t\t\tcamxoffset: char.cameraOffset.x, camyoffset: char.cameraOffset.y,\r\n\t\t\tskewX: char.skew.x, skewY: char.skew.y,\r\n\t\t\talpha: char.alpha, zoomFactor: char.zoomFactor,\r\n\t\t\tangle: char.angle\r\n\t\t}\r\n\t}",
+			"src": "public function getOldInfo(char:Character) {\r\n\t\treturn {\r\n\t\t\tx: char.x, y: char.y,\r\n\t\t\tscrollX: char.scrollFactor.x, scrollY: char.scrollFactor.y,\r\n\t\t\tscaleX: char.scale.x / char.defaultScale, scaleY: char.scale.y / char.defaultScale,\r\n\t\t\tcamxoffset: char.cameraOffset.x, camyoffset: char.cameraOffset.y,\r\n\t\t\tskewX: char.skew.x, skewY: char.skew.y,\r\n\t\t\talpha: char.alpha, zoomFactor: char.zoomFactor,\r\n\t\t\tangle: char.angle\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -191,7 +191,25 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function revertCharacter(char:Character) {\r\n\t\tif(oldInfo == null) return;\r\n\t\tfor(field in Reflect.fields(oldInfo)) {\r\n\t\t\tswitch(field) {\r\n\t\t\t\tcase \"scrollX\": char.scrollFactor.x = oldInfo.scrollX;\r\n\t\t\t\tcase \"scrollY\": char.scrollFactor.y = oldInfo.scrollY;\r\n\t\t\t\tcase \"scaleX\": char.scale.x = oldInfo.scaleX;\r\n\t\t\t\tcase \"scaleY\": char.scale.y = oldInfo.scaleY;\r\n\t\t\t\tcase \"camxoffset\": char.cameraOffset.x = oldInfo.camxoffset;\r\n\t\t\t\tcase \"camyoffset\": char.cameraOffset.y = oldInfo.camyoffset;\r\n\t\t\t\tcase \"skewX\": char.skew.x = oldInfo.skewX;\r\n\t\t\t\tcase \"skewY\": char.skew.y = oldInfo.skewY;\r\n\t\t\t\tdefault: Reflect.setProperty(char, field, Reflect.field(oldInfo, field));\r\n\t\t\t}\r\n\t\t}\r\n\t\toldInfo = null;\r\n\t}",
+			"src": "public function revertCharacter(char:Character) {\r\n\t\tif(oldInfo == null) return;\r\n\t\tfor(field in Reflect.fields(oldInfo)) {\r\n\t\t\tswitch(field) {\r\n\t\t\t\tcase \"scrollX\": char.scrollFactor.x = oldInfo.scrollX;\r\n\t\t\t\tcase \"scrollY\": char.scrollFactor.y = oldInfo.scrollY;\r\n\t\t\t\tcase \"scaleX\": char.scale.x = oldInfo.scaleX * char.defaultScale;\r\n\t\t\t\tcase \"scaleY\": char.scale.y = oldInfo.scaleY * char.defaultScale;\r\n\t\t\t\tcase \"camxoffset\": char.cameraOffset.x = oldInfo.camxoffset;\r\n\t\t\t\tcase \"camyoffset\": char.cameraOffset.y = oldInfo.camyoffset;\r\n\t\t\t\tcase \"skewX\": char.skew.x = oldInfo.skewX;\r\n\t\t\t\tcase \"skewY\": char.skew.y = oldInfo.skewY;\r\n\t\t\t\tdefault: Reflect.setProperty(char, field, Reflect.field(oldInfo, field));\r\n\t\t\t}\r\n\t\t}\r\n\t\toldInfo = null;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "resetCharacter",
+			"args": [
+				{
+					"name": "char",
+					"type": "Character",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function resetCharacter(char:Character) {\r\n\t\tchar.scrollFactor.set(1, 1);\r\n\t\tif (!Std.isOfType(FlxG.state, CharacterEditor)) {\r\n\t\t\tchar.scale.x = char.defaultScale;\r\n\t\t\tchar.scale.y = char.defaultScale;\r\n\t\t}\r\n\t\tchar.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);\r\n\t\tchar.skew.set();\r\n\t\tchar.angle = 0;\r\n\t\tchar.alpha = char.zoomFactor = 1;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

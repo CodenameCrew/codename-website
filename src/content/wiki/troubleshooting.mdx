@@ -4,6 +4,7 @@ desc: This page explains how to fix common issues.
 lastUpdated: 2026-07-25T03:15:36.494Z
 title: Troubleshooting
 ---
+import { siteBase } from '../../utils/url';
 import InlineCode from '../../components/InlineCode.astro';
 
 # Troubleshooting
@@ -67,7 +68,7 @@ Can't use `0` or `+`? You installed a VERY old CodenameEngine Action build that 
 ## Invalid field error
 Some players might have found out that after a song, the game crashes with this error:
 
-<img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"wiki/images/troubleshooting/invalid-field.png"} alt="Error with invalid field"/>
+<img src={siteBase+'/'+"wiki/images/troubleshooting/invalid-field.png"} alt="Error with invalid field"/>
 
 This is a save data error in which saves from Legacy (v0.1) are not recognized in v1.0. The fix is to wipe the save in **Options > Miscellaneous > Reset save data**.
 

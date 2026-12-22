@@ -6,6 +6,33 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "NONE",
+			"type": "CaseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "UPPER",
+			"type": "CaseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "LOWER",
+			"type": "CaseMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "fromString",
 			"args": [

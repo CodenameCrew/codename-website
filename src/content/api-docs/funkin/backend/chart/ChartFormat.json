@@ -6,6 +6,42 @@
 	"meta": [],
 	"fields": [
 		{
+			"kind": "var",
+			"name": "CODENAME",
+			"type": "ChartFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "LEGACY",
+			"type": "ChartFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "VSLICE",
+			"type": "ChartFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "PSYCH_NEW",
+			"type": "ChartFormat",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "toString",
 			"args": [],

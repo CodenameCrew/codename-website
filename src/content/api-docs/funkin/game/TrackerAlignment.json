@@ -10,5 +10,51 @@
 		"deprecated": null
 	},
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "LEFT",
+			"type": "TrackerAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "Left of the sprite tracker\n\nMathematically: `tracker.x - icon.width`",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "CENTER",
+			"type": "TrackerAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "Center of the sprite tracker\n\nMathematically: `tracker.x + (tracker.width - icon.width) / 2`",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "RIGHT",
+			"type": "TrackerAlignment",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "Right of the sprite tracker\n\nMathematically: `tracker.x + tracker.width`",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
 }

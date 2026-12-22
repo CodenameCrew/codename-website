@@ -1,0 +1,109 @@
+{
+	"kind": "class",
+	"name": "UIImageList",
+	"pkg": "funkin.editors.ui",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "onImage",
+			"type": "()-> Void",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "dirPath",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "x",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "y",
+					"type": "Int",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "path",
+					"type": "String",
+					"optional": false,
+					"def": "\"images/characters\""
+				},
+				{
+					"name": "onImage",
+					"type": "()-> Void",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "baseImages",
+					"type": "Array<String>",
+					"optional": true,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(x:Int, y:Int, path:String = \"images/characters\", ?onImage:()-> Void, ?baseImages:Array<String>){\r\n\t\tthis.dirPath = path;\r\n\t\tthis.onImage = onImage;\r\n\r\n\t\tsuper(x, y, 640, 270, null, FlxPoint.get(Std.int(500-16-32-20), 100), null, FlxPoint.get(-100, 0));\r\n\r\n\t\tcameraSpacing = 0;\r\n\t\tframes = Paths.getFrames('editors/ui/inputbox');\r\n\t\talpha = 0.7;\r\n\r\n\t\taddImages(baseImages);\r\n\r\n\t\tthis.addButton.callback = function() {\r\n\t\t\tadd(makeNewButton());\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "makeNewButton",
+			"args": [
+				{
+					"name": "img",
+					"type": "String",
+					"optional": true,
+					"def": null
+				}
+			],
+			"ret": "UIImageButton",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function makeNewButton(?img:String):UIImageButton {\r\n\t\tvar butt = new UIImageButton(10, 10, 650 - 20, 60 - 10, dirPath, img);\r\n\t\t\t\r\n\t\tif(onImage != null)\r\n\t\t\tbutt.onImage = onImage;\r\n\t\t\t\r\n\t\treturn butt;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getSaveDatas",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getSaveDatas() {\r\n\t\tvar data:Array<ImageSaveData> = [];\r\n\r\n\t\tfor(b in buttons){\r\n\t\t\tvar file = b.imageExplorer.getSaveData();\r\n\r\n\t\t\tif(b.imageExplorer.uiElement != null && b.imageExplorer.uiElement.exists)\r\n\t\t\t\tdata.push(file);\r\n\t\t}\r\n\t\t\r\n\t\treturn data;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getAnimList",
+			"args": [],
+			"ret": "Array<String>",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getAnimList():Array<String> {\r\n\t\tvar anims:Array<String> = [];\r\n\r\n\t\tfor(b in buttons)\r\n\t\t\tif (b.imageExplorer.animationList != null)\r\n\t\t\t\tanims = anims.concat(b.imageExplorer.animationList);\r\n\t\t\r\n\t\treturn anims;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

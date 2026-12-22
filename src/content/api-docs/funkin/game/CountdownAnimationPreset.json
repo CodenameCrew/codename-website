@@ -1,0 +1,51 @@
+{
+	"kind": "enum",
+	"name": "CountdownAnimationPreset",
+	"pkg": "funkin.game",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "value",
+			"name": "DEFAULT",
+			"args": [],
+			"isStatic": false,
+			"doc": {
+				"text": "The default animation for Codename Engine's countdown.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CLASSIC",
+			"args": [],
+			"isStatic": false,
+			"doc": {
+				"text": "The classic animation, similar to Funkin's countdown.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "BEATING",
+			"args": [],
+			"isStatic": false,
+			"doc": {
+				"text": "A more enhanced version of Funkin's countdown animation.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
+}

@@ -292,7 +292,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function loadXml(xml:Access, forceLoadAll:Bool = false) {\r\n\t\tif (PlayState.instance == state) {\r\n\t\t\tstageScript = Script.create(Paths.script('data/stages/$stageFile'));\r\n\t\t\tPlayState.instance.scripts.add(stageScript);\r\n\t\t\tstageScript.load();\r\n\t\t}\r\n\r\n\t\tvar event = null;\r\n\t\tvar elems:Array<Access> = [];\r\n\t\tif (xml != null) {\r\n\t\t\tvar parsed:Null<Float>;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"startCamPosX\"))).isNotNull()) startCam.x = parsed;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"startCamPosY\"))).isNotNull()) startCam.y = parsed;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"zoom\"))).isNotNull()) defaultZoom = parsed;\r\n\r\n\t\t\tstageName = xml.getAtt(\"name\").getDefault(stageFile);\r\n\r\n\t\t\tif (PlayState.instance == state) {\r\n\t\t\t\tif(xml.has.startCamPosX) PlayState.instance.camFollow.x = startCam.x;\r\n\t\t\t\tif(xml.has.startCamPosY) PlayState.instance.camFollow.y = startCam.y;\r\n\t\t\t\tif(xml.has.zoom) PlayState.instance.defaultCamZoom = defaultZoom;\r\n\t\t\t}\r\n\t\t\tif (xml.has.folder) {\r\n\t\t\t\tspritesParentFolder = xml.att.folder;\r\n\t\t\t\tif (!spritesParentFolder.endsWith(\"/\")) spritesParentFolder += \"/\";\r\n\t\t\t}\r\n\r\n\t\t\t// Load custom attributes\r\n\t\t\tfor(att in xml.x.attributes())\r\n\t\t\t\tif(!DEFAULT_ATTRIBUTES.contains(att))\r\n\t\t\t\t\textra.set(att, xml.x.get(att));\r\n\r\n\t\t\t// some way to tag that the sprites are from the group\r\n\t\t\tfor(node in xml.elements) {\r\n\t\t\t\tif (node.name == \"high-memory\" && (!Options.lowMemoryMode || forceLoadAll)) for(e in node.elements) __pushNcheckNode(elems, e);\r\n\t\t\t\telse if (node.name == \"low-memory\" && (Options.lowMemoryMode || forceLoadAll)) for(e in node.elements) __pushNcheckNode(elems, e);\r\n\t\t\t\telse __pushNcheckNode(elems, node);\r\n\t\t\t}\r\n\r\n\t\t\tif (PlayState.instance == state) {\r\n\t\t\t\tevent = EventManager.get(StageXMLEvent).recycle(this, stageXML, elems);\r\n\t\t\t\telems = PlayState.instance.gameAndCharsEvent(\"onStageXMLParsed\", event).elems;\r\n\t\t\t}\r\n\t\t\tif(onXMLLoaded != null) {\r\n\t\t\t\telems = onXMLLoaded(xml, elems);\r\n\t\t\t}\r\n\r\n\t\t\tvar curRemoved:Map<String, String> = [];\r\n\t\t\tinline function tempRemove(xml:Xml, att:String) {\r\n\t\t\t\tif (xml.exists(att)) {\r\n\t\t\t\t\tcurRemoved.set(att, xml.get(att));\r\n\t\t\t\t\txml.remove(att);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\tfor(node in elems) {\r\n\t\t\t\tvar sprite:Dynamic = switch(node.name) {\r\n\t\t\t\t\tcase \"sprite\" | \"spr\" | \"sparrow\":\r\n\t\t\t\t\t\tif (!node.has.sprite || !node.has.name) continue;\r\n\r\n\t\t\t\t\t\tvar spr = XMLUtil.createSpriteFromXML(node, spritesParentFolder, LOOP);\r\n\r\n\t\t\t\t\t\tstageSprites.set(spr.name, spr);\r\n\t\t\t\t\t\taddSprite(spr);\r\n\t\t\t\t\tcase \"box\" | \"solid\":\r\n\t\t\t\t\t\tif (!node.has.name || !node.has.width || !node.has.height) continue;\r\n\r\n\t\t\t\t\t\tvar isSolid = node.name == \"solid\";\r\n\r\n\t\t\t\t\t\tvar spr = new FunkinSprite();\r\n\t\t\t\t\t\t(isSolid ? spr.makeSolid : spr.makeGraphic)(\r\n\t\t\t\t\t\t\tStd.parseInt(node.att.width),\r\n\t\t\t\t\t\t\tStd.parseInt(node.att.height),\r\n\t\t\t\t\t\t\t(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1\r\n\t\t\t\t\t\t);\r\n\r\n\t\t\t\t\t\tif (isSolid) tempRemove(node.x, \"updateHitbox\");\r\n\t\t\t\t\t\tfor (a in [\"width\", \"height\", \"color\"]) tempRemove(node.x, a);\r\n\t\t\t\t\t\tXMLUtil.loadSpriteFromXML(spr, node, \"\", NONE, false);\r\n\r\n\t\t\t\t\t\t// mainly for the stage editor\r\n\t\t\t\t\t\tfor (k => v in curRemoved)\r\n\t\t\t\t\t\t\tnode.x.set(k, v);\r\n\t\t\t\t\t\tcurRemoved.clear();\r\n\r\n\t\t\t\t\t\tstageSprites.set(spr.name, spr);\r\n\t\t\t\t\t\taddSprite(spr);\r\n\t\t\t\t\tcase \"boyfriend\" | \"bf\" | \"player\":\r\n\t\t\t\t\t\taddCharPos(\"boyfriend\", node, getDefaultPos(\"boyfriend\"));\r\n\t\t\t\t\tcase \"girlfriend\" | \"gf\":\r\n\t\t\t\t\t\taddCharPos(\"girlfriend\", node, getDefaultPos(\"girlfriend\"));\r\n\t\t\t\t\tcase \"dad\" | \"opponent\":\r\n\t\t\t\t\t\taddCharPos(\"dad\", node, getDefaultPos(\"dad\"));\r\n\t\t\t\t\tcase \"character\" | \"char\":\r\n\t\t\t\t\t\tif (!node.has.name) continue;\r\n\t\t\t\t\t\taddCharPos(node.att.name, node);\r\n\t\t\t\t\tcase \"ratings\" | \"combo\":\r\n\t\t\t\t\t\tif (PlayState.instance != state) continue;\r\n\t\t\t\t\t\tPlayState.instance.comboGroup.setPosition(\r\n\t\t\t\t\t\t\tStd.parseFloat(node.getAtt(\"x\")).getDefaultFloat(PlayState.instance.comboGroup.x),\r\n\t\t\t\t\t\t\tStd.parseFloat(node.getAtt(\"y\")).getDefaultFloat(PlayState.instance.comboGroup.y)\r\n\t\t\t\t\t\t);\r\n\t\t\t\t\t\tPlayState.instance.add(PlayState.instance.comboGroup);\r\n\t\t\t\t\t\tPlayState.instance.comboGroup;\r\n\t\t\t\t\tcase \"use-extension\" | \"extension\" | \"ext\":\r\n\t\t\t\t\t\tif (XMLImportedScriptInfo.shouldLoadBefore(node) || prepareInfos(node) == null) continue;\r\n\t\t\t\t\t\tnull;\r\n\t\t\t\t\tdefault: null;\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif(PlayState.instance == state) {\r\n\t\t\t\t\tsprite = PlayState.instance.gameAndCharsEvent(\"onStageNodeParsed\", EventManager.get(StageNodeEvent).recycle(this, node, sprite, node.name)).sprite;\r\n\t\t\t\t}\r\n\t\t\t\tif(onNodeLoaded != null) {\r\n\t\t\t\t\tsprite = onNodeLoaded(node, sprite);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif (sprite != null) {\r\n\t\t\t\t\tfor(e in node.nodes.property)\r\n\t\t\t\t\t\tXMLUtil.applyXMLProperty(sprite, e);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif(onNodeFinished != null) {\r\n\t\t\t\t\tonNodeFinished(node, sprite);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (characterPoses[\"girlfriend\"] == null)\r\n\t\t\taddCharPos(\"girlfriend\", null, getDefaultPos(\"girlfriend\"));\r\n\r\n\t\tif (characterPoses[\"dad\"] == null)\r\n\t\t\taddCharPos(\"dad\", null, getDefaultPos(\"dad\"));\r\n\r\n\t\tif (characterPoses[\"boyfriend\"] == null)\r\n\t\t\taddCharPos(\"boyfriend\", null, getDefaultPos(\"boyfriend\"));\r\n\r\n\t\tif (PlayState.instance == state) {\r\n\t\t\tsetStagesSprites(stageScript);\r\n\r\n\t\t\t// i know this for gets run twice under, but its better like this in case a script modifies the short lived ones, i dont wanna save them in an array; more dynamic like this  - Nex\r\n\t\t\tfor (info in xmlImportedScripts) if (info.importStageSprites) {\r\n\t\t\t\tvar script = info.getScript();\r\n\t\t\t\tif (script != null) setStagesSprites(script);\r\n\t\t\t}\r\n\r\n\t\t\t// idk lemme check anyways just in case scripts did smth  - Nex\r\n\t\t\tif (event != null) PlayState.instance.gameAndCharsEvent(\"onPostStageCreation\", event);\r\n\r\n\t\t\t// shortlived scripts destroy when the stage finishes setting up  - Nex\r\n\t\t\tfor (info in xmlImportedScripts) if (info.shortLived) {\r\n\t\t\t\tvar script = info.getScript();\r\n\t\t\t\tif (script == null) continue;\r\n\r\n\t\t\t\tPlayState.instance.scripts.remove(script);\r\n\t\t\t\tscript.destroy();\r\n\t\t\t}\r\n\t\t}\r\n\t\tif(onXMLPostLoaded != null) {\r\n\t\t\telems = onXMLPostLoaded(xml, elems);\r\n\t\t}\r\n\t}",
+			"src": "public function loadXml(xml:Access, forceLoadAll:Bool = false) {\r\n\t\tif (PlayState.instance == state) {\r\n\t\t\tstageScript = Script.create(Paths.script('data/stages/$stageFile'));\r\n\t\t\tif (!(stageScript is DummyScript))\r\n\t\t\t\tPlayState.instance.scripts.add(stageScript);\r\n\t\t\tstageScript.load();\r\n\t\t}\r\n\r\n\t\tvar event = null;\r\n\t\tvar elems:Array<Access> = [];\r\n\t\tif (xml != null) {\r\n\t\t\tvar parsed:Null<Float>;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"startCamPosX\"))).isNotNull()) startCam.x = parsed;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"startCamPosY\"))).isNotNull()) startCam.y = parsed;\r\n\t\t\tif((parsed = Std.parseFloat(xml.getAtt(\"zoom\"))).isNotNull()) defaultZoom = parsed;\r\n\r\n\t\t\tstageName = xml.getAtt(\"name\").getDefault(stageFile);\r\n\r\n\t\t\tif (PlayState.instance == state) {\r\n\t\t\t\tif(xml.has.startCamPosX) PlayState.instance.camFollow.x = startCam.x;\r\n\t\t\t\tif(xml.has.startCamPosY) PlayState.instance.camFollow.y = startCam.y;\r\n\t\t\t\tif(xml.has.zoom) PlayState.instance.defaultCamZoom = defaultZoom;\r\n\t\t\t}\r\n\t\t\tif (xml.has.folder) {\r\n\t\t\t\tspritesParentFolder = xml.att.folder;\r\n\t\t\t\tif (!spritesParentFolder.endsWith(\"/\")) spritesParentFolder += \"/\";\r\n\t\t\t}\r\n\r\n\t\t\t// Load custom attributes\r\n\t\t\tfor(att in xml.x.attributes())\r\n\t\t\t\tif(!DEFAULT_ATTRIBUTES.contains(att))\r\n\t\t\t\t\textra.set(att, xml.x.get(att));\r\n\r\n\t\t\t// some way to tag that the sprites are from the group\r\n\t\t\tfor(node in xml.elements) {\r\n\t\t\t\tif (node.name == \"high-memory\" && (!Options.lowMemoryMode || forceLoadAll)) for(e in node.elements) __pushNcheckNode(elems, e);\r\n\t\t\t\telse if (node.name == \"low-memory\" && (Options.lowMemoryMode || forceLoadAll)) for(e in node.elements) __pushNcheckNode(elems, e);\r\n\t\t\t\telse __pushNcheckNode(elems, node);\r\n\t\t\t}\r\n\r\n\t\t\tif (PlayState.instance == state) {\r\n\t\t\t\tevent = EventManager.get(StageXMLEvent).recycle(this, stageXML, elems);\r\n\t\t\t\telems = PlayState.instance.gameAndCharsEvent(\"onStageXMLParsed\", event).elems;\r\n\t\t\t}\r\n\t\t\tif(onXMLLoaded != null) {\r\n\t\t\t\telems = onXMLLoaded(xml, elems);\r\n\t\t\t}\r\n\r\n\t\t\tvar curRemoved:Map<String, String> = [];\r\n\t\t\tinline function tempRemove(xml:Xml, att:String) {\r\n\t\t\t\tif (xml.exists(att)) {\r\n\t\t\t\t\tcurRemoved.set(att, xml.get(att));\r\n\t\t\t\t\txml.remove(att);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\tfor(node in elems) {\r\n\t\t\t\tvar sprite:Dynamic = switch(node.name) {\r\n\t\t\t\t\tcase \"sprite\" | \"spr\" | \"sparrow\":\r\n\t\t\t\t\t\tif (!node.has.sprite || !node.has.name) continue;\r\n\r\n\t\t\t\t\t\tvar spr = XMLUtil.createSpriteFromXML(node, spritesParentFolder, LOOP);\r\n\r\n\t\t\t\t\t\tstageSprites.set(spr.name, spr);\r\n\t\t\t\t\t\taddSprite(spr);\r\n\t\t\t\t\tcase \"box\" | \"solid\":\r\n\t\t\t\t\t\tif (!node.has.name || !node.has.width || !node.has.height) continue;\r\n\r\n\t\t\t\t\t\tvar isSolid = node.name == \"solid\";\r\n\r\n\t\t\t\t\t\tvar spr = new FunkinSprite();\r\n\r\n\t\t\t\t\t\tif ((node.has.color && node.att.color.contains(\",\")) || (node.has.colors && node.att.colors.contains(\",\"))) {\r\n\t\t\t\t\t\t\tspr.loadGraphic(flixel.util.FlxGradient.createGradientBitmapData(\r\n\t\t\t\t\t\t\t\tStd.parseInt(node.att.width),\r\n\t\t\t\t\t\t\t\tStd.parseInt(node.att.height),\r\n\t\t\t\t\t\t\t\t[for (a in (node.has.color ? node.att.color : node.att.colors).split(\",\")) CoolUtil.getColorFromDynamic(a)],\r\n\t\t\t\t\t\t\t\tnode.has.chunksize ? Std.parseInt(node.att.chunksize) : 1,\r\n\t\t\t\t\t\t\t\tnode.has.rotation ? Std.parseInt(node.att.rotation) : 90,\r\n\t\t\t\t\t\t\t\tnode.has.interpolate && node.att.interpolate != \"false\"\r\n\t\t\t\t\t\t\t));\r\n\t\t\t\t\t\t} else {\r\n\t\t\t\t\t\t\t(isSolid ? spr.makeSolid : spr.makeGraphic)(\r\n\t\t\t\t\t\t\t\tStd.parseInt(node.att.width),\r\n\t\t\t\t\t\t\t\tStd.parseInt(node.att.height),\r\n\t\t\t\t\t\t\t\t(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1\r\n\t\t\t\t\t\t\t);\r\n\t\t\t\t\t\t}\r\n\r\n\t\t\t\t\t\tif (isSolid) tempRemove(node.x, \"updateHitbox\");\r\n\t\t\t\t\t\tfor (a in [\"width\", \"height\", \"color\"]) tempRemove(node.x, a);\r\n\t\t\t\t\t\tXMLUtil.loadSpriteFromXML(spr, node, \"\", NONE, false);\r\n\r\n\t\t\t\t\t\t// mainly for the stage editor\r\n\t\t\t\t\t\tfor (k => v in curRemoved)\r\n\t\t\t\t\t\t\tnode.x.set(k, v);\r\n\t\t\t\t\t\tcurRemoved.clear();\r\n\r\n\t\t\t\t\t\tstageSprites.set(spr.name, spr);\r\n\t\t\t\t\t\taddSprite(spr);\r\n\t\t\t\t\tcase \"boyfriend\" | \"bf\" | \"player\":\r\n\t\t\t\t\t\taddCharPos(\"boyfriend\", node, getDefaultPos(\"boyfriend\"));\r\n\t\t\t\t\tcase \"girlfriend\" | \"gf\":\r\n\t\t\t\t\t\taddCharPos(\"girlfriend\", node, getDefaultPos(\"girlfriend\"));\r\n\t\t\t\t\tcase \"dad\" | \"opponent\":\r\n\t\t\t\t\t\taddCharPos(\"dad\", node, getDefaultPos(\"dad\"));\r\n\t\t\t\t\tcase \"character\" | \"char\":\r\n\t\t\t\t\t\tif (!node.has.name) continue;\r\n\t\t\t\t\t\taddCharPos(node.att.name, node);\r\n\t\t\t\t\tcase \"ratings\" | \"combo\":\r\n\t\t\t\t\t\tif (PlayState.instance != state) continue;\r\n\t\t\t\t\t\tPlayState.instance.comboGroup.setPosition(\r\n\t\t\t\t\t\t\tStd.parseFloat(node.getAtt(\"x\")).getDefaultFloat(PlayState.instance.comboGroup.x),\r\n\t\t\t\t\t\t\tStd.parseFloat(node.getAtt(\"y\")).getDefaultFloat(PlayState.instance.comboGroup.y)\r\n\t\t\t\t\t\t);\r\n\t\t\t\t\t\tPlayState.instance.add(PlayState.instance.comboGroup);\r\n\t\t\t\t\t\tPlayState.instance.comboGroup;\r\n\t\t\t\t\tcase \"use-extension\" | \"extension\" | \"ext\":\r\n\t\t\t\t\t\tif (XMLImportedScriptInfo.shouldLoadBefore(node) || prepareInfos(node) == null) continue;\r\n\t\t\t\t\t\tnull;\r\n\t\t\t\t\tdefault: null;\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif(PlayState.instance == state) {\r\n\t\t\t\t\tsprite = PlayState.instance.gameAndCharsEvent(\"onStageNodeParsed\", EventManager.get(StageNodeEvent).recycle(this, node, sprite, node.name)).sprite;\r\n\t\t\t\t}\r\n\t\t\t\tif(onNodeLoaded != null) {\r\n\t\t\t\t\tsprite = onNodeLoaded(node, sprite);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif (sprite != null) {\r\n\t\t\t\t\tfor(e in node.nodes.property)\r\n\t\t\t\t\t\tXMLUtil.applyXMLProperty(sprite, e);\r\n\t\t\t\t}\r\n\r\n\t\t\t\tif(onNodeFinished != null) {\r\n\t\t\t\t\tonNodeFinished(node, sprite);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tif (characterPoses[\"girlfriend\"] == null)\r\n\t\t\taddCharPos(\"girlfriend\", null, getDefaultPos(\"girlfriend\"));\r\n\r\n\t\tif (characterPoses[\"dad\"] == null)\r\n\t\t\taddCharPos(\"dad\", null, getDefaultPos(\"dad\"));\r\n\r\n\t\tif (characterPoses[\"boyfriend\"] == null)\r\n\t\t\taddCharPos(\"boyfriend\", null, getDefaultPos(\"boyfriend\"));\r\n\r\n\t\tif (PlayState.instance == state) {\r\n\t\t\tsetStagesSprites(stageScript);\r\n\r\n\t\t\t// i know this for gets run twice under, but its better like this in case a script modifies the short lived ones, i dont wanna save them in an array; more dynamic like this  - Nex\r\n\t\t\tfor (info in xmlImportedScripts) if (info.importStageSprites) {\r\n\t\t\t\tvar script = info.getScript();\r\n\t\t\t\tif (script != null) setStagesSprites(script);\r\n\t\t\t}\r\n\r\n\t\t\t// idk lemme check anyways just in case scripts did smth  - Nex\r\n\t\t\tif (event != null) PlayState.instance.gameAndCharsEvent(\"onPostStageCreation\", event);\r\n\r\n\t\t\t// shortlived scripts destroy when the stage finishes setting up  - Nex\r\n\t\t\tfor (info in xmlImportedScripts) if (info.shortLived) {\r\n\t\t\t\tvar script = info.getScript();\r\n\t\t\t\tif (script == null) continue;\r\n\r\n\t\t\t\tPlayState.instance.scripts.remove(script);\r\n\t\t\t\tscript.destroy();\r\n\t\t\t}\r\n\t\t}\r\n\t\tif(onXMLPostLoaded != null) {\r\n\t\t\telems = onXMLPostLoaded(xml, elems);\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -408,20 +408,107 @@
 					"type": "Float",
 					"optional": false,
 					"def": "0"
+				},
+				{
+					"name": "posNameFirst",
+					"type": "Bool",
+					"optional": false,
+					"def": "false"
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function applyCharStuff(char:Character, posName:String, id:Float = 0) {\r\n\t\tvar charPos = characterPoses[char.curCharacter] != null ? characterPoses[char.curCharacter] : characterPoses[posName];\r\n\t\tif (charPos != null) {\r\n\t\t\tcharPos.prepareCharacter(char, id);\r\n\t\t\tstate.insert(state.members.indexOf(charPos), char);\r\n\t\t} else {\r\n\t\t\tstate.add(char);\r\n\t\t}\r\n\t}",
+			"src": "public function applyCharStuff(char:Character, posName:String, id:Float = 0, posNameFirst:Bool = false) {\r\n\t\tvar charPos = getCharPos(char, posName, posNameFirst);\r\n\t\tif (charPos != null) {\r\n\t\t\tcharPos.prepareCharacter(char, id);\r\n\t\t\tstate.insert(state.members.indexOf(charPos), char);\r\n\t\t} else {\r\n\t\t\tstate.add(char);\r\n\t\t}\r\n\t}",
 			"doc": {
 				"text": "Applies the character stuff to the character.\nAdds the character to the stage, or inserts it into the stage.",
 				"params": {
 					"char": "The character",
 					"posName": "The name of the character position",
-					"id": "The ID of the character"
+					"id": "The ID of the character",
+					"posNameFirst": "When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority"
 				},
 				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "revertCharStuff",
+			"args": [
+				{
+					"name": "char",
+					"type": "Character",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "posName",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "posNameFirst",
+					"type": "Bool",
+					"optional": false,
+					"def": "false"
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function revertCharStuff(char:Character, posName:String, posNameFirst:Bool = false) {\r\n\t\tvar charPos = getCharPos(char, posName, posNameFirst);\r\n\t\tif (charPos != null) {\r\n\t\t\tcharPos.revertCharacter(char);\r\n\t\t}\r\n\t}",
+			"doc": {
+				"text": "Reverts the changes done by the stage position",
+				"params": {
+					"char": "The character",
+					"posName": "The name of the character position",
+					"posNameFirst": "When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority"
+				},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getCharPos",
+			"args": [
+				{
+					"name": "char",
+					"type": "Character",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "posName",
+					"type": "String",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "posNameFirst",
+					"type": "Bool",
+					"optional": false,
+					"def": "false"
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function getCharPos(char:Character, posName:String, posNameFirst:Bool = false) {\r\n\t\tvar charPos = posNameFirst ? (characterPoses[posName] != null ? characterPoses[posName] : characterPoses[char.curCharacter]) : (characterPoses[char.curCharacter] != null ? characterPoses[char.curCharacter] : characterPoses[posName]);\r\n\t\treturn charPos;\r\n\t}",
+			"doc": {
+				"text": "Gets the stage position object from a character/ID.",
+				"params": {
+					"char": "The character",
+					"posName": "The name of the character position",
+					"posNameFirst": "When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority"
+				},
+				"returns": "The character position object (may be null!!!)",
 				"throws": null,
 				"deprecated": null
 			},
@@ -540,12 +627,24 @@
 					"type": "Bool",
 					"optional": true,
 					"def": "false"
+				},
+				{
+					"name": "includeFolders",
+					"type": "Bool",
+					"optional": false,
+					"def": "false"
+				},
+				{
+					"name": "folder",
+					"type": "String",
+					"optional": false,
+					"def": "'data/stages/'"
 				}
 			],
 			"ret": "Array<String>",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function getList(?mods:Bool = false, ?xmlOnly:Bool = false):Array<String> {\r\n\t\tvar list:Array<String> = [];\r\n\t\tvar extensions:Array<String> = [\"xml\"];\r\n\t\tif (!xmlOnly) extensions.push(\"hx\");\r\n\r\n\t\tfor (path in Paths.getFolderContent(\"data/stages/\", false, mods ? MODS : BOTH)) {\r\n\t\t\tvar extension = Path.extension(path);\r\n\t\t\tif (extensions.contains(extension)) {\r\n\t\t\t\t// list.pushOnce(\"test\");\r\n\t\t\t\tlist.pushOnce(Path.withoutExtension(path));\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn list;\r\n\t}",
+			"src": "public static function getList(?mods:Bool = false, ?xmlOnly:Bool = false, includeFolders:Bool = false, folder:String = 'data/stages/'):Array<String> {\r\n\t\tvar list:Array<String> = [];\r\n\t\tvar extensions:Array<String> = [\"xml\"];\r\n\t\tif (!xmlOnly) extensions.push(\"hx\");\r\n\r\n\t\tif(includeFolders) {\r\n\t\t\tfor (path in Paths.getFolderDirectories(folder, true, mods ? MODS : BOTH)) {\r\n\t\t\t\tif(!path.endsWith(\"/\")) path += \"/\";\r\n\t\t\t\tlist.push(path);\r\n\t\t\t}\r\n\t\t}\r\n\t\t\r\n\t\tfor (path in Paths.getFolderContent(folder, false, mods ? MODS : BOTH)) {\r\n\t\t\tvar extension = Path.extension(path);\r\n\t\t\tif (extensions.contains(extension)) {\r\n\t\t\t\t// list.pushOnce(\"test\");\r\n\t\t\t\tlist.pushOnce(Path.withoutExtension(path));\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn list;\r\n\t}",
 			"doc": {
 				"text": "Gets a list of stages that are available to be used.",
 				"params": {

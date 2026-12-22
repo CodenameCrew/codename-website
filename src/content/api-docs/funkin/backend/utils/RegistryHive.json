@@ -4,5 +4,51 @@
 	"pkg": "funkin.backend.utils",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "HKEY_CLASSES_ROOT",
+			"type": "RegistryHive",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "HKEY_CURRENT_USER",
+			"type": "RegistryHive",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "HKEY_LOCAL_MACHINE",
+			"type": "RegistryHive",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "HKEY_USERS",
+			"type": "RegistryHive",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "HKEY_CURRENT_CONFIG",
+			"type": "RegistryHive",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

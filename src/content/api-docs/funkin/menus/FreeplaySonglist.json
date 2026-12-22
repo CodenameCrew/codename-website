@@ -15,6 +15,14 @@
 			"meta": []
 		},
 		{
+			"kind": "final",
+			"name": "EXCLUDE_SUBFOLDERS",
+			"type": "Array<String>",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "new",
 			"args": [],
@@ -27,25 +35,55 @@
 		},
 		{
 			"kind": "function",
+			"name": "isSubSongDirectory",
+			"args": [
+				{
+					"name": "subs",
+					"type": "Array<String>",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Bool",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function isSubSongDirectory(subs:Array<String>):Bool {\r\n\t\tfor (i in EXCLUDE_SUBFOLDERS) {\r\n\t\t\t// that one guy that capitalizes their song and charts folder\r\n\t\t\tif (subs.contains(i.toLowerCase())) return false;\r\n\t\t}\r\n\t\treturn true;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
 			"name": "getSongsFromSource",
 			"args": [
 				{
 					"name": "source",
-					"type": "funkin.backend.assets.AssetSource",
+					"type": "AssetSource",
 					"optional": false,
-					"def": null
+					"def": "BOTH"
 				},
 				{
 					"name": "useTxt",
 					"type": "Bool",
 					"optional": false,
 					"def": "true"
+				},
+				{
+					"name": "startDir",
+					"type": "String",
+					"optional": true,
+					"def": "'songs/'"
+				},
+				{
+					"name": "flatten",
+					"type": "Bool",
+					"optional": true,
+					"def": "true"
 				}
 			],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getSongsFromSource(source:funkin.backend.assets.AssetSource, useTxt:Bool = true) {\r\n\t\tvar songsFound:Array<String> = null;\r\n\t\tif (useTxt) {\r\n\t\t\tvar oldPath = Paths.txt('freeplaySonglist');\r\n\t\t\tvar newPath = Paths.txt('config/freeplaySonglist');\r\n\t\t\tif (Paths.assetsTree.existsSpecific(newPath, \"TEXT\", source)) songsFound = CoolUtil.coolTextFile(newPath);\r\n\t\t\telse if (Paths.assetsTree.existsSpecific(oldPath, \"TEXT\", source)) {\r\n\t\t\t\tLogs.warn(\"data/freeplaySonglist.txt is deprecated and will be removed in the future. Please move the file to data/config/\", DARKYELLOW, \"FreeplaySonglist\");\r\n\t\t\t\tsongsFound = CoolUtil.coolTextFile(oldPath);\r\n\t\t\t}\r\n\t\t}\r\n\t\tif (songsFound == null) songsFound = Paths.getFolderDirectories(\"songs\", false, source);\r\n\t\tif (songsFound.length > 0) {\r\n\t\t\tfor (s in songsFound) songs.push(Chart.loadChartMeta(s, source == MODS));\r\n\t\t\treturn false;\r\n\t\t}\r\n\t\treturn true;\r\n\t}",
+			"src": "// todo: make this better\r\n\tpublic function getSongsFromSource(source:AssetSource = BOTH, useTxt:Bool = true, ?startDir:String = 'songs/', ?flatten:Bool = true) {\r\n\t\tvar totalSongsFound:Array<String> = [];\r\n\t\tvar mods:Array<IModsAssetLibrary> = ModsFolder.getLoadedModsLibs(true);\r\n\t\t// addon songs appear lower than the mod's main music now\r\n\t\twhile (mods[0].modName != (ModsFolder.currentModFolder ?? 'assets')) {\r\n\t\t\tfinal thisMod = mods.pop();\r\n\t\t\tmods.insert(0, thisMod);\r\n\t\t}\r\n\t\tif (source != BOTH) {\r\n\t\t\tvar i:Int = 0;\r\n\t\t\twhile (i < mods.length) {\r\n\t\t\t\tfinal thisMod = mods[i];\r\n\t\t\t\tif (\r\n\t\t\t\t\t((source == MODS) && (thisMod.modName == 'assets'))\r\n\t\t\t\t\t|| ((source == SOURCE) && (thisMod.modName != 'assets'))\r\n\t\t\t\t)\r\n\t\t\t\t\tmods.remove(thisMod);\r\n\t\t\t\telse i++;\r\n\t\t\t}\r\n\t\t}\r\n\t\tvar i:Int = 0;\r\n\t\twhile (i < mods.length) {\r\n\t\t\tfinal modLib:ModsFolderLibrary = cast mods[i++];\r\n\t\t\tif (modLib == null) { i++; continue; }\r\n\r\n\t\t\tfinal modName = modLib.modName;\r\n\t\t\tvar songsFound:Array<String> = [];\r\n\r\n\t\t\tif (useTxt) {\r\n\t\t\t\tvar oldPath = Paths.txt('freeplaySonglist/LIB_$modName');\r\n\t\t\t\tvar newPath = Paths.txt('config/freeplaySonglist/LIB_$modName');\r\n\r\n\t\t\t\tif (modLib.exists(newPath, \"TEXT\")) {\r\n\t\t\t\t\tfor (i in CoolUtil.coolTextFile(newPath)) songsFound.push(i);\r\n\t\t\t\t} else if (modLib.exists(oldPath, \"TEXT\")) {\r\n\t\t\t\t\tLogs.warn(\"data/freeplaySonglist.txt is deprecated and will be removed in the future. Please move the file to data/config/\", DARKYELLOW, \"FreeplaySonglist\");\r\n\t\t\t\t\tfor (i in CoolUtil.coolTextFile(oldPath)) songsFound.push(i);\r\n\t\t\t\t}\r\n\t\t\t\tfor (s in songsFound) totalSongsFound.push(s);\r\n\t\t\t}\r\n\t\t\tif (songsFound.length < 1 || !useTxt) {\r\n\t\t\t\t// only scan the songs folder in this library (assets/ is automatically replaced)\r\n\t\t\t\tvar songDirs = modLib.getFolders('assets/' + startDir);\r\n\t\t\t\tfunction scanForSongs(a:Array<Dynamic>, startDir:String, ?multiScan:Bool = false) {\r\n\t\t\t\t\tfor (i in a) {\r\n\t\t\t\t\t\tvar subs = modLib.getFolders('$startDir$i/');\r\n\t\t\t\t\t\tif (isSubSongDirectory(subs)) {\r\n\t\t\t\t\t\t\tif (multiScan) scanForSongs(subs, '$startDir$i/');\r\n\t\t\t\t\t\t\telse songsFound.push(StringTools.trim(i + '/'));\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t\telse songsFound.push(StringTools.trim(i));\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\t\t\t\tscanForSongs(songDirs, 'assets/' + startDir, flatten);\r\n\t\t\t\tfor (s in songsFound) if (totalSongsFound.indexOf(s) == -1) totalSongsFound.push(s); // dont allow any duplicates\r\n\t\t\t}\r\n\t\t}\r\n\t\t// put folders at the top (in chart editor)\r\n\t\ttotalSongsFound = totalSongsFound.filter(a -> a.endsWith('/'))\r\n\t\t\t.concat(totalSongsFound.filter(a -> !a.endsWith('/')));\r\n\t\tif (totalSongsFound.length > 0) {\r\n\t\t\tfor (s in totalSongsFound) songs.push(Chart.loadChartMeta(startDir.substr('songs/'.length) + s, source == MODS));\r\n\t\t\treturn false;\r\n\t\t}\r\n\t\treturn true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -58,12 +96,24 @@
 					"type": "Bool",
 					"optional": false,
 					"def": "true"
+				},
+				{
+					"name": "startDir",
+					"type": "String",
+					"optional": true,
+					"def": "'songs/'"
+				},
+				{
+					"name": "flatten",
+					"type": "Bool",
+					"optional": true,
+					"def": "true"
 				}
 			],
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function get(useTxt:Bool = true) {\r\n\t\tvar songList = new FreeplaySonglist();\r\n\r\n\t\tswitch(Flags.SONGS_LIST_MOD_MODE) {\r\n\t\t\tcase 'prepend':\r\n\t\t\t\tsongList.getSongsFromSource(MODS, useTxt);\r\n\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt);\r\n\t\t\tcase 'append':\r\n\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt);\r\n\t\t\t\tsongList.getSongsFromSource(MODS, useTxt);\r\n\t\t\tdefault /*case 'override'*/:\r\n\t\t\t\tif (songList.getSongsFromSource(MODS, useTxt))\r\n\t\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt);\r\n\t\t}\r\n\r\n\t\treturn songList;\r\n\t}",
+			"src": "public static function get(useTxt:Bool = true, ?startDir:String = 'songs/', ?flatten:Bool = true) {\r\n\t\tvar songList = new FreeplaySonglist();\r\n\r\n\t\tswitch(Flags.SONGS_LIST_MOD_MODE) {\r\n\t\t\tcase 'prepend':\r\n\t\t\t\tsongList.getSongsFromSource(MODS, useTxt, startDir, flatten);\r\n\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);\r\n\t\t\tcase 'append':\r\n\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);\r\n\t\t\t\tsongList.getSongsFromSource(MODS, useTxt, startDir, flatten);\r\n\t\t\tdefault /*case 'override'*/:\r\n\t\t\t\t// appends addon songs after base game songs,\r\n\t\t\t\t// because old behavior would clear base game songs either way\r\n\t\t\t\tif (ModsFolder.currentModFolder == null) {\r\n\t\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);\r\n\t\t\t\t\tsongList.getSongsFromSource(MODS, useTxt, startDir, flatten);\r\n\t\t\t\t} else if (songList.getSongsFromSource(MODS, useTxt, startDir, flatten))\r\n\t\t\t\t\tsongList.getSongsFromSource(SOURCE, useTxt, startDir, flatten);\r\n\t\t}\r\n\r\n\t\treturn songList;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

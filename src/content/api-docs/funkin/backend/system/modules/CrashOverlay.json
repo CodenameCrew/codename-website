@@ -1,0 +1,61 @@
+{
+	"kind": "class",
+	"name": "CrashOverlay",
+	"pkg": "funkin.backend.system.modules",
+	"doc": {
+		"text": "Full-screen crash screen. It animates on its own enter-frame listener so it\nkeeps moving after Flixel updates are paused.",
+		"params": {},
+		"returns": null,
+		"throws": null,
+		"deprecated": null
+	},
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "report",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(report:String) {\r\n\t\tsuper();\r\n\t\tfullText = report;\r\n\t\tmouseEnabled = true;\r\n\t\tmouseChildren = false;\r\n        infoScrollRect = new Rectangle();\r\n\t\tlastStamp = Timer.stamp();\r\n\t\tbuild();\r\n\t\taddEventListener(Event.ADDED_TO_STAGE, onAdded);\r\n\t\taddEventListener(Event.ENTER_FRAME, onFrame);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "dismiss",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function dismiss() {\r\n\t\tdismissing = true;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "dispose",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function dispose() {\r\n\t\tif (disposed) return;\r\n\t\tdisposed = true;\r\n\t\tremoveEventListener(Event.ENTER_FRAME, onFrame);\r\n\t\tremoveEventListener(Event.ADDED_TO_STAGE, onAdded);\r\n\t\tif (keyStage != null) {\r\n\t\t\tkeyStage.removeEventListener(Event.RESIZE, onResize);\r\n\t\t\tkeyStage.removeEventListener(KeyboardEvent.KEY_DOWN, onKey, true);\r\n            keyStage.removeEventListener(MouseEvent.MOUSE_WHEEL, onWheel);\r\n\t\t\tkeyStage = null;\r\n\t\t}\r\n\t\tif (parent != null) parent.removeChild(this);\r\n\t\tif (ownsPixels && pixels != null) pixels.dispose();\r\n\t\tCrashHandler.clearOverlay(this);\r\n\t}",
+			"doc": {
+				"text": "button positioning",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		}
+	]
+}

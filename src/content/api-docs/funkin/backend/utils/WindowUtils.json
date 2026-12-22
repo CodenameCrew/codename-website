@@ -11,7 +11,13 @@
 			"type": "String",
 			"access": "default, set",
 			"isStatic": true,
-			"doc": null,
+			"doc": {
+				"text": "Text title of the game application window.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -20,7 +26,13 @@
 			"type": "String",
 			"access": "default, set",
 			"isStatic": true,
-			"doc": null,
+			"doc": {
+				"text": "The text to add before the title window.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -29,7 +41,13 @@
 			"type": "String",
 			"access": "default, set",
 			"isStatic": true,
-			"doc": null,
+			"doc": {
+				"text": "The text to add after the title window.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -38,7 +56,13 @@
 			"type": "Bool",
 			"access": "",
 			"isStatic": true,
-			"doc": null,
+			"doc": {
+				"text": "Whether or not to prevent the main game application window from closing first time,\ncall WindowUtils.resetClosing in WindowUtils.onClosing to keep preventing the game window from closing.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -47,7 +71,13 @@
 			"type": "Void->Void",
 			"access": "",
 			"isStatic": true,
-			"doc": null,
+			"doc": {
+				"text": "The callback when the main game application window is closing.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -58,7 +88,13 @@
 			"isStatic": true,
 			"isInline": true,
 			"src": "public static inline function resetClosing() __triedClosing = false;",
-			"doc": null,
+			"doc": {
+				"text": "Resets the preventClosing to keep prevent the main game application window from closing.\nsee WindowUtils.preventClosing",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
 			"meta": []
 		},
 		{
@@ -67,8 +103,8 @@
 			"args": [],
 			"ret": "Void",
 			"isStatic": true,
-			"isInline": true,
-			"src": "@:dox(hide) public static inline function init() {\r\n\t\tLib.application.window.onClose.add(function () {\r\n\t\t\tif (preventClosing && !__triedClosing) {\r\n\t\t\t\tLib.application.window.onClose.cancel();\r\n\t\t\t\t__triedClosing = true;\r\n\t\t\t}\r\n\t\t\tif (onClosing != null) onClosing();\r\n\t\t});\r\n\t}",
+			"isInline": false,
+			"src": "@:dox(hide) public static function init() {\r\n\t\tLib.application.window.onClose.add(function () {\r\n\t\t\tif (preventClosing && !__triedClosing) {\r\n\t\t\t\tLib.application.window.onClose.cancel();\r\n\t\t\t\t__triedClosing = true;\r\n\t\t\t}\r\n\t\t\tif (onClosing != null) onClosing();\r\n\t\t});\r\n\t}",
 			"doc": null,
 			"meta": [
 				"@:dox(hide)"
@@ -80,11 +116,68 @@
 			"args": [],
 			"ret": "Void",
 			"isStatic": true,
-			"isInline": true,
-			"src": "public static inline function resetTitle() {\r\n\t\tresetAffixes(false);\r\n\t\ttitle = Flags.TITLE;\r\n\t}",
+			"isInline": false,
+			"src": "public static function resetTitle() {\r\n\t\tresetAffixes(false);\r\n\t\ttitle = Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE;\r\n\t}",
 			"doc": {
 				"text": "Resets the window title to the application name and resets the prefix and suffix.",
 				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "resetIcon",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function resetIcon() {\r\n\t\tif (Flags.modIconImages.length == 0) Lib.application.window.setIcon(null);\r\n\t\telse Lib.application.window.setIcons(Flags.modIconImages);\r\n\t}",
+			"doc": {
+				"text": "Resets the window icon to the application or mod default icons.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "setResolution",
+			"args": [
+				{
+					"name": "width",
+					"type": "Int",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "height",
+					"type": "Int",
+					"optional": true,
+					"def": null
+				},
+				{
+					"name": "updateWindow",
+					"type": "Dynamic",
+					"optional": false,
+					"def": "true"
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function setResolution(?width:Int, ?height:Int, updateWindow = true) @:privateAccess {\r\n\t\tif (width == null) width = Flags.GAME_WIDTH;\r\n\t\tif (height == null) height = Flags.GAME_HEIGHT;\r\n\r\n\t\tif (FlxG.width == width && FlxG.height == height) return;\r\n\r\n\t\tFlxG.width = FlxG.initialWidth = width;\r\n\t\tFlxG.height = FlxG.initialHeight = height;\r\n\r\n\t\tif (updateWindow) {\r\n\t\t\tfinal window = Lib.application.window;\r\n\t\t\tfinal scale = MathUtil.minSmart(window.display.bounds.width / width, window.display.bounds.height / height, 1.0);\r\n\r\n\t\t\twindow.resize(Std.int(width * scale), Std.int(height * scale));\r\n\t\t\twindow.move(\r\n\t\t\t\tStd.int(window.display.safeArea.x + (window.display.safeArea.width - window.width) * 0.5),\r\n\t\t\t\tStd.int(window.display.safeArea.y + (window.display.safeArea.height - window.height) * 0.5)\r\n\t\t\t);\r\n\t\t}\r\n\r\n\t\tif (FlxG.scaleMode != null) FlxG.scaleMode.onMeasure(width, height);\r\n\t}\r\n\r\n\t/**\r\n\t * Resets the prefix and suffix.\r\n\t * @param update Should it update window title.\r\n\t**/\r\n\tpublic static function resetAffixes(update = true) {\r\n\t\tprefix = suffix = \"\";\r\n\t\tif (update) updateTitle();\r\n\t}\r\n\r\n\t/**\r\n\t * Sets the window title and icon.\r\n\t * @param title The title to set.\r\n\t * @param image The image to set as the icon.\r\n\t**/\r\n\tpublic static function setWindow(?title:String, ?image:String) {\r\n\t\tWindowUtils.title = title != null ? title : (Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE);\r\n\r\n\t\tif (image != null && Assets.exists(image = Paths.image(image)))\r\n\t\t\tLib.application.window.setIcon(Image.fromBytes(Assets.getBytes(image)));\r\n\t}\r\n\r\n\t/**\r\n\t * Updates the window title to have the current title and prefix/suffix.\r\n\t**/\r\n\tpublic static inline function updateTitle()\r\n\t\tLib.application.window.title = '$prefix$title$suffix';",
+			"doc": {
+				"text": "Changes the window resolution.",
+				"params": {
+					"width": "The window's resolution width (Defaults to Flags.GAME_WIDTH or 1280).",
+					"height": "The window's resolution height (Defaults to Flags.GAME_HEIGHT or 720).",
+					"updateWindow": "Should it also update the window size and re-centers the position."
+				},
 				"returns": null,
 				"throws": null,
 				"deprecated": null
@@ -104,8 +197,8 @@
 			],
 			"ret": "Void",
 			"isStatic": true,
-			"isInline": true,
-			"src": "public static inline function resetAffixes(update = true) {\r\n\t\tprefix = suffix = \"\";\r\n\t\tif (update) updateTitle();\r\n\t}",
+			"isInline": false,
+			"src": "public static function resetAffixes(update = true) {\r\n\t\tprefix = suffix = \"\";\r\n\t\tif (update) updateTitle();\r\n\t}",
 			"doc": {
 				"text": "Resets the prefix and suffix.",
 				"params": {
@@ -115,7 +208,9 @@
 				"throws": null,
 				"deprecated": null
 			},
-			"meta": []
+			"meta": [
+				"@:privateAccess"
+			]
 		},
 		{
 			"kind": "function",
@@ -136,8 +231,8 @@
 			],
 			"ret": "Void",
 			"isStatic": true,
-			"isInline": true,
-			"src": "public static inline function setWindow(?title:String, ?image:String)\r\n\t{\r\n\t\t// TODO: Implement ICON SIZES in Flags.\r\n\t\tWindowUtils.title = title != null ? title : (Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE);\r\n\r\n\t\tvar iconPath = image != null ? image : Flags.MOD_ICON;\r\n\t\tif (Assets.exists(Paths.image(iconPath))) Lib.application.window.setIcon(lime.graphics.Image.fromBytes(Assets.getBytes(Paths.image(iconPath))));\r\n\t}",
+			"isInline": false,
+			"src": "public static function setWindow(?title:String, ?image:String) {\r\n\t\tWindowUtils.title = title != null ? title : (Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE);\r\n\r\n\t\tif (image != null && Assets.exists(image = Paths.image(image)))\r\n\t\t\tLib.application.window.setIcon(Image.fromBytes(Assets.getBytes(image)));\r\n\t}",
 			"doc": {
 				"text": "Sets the window title and icon.",
 				"params": {

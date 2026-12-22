@@ -12,7 +12,25 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper('editor.alphabet.name', 'editor.alphabet.selection.desc', 'editor.alphabet.selection.', 'newTypeface', 'newTypefaceDesc', () -> {\r\n\t\t\tparent.openSubState(new UIWarningSubstate(translate('warnings.notImplemented-title'), translate('warnings.notImplemented-body'), [\r\n\t\t\t\t{label: TU.translate(\"editor.ok\"), color: 0xFFFF0000, onClick: (t) -> {}}\r\n\t\t\t]));\r\n\t\t});\r\n\r\n\t\tvar modsList:Array<String> = [];\r\n\t\tfor (file in Paths.getFolderContent('data/alphabet/', true, BOTH)) // mods ? MODS : BOTH\r\n\t\t\tif (Path.extension(file) == \"xml\") modsList.push(CoolUtil.getFilename(file));\r\n\r\n\t\tfor (typeface in modsList)\r\n\t\t\tadd(new AlphabetIconOption(typeface, getID('acceptTypeface'), typeface, () -> FlxG.switchState(new AlphabetEditor(typeface))));\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper('editor.alphabet.name', 'editor.alphabet.selection.desc', 'editor.alphabet.selection.', 'newTypeface', 'newTypefaceDesc', () -> {\r\n\t\t\tparent.openSubState(new UIWarningSubstate(translate('warnings.notImplemented-title'), translate('warnings.notImplemented-body'), [\r\n\t\t\t\t{label: TU.translate(\"editor.ok\"), color: 0xFFFF0000, onClick: (t) -> {}}\r\n\t\t\t]));\r\n\t\t});\r\n\r\n\t\tvar modsList:Array<String> = getAlphabetList();\r\n\r\n\t\tfunction generateList(modsList:Array<String>, folderPath:String = \"\"):Array<FlxSprite> {\r\n\t\t\tvar list:Array<FlxSprite> = [];\r\n\r\n\t\t\tfor (char in modsList) {\r\n\t\t\t\tif (char.endsWith(\"/\")) {\r\n\t\t\t\t\tvar folderName = CoolUtil.getFilename(char.substr(0, char.length-1));\r\n\r\n\t\t\t\t\tlist.push(new FolderOption(folderName + ' >', getID('acceptFolder'), () -> {\r\n\t\t\t\t\t\tvar newModsList = getAlphabetList(char);\r\n\t\t\t\t\t\tvar newList:Array<FlxSprite> = generateList(newModsList, folderPath + folderName + \"/\");\r\n\t\t\t\t\t\tparent.addMenu(new EditorTreeMenuScreen(folderPath + folderName, translate('desc-folder', [folderPath + folderName + \"/\"]), newList));\r\n\t\t\t\t\t}));\r\n\t\t\t\t}\r\n\t\t\t\telse {\r\n\t\t\t\t\tlist.push(new AlphabetIconOption(char, getID('acceptTypeface'), folderPath + char, () -> FlxG.switchState(new AlphabetEditor(folderPath + char))));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\r\n\t\t\treturn list;\r\n\t\t}\r\n\r\n\t\tfor (o in generateList(modsList)) add(o);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getAlphabetList",
+			"args": [
+				{
+					"name": "folder",
+					"type": "String",
+					"optional": false,
+					"def": "'data/alphabet/'"
+				}
+			],
+			"ret": "Array<String>",
+			"isStatic": false,
+			"isInline": false,
+			"src": "// this is a duplicate of Character.getList, but using that would cause confusion and yea\r\n\tpublic function getAlphabetList(folder:String = 'data/alphabet/'):Array<String> {\r\n\t\tvar list:Array<String> = [];\r\n\t\tfor (path in Paths.getFolderDirectories(folder, true, BOTH)) {\r\n\t\t\tif(!path.endsWith(\"/\")) path += \"/\";\r\n\t\t\tlist.push(path);\r\n\t\t}\r\n\t\tfor (path in Paths.getFolderContent(folder, true, BOTH))\r\n\t\t\tif (Path.extension(path) == \"xml\")\r\n\t\t\t\tlist.push(CoolUtil.getFilename(path));\r\n\t\treturn list;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

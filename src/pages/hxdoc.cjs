@@ -85,7 +85,7 @@ function parseFile(source, filePath) {
 			const c = source[i];
 			if (c === '"' || c === "'") { readString(c); continue; }
 			if (c === open) depth++;
-			else if (c === close) { depth--; if (depth === 0) { i++; break; } }
+			else if (c === close && !(close === ">" && source[i - 1] === "-")) { depth--; if (depth === 0) { i++; break; } }
 			i++;
 		}
 		return source.slice(start + 1, i - 1);
@@ -196,6 +196,103 @@ function parseFile(source, filePath) {
 		return out.trim();
 	}
 
+	function skipSpace() { while (i < len && /\s/.test(source[i])) i++; }
+
+	function readName() {
+		const start = i;
+		while (i < len && /\w/.test(source[i])) i++;
+		return source.slice(start, i);
+	}
+
+	function readMeta() {
+		const start = i;
+		i++;
+		if (source[i] === ":") i++;
+		readName();
+		const name = source.slice(start, i);
+		return source[i] === "(" ? `${name}(${readBalanced("(", ")")})` : name;
+	}
+
+	function readTypeParams() {
+		skipSpace();
+		return source[i] === "<" ? readBalanced("<", ">") : "";
+	}
+
+	function readStructType() {
+		skipSpace();
+		if (source[i] !== ":") return "Dynamic";
+		i++;
+		return readType().replace(/\s*\/\/.*$/s, "").replace(/\s+/g, " ");
+	}
+
+	function readStruct(cls) {
+		let doc = null, meta = [], optional = false, kind = "var";
+		i++;
+		while (i < len) {
+			const c = source[i];
+			if (c === "}") { i++; return; }
+			if (c === "/" && source[i + 1] === "/") { skipLineComment(); continue; }
+			if (c === "/" && source[i + 1] === "*") {
+				const block = readBlockComment();
+				if (block.startsWith("/**")) doc = block;
+				continue;
+			}
+			if (c === ">") { i++; cls.extends.push(readType()); continue; }
+			if (c === "@") { meta.push(readMeta()); continue; }
+			if (c === "?") { optional = true; i++; continue; }
+			if (!/[a-zA-Z_]/.test(c)) { i++; continue; }
+
+			const name = readName();
+			if (name === "public") continue;
+			if (name === "var" || name === "final" || name === "function") { kind = name; continue; }
+
+			const field = { kind, name };
+			if (kind === "function") {
+				const typeParams = readTypeParams();
+				skipSpace();
+				field.args = parseArgs(readBalanced("(", ")"));
+				field.ret = readStructType();
+				if (typeParams) field.typeParams = typeParams;
+				field.isInline = false;
+			} else {
+				skipSpace();
+				const access = source[i] === "(" ? readBalanced("(", ")") : "";
+				field.type = readStructType();
+				if (kind === "var") field.access = access;
+				if (optional || meta.includes("@:optional")) field.optional = true;
+			}
+			cls.fields.push({ ...field, isStatic: false, doc: cleanDoc(doc), meta });
+			doc = null;
+			meta = [];
+			optional = false;
+			kind = "var";
+		}
+	}
+
+	function readTypedef(cls) {
+		cls.extends = [];
+		readTypeParams();
+		skipSpace();
+		if (source[i] !== "=") throw new Error(`typedef ${cls.name} has no type`);
+		i++;
+		while (i < len) {
+			skipSpace();
+			if (source[i] === "{") {
+				readStruct(cls);
+			} else {
+				const type = readType();
+				skipSpace();
+				if (source[i] !== "{" && !cls.fields.length) { cls.alias = type; break; }
+				cls.extends.push(...type.split("&").map(t => t.trim()).filter(Boolean));
+				if (source[i] === "{") continue;
+			}
+			skipSpace();
+			if (source[i] !== "&") break;
+			i++;
+		}
+		if (!cls.extends.length) delete cls.extends;
+	}
+
 	while (i < len) {
 		const c = source[i];
 
@@ -209,13 +306,7 @@ function parseFile(source, filePath) {
 
 		if (c === "@") {
 			// metadata like @:deprecated("...") or @:noCompletion
-			let s = i;
-			i++;
-			if (source[i] === ":") i++;
-			while (i < len && /[\w]/.test(source[i])) i++;
-			let meta = source.slice(s, i);
-			if (source[i] === "(") meta += "(" + readBalanced("(", ")") + ")";
-			pendingMeta.push(meta);
+			pendingMeta.push(readMeta());
 			continue;
 		}
 
@@ -262,8 +353,30 @@ function parseFile(source, filePath) {
 				if (!cmods.isPrivate) classes.push(currentClass);
 				pendingDoc = null;
 				pendingMeta = [];
+				if (word === "typedef") {
+					readTypedef(currentClass);
+					currentClass = null;
+					continue;
+				}
 				// class body starts at next '{'
 				classDepth = braceDepth;
+				continue;
+			}
+
+			if (currentClass && currentClass.kind === "enum" && braceDepth === classDepth + 1) {
+				readTypeParams();
+				skipSpace();
+				currentClass.fields.push({
+					kind: "value",
+					name: word,
+					args: source[i] === "(" ? parseArgs(readBalanced("(", ")")) : [],
+					isStatic: false,
+					doc: cleanDoc(pendingDoc),
+					meta: pendingMeta
+				});
+				while (i < len && source[i] !== ";") i++;
+				pendingDoc = null;
+				pendingMeta = [];
 				continue;
 			}
 
@@ -273,6 +386,7 @@ function parseFile(source, filePath) {
 				let ns = i;
 				while (i < len && /[\w]/.test(source[i])) i++;
 				const name = source.slice(ns, i);
+				const typeParams = readTypeParams();
 				while (i < len && /\s/.test(source[i])) i++;
 				let argsRaw = "";
 				if (source[i] === "(") argsRaw = readBalanced("(", ")");
@@ -280,12 +394,13 @@ function parseFile(source, filePath) {
 				let ret = "";
 				if (source[i] === ":") { i++; ret = readType(); }
 
-				const visible = mods.isPublic && !mods.isPrivate;
+				const visible = (mods.isPublic || currentClass.kind === "interface") && !mods.isPrivate;
 				if (name && visible) {
 					const src = dedent(source.slice(declStartBefore(s), findBodyEnd(i)));
 					currentClass.fields.push({
 						kind: "function",
 						name,
+						...(typeParams && { typeParams }),
 						args: parseArgs(argsRaw),
 						ret: ret || "Void",
 						isStatic: mods.isStatic,
@@ -302,7 +417,9 @@ function parseFile(source, filePath) {
 
 			if (word === "var" && currentClass && braceDepth === classDepth + 1) {
 				const vm = modifiersBefore(s);
-				const isPublic = vm.isPublic, isStatic = vm.isStatic;
+				const isEnumValue = currentClass.kind === "enum abstract" && !vm.isStatic;
+				const isPublic = (vm.isPublic || isEnumValue || currentClass.kind === "interface") && !vm.isPrivate;
+				const isStatic = vm.isStatic || isEnumValue;
 				while (i < len && /\s/.test(source[i])) i++;
 				let ns = i;
 				while (i < len && /[\w]/.test(source[i])) i++;
@@ -317,7 +434,7 @@ function parseFile(source, filePath) {
 					currentClass.fields.push({
 						kind: "var",
 						name,
-						type: type || "Dynamic",
+						type: type || (isEnumValue ? currentClass.name : "Dynamic"),
 						access,
 						isStatic,
 						doc: cleanDoc(pendingDoc),
@@ -359,7 +476,7 @@ function parseFile(source, filePath) {
 		i++;
 	}
 
-	return classes.filter(c => c.kind !== "typedef" || c.fields.length);
+	return classes.filter(c => c.kind !== "typedef" || c.fields.length || c.alias || c.extends);
 }
 
 function parseArgs(raw) {
@@ -643,6 +760,10 @@ for (const f of files) {
 		console.error("failed to parse ts " + f + ": " + e.message);
 	}
 }
+
+const typeId = c => `${c.pkg}.${c.name}`;
+const declared = new Set(allClasses.filter(c => !c.alias).map(typeId));
+allClasses = allClasses.filter(c => !c.alias || !declared.has(typeId(c)));
 
 KNOWN = new Set(allClasses.map(c => c.name));
 

@@ -7,6 +7,15 @@
 	"fields": [
 		{
 			"kind": "var",
+			"name": "startSize",
+			"type": "Dynamic",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "uploadButton",
 			"type": "UIButton",
 			"access": "",
@@ -61,6 +70,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "fileExt",
+			"type": "String",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "onFile",
 			"type": "(String, Bytes)->Void",
 			"access": "",
@@ -80,7 +98,7 @@
 		{
 			"kind": "var",
 			"name": "fileType",
-			"type": "String",
+			"type": "Array<String>",
 			"access": "",
 			"isStatic": false,
 			"doc": null,
@@ -116,9 +134,9 @@
 				},
 				{
 					"name": "fileType",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": false,
-					"def": "\"txt\""
+					"def": null
 				},
 				{
 					"name": "onFile",
@@ -130,7 +148,18 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new(x:Float, y:Float, ?w:Int, ?h:Int, fileType:String = \"txt\", ?onFile:(String, Bytes)->Void) {\r\n\t\tsuper(x, y, (w != null ? w : 320), (h != null ? h : 58), 'editors/ui/inputbox');\r\n\t\tthis.fileType = fileType;\r\n\r\n\t\tif (onFile != null) this.onFile = onFile;\r\n\r\n\t\tuploadButton = new UIButton(x + 8, y + 8, null, function () {\r\n\t\t\t#if lime_funkin\r\n\t\t\tFileDialog.openFile(FlxG.stage.window, \"Open File\", (fileNames:Array<String>, activeFilter:FileDialogFilter) -> {\r\n\t\t\t\tloadFile(fileNames[0]);\r\n\t\t\t}, this.fileType != null ? [new FileDialogFilter(\"Specified File Extension\", this.fileType)] : null);\r\n\t\t\t#else\r\n\t\t\tvar fileDialog = new FileDialog();\r\n\t\t\tfileDialog.onSelect.add(loadFile);\r\n\t\t\tfileDialog.browse(OPEN, this.fileType);\r\n\t\t\t#end\r\n\t\t}, bWidth - 16, bHeight - 16);\r\n\t\tmembers.push(uploadButton);\r\n\r\n\t\tuploadIcon = new FlxSprite(uploadButton.x + (uploadButton.bWidth / 2) - 8, uploadButton.y + ((bHeight-16)/2) - 8).loadGraphic(Paths.image('editors/ui/upload-button'));\r\n\t\tuploadIcon.antialiasing = false;\r\n\t\tuploadButton.members.push(uploadIcon);\r\n\r\n\t\tdeleteButton = new UIButton(x + bWidth - (bHeight - 16) - 8, y + 8, null, removeFile, bHeight - 16, bHeight - 16);\r\n\t\tdeleteButton.color = 0xFFFF0000;\r\n\t\tmembers.push(deleteButton);\r\n\r\n\t\tdeleteIcon = new FlxSprite(deleteButton.x + ((bHeight - 16)/2) - 8, deleteButton.y + ((bHeight - 16)/2) - 8).loadGraphic(Paths.image('editors/delete-button'));\r\n\t\tdeleteIcon.antialiasing = false;\r\n\t\tdeleteButton.members.push(deleteIcon);\r\n\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = false;\r\n\t}",
+			"src": "public function new(x:Float, y:Float, ?w:Int, ?h:Int, fileType:OneOfTwo<String, Array<String>>, ?onFile:(String, Bytes)->Void) {\r\n\t\tsuper(x, y, (w != null ? w : 320), (h != null ? h : 58), 'editors/ui/inputbox');\r\n\t\tstartSize = FlxPoint.get(bWidth, bHeight);\r\n\t\tif (fileType != null) {\r\n\t\t\t// backward compat with custom editors\r\n\t\t\tif (fileType is String) fileType = cast(fileType, String).split(';');\r\n\t\t\tthis.fileType = fileType;\r\n\t\t}\r\n\r\n\t\tif (onFile != null) this.onFile = onFile;\r\n\r\n\t\tuploadButton = new UIButton(x + 8, y + 8, null, function () {\r\n\t\t\t#if lime_funkin\r\n\t\t\tFileDialog.openFile(FlxG.stage.window, \"Open File\", (fileNames:Array<String>, activeFilter:FileDialogFilter) -> {\r\n\t\t\t\tloadFile(fileNames[0]);\r\n\t\t\t}, this.fileType != null ? [new FileDialogFilter(\"Specified File Extension\", this.fileType.join(\";\"))] : null);\r\n\t\t\t#else\r\n\t\t\tvar fileDialog = new FileDialog();\r\n\t\t\tfileDialog.onSelect.add(loadFile);\r\n\t\t\tfileDialog.browse(OPEN, this.fileType[0]); // i dunno bro\r\n\t\t\t#end\r\n\t\t}, bWidth - 16, bHeight - 16);\r\n\t\tmembers.push(uploadButton);\r\n\r\n\t\tuploadIcon = new FlxSprite(uploadButton.x + (uploadButton.bWidth / 2) - 8, uploadButton.y + ((bHeight-16)/2) - 8).loadGraphic(Paths.image('editors/ui/upload-button'));\r\n\t\tuploadIcon.antialiasing = false;\r\n\t\tuploadButton.members.push(uploadIcon);\r\n\r\n\t\tdeleteButton = new UIButton(x + bWidth - (bHeight - 16) - 8, y + 8, null, removeFile, bHeight - 16, bHeight - 16);\r\n\t\tdeleteButton.color = 0xFFFF0000;\r\n\t\tmembers.push(deleteButton);\r\n\r\n\t\tdeleteIcon = new FlxSprite(deleteButton.x + ((bHeight - 16)/2) - 8, deleteButton.y + ((bHeight - 16)/2) - 8).loadGraphic(Paths.image('editors/delete-button'));\r\n\t\tdeleteIcon.antialiasing = false;\r\n\t\tdeleteButton.members.push(deleteIcon);\r\n\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = false;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "draw",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public override function draw() {\r\n\t\tupdateButtonsPos();\r\n\t\tsuper.draw();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -166,7 +195,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function loadFile(path:String) {\r\n\t\tif (path == null) return;\r\n\t\tfile = cast sys.io.File.getBytes(filePath = path);\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = !(uploadButton.visible = uploadButton.selectable = false);\r\n\r\n\t\tif (this.onFile != null) this.onFile(filePath, file);\r\n\t}",
+			"src": "public function loadFile(path:String) {\r\n\t\tif (path == null) return;\r\n\t\tfile = cast sys.io.File.getBytes(filePath = path);\r\n\t\tfileExt = haxe.io.Path.extension(filePath);\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = !(uploadButton.visible = uploadButton.selectable = false);\r\n\r\n\t\tif (this.onFile != null) this.onFile(filePath, file);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -177,7 +206,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function removeFile() {\r\n\t\tif (!selectable) return;\r\n\t\tif (uiElement != null) {\r\n\t\t\tmembers.remove(uiElement);\r\n\t\t\tuiElement.destroy();\r\n\t\t}\r\n\r\n\t\tfile = null; onFile(null, null);\r\n\t\tMemoryUtil.clearMajor();\r\n\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = !(uploadButton.visible = uploadButton.selectable = true);\r\n\t}",
+			"src": "public function removeFile() {\r\n\t\tif (!selectable) return;\r\n\t\tif (uiElement != null) {\r\n\t\t\tmembers.remove(uiElement);\r\n\t\t\tuiElement.destroy();\r\n\t\t}\r\n\r\n\t\tbWidth = Std.int(startSize.x);\r\n\t\tbHeight = Std.int(startSize.y);\r\n\r\n\t\tfile = null; onFile(null, null);\r\n\t\tMemoryUtil.clearMajor();\r\n\r\n\t\tdeleteButton.visible = deleteButton.selectable = deleteIcon.visible = !(uploadButton.visible = uploadButton.selectable = true);\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

@@ -42,13 +42,22 @@
 			"meta": []
 		},
 		{
+			"kind": "var",
+			"name": "contentDirty",
+			"type": "Bool",
+			"access": "",
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
 			"kind": "function",
 			"name": "new",
 			"args": [],
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper();\r\n\r\n\t\tmemoryText = new TextField();\r\n\t\tmemoryPeakText = new TextField();\r\n\r\n\t\tfor(label in [memoryText, memoryPeakText]) {\r\n\t\t\tlabel.autoSize = LEFT;\r\n\t\t\tlabel.x = 0;\r\n\t\t\tlabel.y = 0;\r\n\t\t\tlabel.text = \"MEM\";\r\n\t\t\tlabel.multiline = label.wordWrap = false;\r\n\t\t\tlabel.defaultTextFormat = Framerate.textFormat;\r\n\t\t\tlabel.selectable = false;\r\n\t\t\taddChild(label);\r\n\t\t}\r\n\t\tmemoryPeakText.alpha = 0.5;\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper();\r\n\r\n\t\tmemoryText = new TextField();\r\n\t\tmemoryPeakText = new TextField();\r\n\r\n\t\tfor(label in [memoryText, memoryPeakText]) {\r\n\t\t\tlabel.autoSize = LEFT;\r\n\t\t\tlabel.x = 0;\r\n\t\t\tlabel.y = 0;\r\n\t\t\tlabel.text = \"MEM\";\r\n\t\t\tlabel.multiline = label.wordWrap = false;\r\n\t\t\tlabel.defaultTextFormat = Framerate.textFormat;\r\n\t\t\tlabel.selectable = false;\r\n\t\t\taddChild(label);\r\n\t\t}\r\n\t\tmemoryPeakText.alpha = 0.5;\r\n\t\t#if !(cpp && (windows || mac || linux))\r\n\t\tmemoryPeakText.visible = false;\r\n\t\t#end\r\n\t\tupdateLabelPosition();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -59,7 +68,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function reload() {\r\n\t\tfor(label in [memoryText, memoryPeakText]) label.defaultTextFormat = Framerate.textFormat;\r\n\t}",
+			"src": "public function reload() {\r\n\t\tfor(label in [memoryText, memoryPeakText]) label.defaultTextFormat = Framerate.textFormat;\r\n\t\tupdateLabelPosition();\r\n\t\tcontentDirty = true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -77,7 +86,18 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function __enterFrame(t:Float) {\r\n\t\tif (alpha <= 0.05) return;\r\n\t\tsuper.__enterFrame(t);\r\n\r\n\t\tfinal mem = MemoryUtil.currentMemUsage();\r\n\r\n\t\tif (mem == memory) {\r\n\t\t\tupdateLabelPosition();\r\n\t\t\treturn;\r\n\t\t}\r\n\r\n\t\tmemory = mem;\r\n\t\tif (memoryPeak < memory) memoryPeak = memory;\r\n\t\tmemoryText.text = CoolUtil.getSizeString(memory);\r\n\t\tmemoryPeakText.text = ' / ${CoolUtil.getSizeString(memoryPeak)}';\r\n\r\n\t\tupdateLabelPosition();\r\n\t}",
+			"src": "public override function __enterFrame(t:Float) {\r\n\t\tif (alpha <= 0.05) return;\r\n\t\tsuper.__enterFrame(t);\r\n\r\n\t\t#if (cpp && (windows || mac || linux))\r\n\t\tvar legacy = funkin.options.Options.legacyMemoryCounter;\r\n\r\n\t\tif (legacy) {\r\n\t\t\tif (legacy != usingLegacy) {\r\n\t\t\t\tusingLegacy = legacy;\r\n\t\t\t\tmemoryPeak = 0;\r\n\t\t\t}\r\n\r\n\t\t\tfinal mem = MemoryUtil.currentMemUsage();\r\n\t\t\tif (memoryPeak < mem) memoryPeak = mem;\r\n\t\t\tif (mem == memory)\r\n\t\t\t\treturn;\r\n\r\n\t\t\tmemory = mem;\r\n\t\t\tmemoryPeakText.visible = true;\r\n\t\t\tmemoryText.text = CoolUtil.getSizeString(memory);\r\n\t\t\tmemoryPeakText.text = ' / ${CoolUtil.getSizeString(memoryPeak)}';\r\n\t\t} else {\r\n\t\t\tif (legacy != usingLegacy) usingLegacy = legacy;\r\n\r\n\t\t\tfinal gcMem = MemoryUtil.currentMemUsage();\r\n\t\t\tfinal osMem = MemoryUtil.currentProcessMemUsage();\r\n\r\n\t\t\tif (gcMem == memory && osMem == memoryPeak)\r\n\t\t\t\treturn;\r\n\r\n\t\t\tmemory = gcMem;\r\n\t\t\tmemoryPeak = osMem;\r\n\t\t\tmemoryPeakText.visible = true;\r\n\t\t\tmemoryText.text = CoolUtil.getSizeString(gcMem);\r\n\t\t\tmemoryPeakText.text = ' | ${CoolUtil.getSizeString(osMem)}';\r\n\t\t}\r\n\t\t#else\r\n\t\tfinal mem = MemoryUtil.currentMemUsage();\r\n\r\n\t\tif (mem == memory)\r\n\t\t\treturn;\r\n\r\n\t\tmemory = mem;\r\n\t\tmemoryText.text = CoolUtil.getSizeString(mem);\r\n\t\t#end\r\n\r\n\t\tupdateLabelPosition();\r\n\t\tcontentDirty = true;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "refreshDisplay",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function refreshDisplay():Void {\r\n\t\tupdateLabelPosition();\r\n\t\tcontentDirty = true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

@@ -167,7 +167,7 @@ If you're confused as to how to use any of these, they're all explained this sec
 
 | Name | Function | Parameters
 | - | - | -
-| <img src={"../../images/editors/chart/eventicons/hscript.png"}/> HScript Call | Calls a function in all loaded scripts. | `Function Name`: The name of the function.<br/> `Function Parameters (String split with commas)`: The parameters of the called function.<br/><br/>Example usage would be setting the following: <div class="subpanel">**Function Name:** setHealthAndScore<br/>**Parameters:** 0.3, 400</div>...along with a script that has: <pre class="language-haxe"><InlineCode lang="haxe" code={`function setHealthAndScore(hp, scr) {\n\t// Keep in mind ALL values called by HScript Call are String !!! You must convert them to another type manually.\n\thp = Std.parseFloat(hp);\n\tscr = Std.parseInt(scr);\n\n\thealth = hp;\n\tsongScore = scr;\n}\n\n// HScript Call will call the following:\nsetHealthAndScore("0.3", "400");`}/></pre> This may be used to avoid making multiple [Custom Events](/wiki/modding/scripting/events/) for very tiny things.
+| <img src={"../../images/editors/chart/eventicons/hscript.png"}/> HScript Call | Calls a function in all loaded scripts. | `Function Name`: The name of the function.<br/> `Function Parameters (String split with commas)`: The parameters of the called function.<br/><br/>Example usage would be setting the following: <div class="subpanel">**Function Name:** setHealthAndScore<br/>**Parameters:** 0.3, 400</div>...along with a script that has: <pre class="language-haxe"><InlineCode lang="haxe" code={`function setHealthAndScore(hp, scr) {\n\t// Keep in mind ALL values called by HScript Call are String !!! You must convert them to another type manually.\n\thp = Std.parseFloat(hp);\n\tscr = Std.parseInt(scr);\n\n\thealth = hp;\n\tsongScore = scr;\n}\n\n// HScript Call will call the following:\nsetHealthAndScore("0.3", "400");`}/></pre> This may be used to avoid making multiple [Custom Events](../../average/scripting/playstate/events/) for very tiny things.
 | <img src={"../../images/editors/chart/eventicons/movement.png"}/> Camera Movement | Moves the camera to a specified character. | `Camera Target`: Which character the camera should move to<br/>`Tween Movement?`: If unchecked, movement will be instant.<br/>`Tween Time (Steps, IF NOT CLASSIC)`: How long the movement should last.<br/>`Tween Ease (ex: circ, quad, cube)`: The movement's ease. If set to `CLASSIC`, the camera will instead "lerp" to the character (like most other engines), ignoring the time and tween type.<br/>`Tween Type (excluded if CLASSIC or linear, ex. InOut)`: The type of the selected ease. In speeds up at the start, Out slows down at the end, and InOut does both.
 | <img src={"../../images/editors/chart/eventicons/position.png"}/> Camera Position | Moves the camera to a specified position. | `X`: The X position on the stage.<br/>`Y`: The Y position on the stage.<br/>`Tween Movement?`: If unchecked, movement will be instant.<br/>`Tween Time (Steps, IF NOT CLASSIC)`: How long the movement should last.<br/>`Tween Ease (ex: circ, quad, cube)`: The movement's ease. If set to `CLASSIC`, the camera will instead "lerp" to the position, ignoring the time and tween type.<br/>`Tween Type (excluded if CLASSIC or linear, ex. InOut)`: The type of the selected ease. In speeds up at the start, Out slows down at the end, and InOut does both.<br/>`Is Offset?`: If checked, the `X` and `Y` parameters will instead be relative to the current position of the camera.
 | <img src={"../../images/editors/chart/eventicons/addzoom.png"}/> Add Camera Zoom | Adds a set amount of "zoom" to a camera, but does not set the camera's zoom. | `Amount`: How much zoom is added. <br/>`Camera`: Which camera is affected.
@@ -304,7 +304,7 @@ Finally, `Edit Note Types List` is where you add your custom note types. If your
 
 <h2 id="notetypes" sidebar="Custom Note Types">Custom Note Types</h2>
 
-(If you don't have a note type already in your mod's files, either get one from the Codename Engine Server's Scripts channel, or learn how to make one in the [Custom Notetypes page](../scripting/events.html).)
+(If you don't have a note type already in your mod's files, either get one from the Codename Engine Server's Scripts channel, or learn how to make one in the [Custom Notetypes page](../../average/scripting/playstate/events/).)
 
 <div style="display: flex;">
 	<img src={"../../images/editors/chart/topbar/notetypes.png"} alt="Notetypes submenu"/>
@@ -388,7 +388,7 @@ Easiest way to list a song in the Freeplay Menu is to add your song's **folder n
 This file can be used to actually sort your songs the way you want instead of the default alphabetical order.
 
 By default, it will replace the entire list,
-but if you want to list them above or below base game songs... you might need to wait when we get to the [Flags](../../hard/flags) section...
+but if you want to list them above or below base game songs... you might need to wait when we get to the [Flags](../../average/flags/) section...
 
 A `freeplaySonglist.txt` usually looks something like this:
 

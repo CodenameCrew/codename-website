@@ -7,6 +7,15 @@
 	"fields": [
 		{
 			"kind": "var",
+			"name": "scriptPath",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "script",
 			"type": "Script",
 			"access": "",
@@ -39,7 +48,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new()\r\n\t{\r\n\t\tscript = Script.create(Paths.script('data/soundTray'));\r\n\t\tscript.setParent(this);\r\n\t\tscript.load();\r\n\r\n\t\tscript.call(\"create\");\r\n\t\tsuper();\r\n\r\n\t\tFlxSoundTray.volumeChangeSFX = Paths.sound('menu/volume');\r\n\t\tFlxSoundTray.volumeUpChangeSFX = null;\r\n\t\tFlxSoundTray.volumeDownChangeSFX = null;\r\n\t\tFlxSoundTray.volumeMaxChangeSFX = null;\r\n\t\ttext.setTextFormat(new TextFormat(Paths.font(\"vcr.ttf\")));\r\n\r\n\t\tscript.call(\"postCreate\");\r\n\t}",
+			"src": "public function new()\r\n\t{\r\n\t\tscript = Script.create(Paths.script(scriptPath));\r\n\t\tscript.setParent(this);\r\n\t\tscript.load();\r\n\r\n\t\tscript.call(\"create\");\r\n\t\tsuper();\r\n\r\n\t\tFlxSoundTray.volumeChangeSFX = Paths.sound('menu/volume');\r\n\t\tFlxSoundTray.volumeUpChangeSFX = null;\r\n\t\tFlxSoundTray.volumeDownChangeSFX = null;\r\n\t\tFlxSoundTray.volumeMaxChangeSFX = null;\r\n\t\ttext.setTextFormat(new TextFormat(Paths.font(\"vcr.ttf\")));\r\n\r\n\t\tscript.call(\"postCreate\");\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

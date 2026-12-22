@@ -3,7 +3,7 @@
 	"name": "Flags",
 	"pkg": "funkin.backend.system",
 	"doc": {
-		"text": "A class that reads the `flags.ini` file, allowing to read settable Flags (customs too).",
+		"text": "A class that reads the `data/config/modpack.ini` or `data/config/flags.ini` file,\nallowing to read settable Flags (customs too).",
 		"params": {},
 		"returns": null,
 		"throws": null,
@@ -13,15 +13,6 @@
 		"@:build(funkin.backend.system.macros.FlagMacro.build())"
 	],
 	"fields": [
-		{
-			"kind": "var",
-			"name": "overridenFlags",
-			"type": "Map<String, Bool>",
-			"access": "",
-			"isStatic": true,
-			"doc": null,
-			"meta": []
-		},
 		{
 			"kind": "var",
 			"name": "addonFlags",
@@ -109,45 +100,67 @@
 		},
 		{
 			"kind": "var",
-			"name": "MOD_ICON32",
-			"type": "String",
+			"name": "MOD_ICONS",
+			"type": "Array<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MOD_ICON64",
+			"type": "Null<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
 			"meta": [
-				"@:noCompletion"
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "MOD_ICON32",
+			"type": "Null<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
 			]
 		},
 		{
 			"kind": "var",
 			"name": "MOD_ICON24",
-			"type": "String",
+			"type": "Null<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
 			"meta": [
-				"@:noCompletion"
+				"@:lazy"
 			]
 		},
 		{
 			"kind": "var",
 			"name": "MOD_ICON16",
-			"type": "String",
+			"type": "Null<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
 			"meta": [
-				"@:noCompletion"
+				"@:lazy"
 			]
 		},
 		{
 			"kind": "var",
 			"name": "MOD_ICON",
-			"type": "String",
+			"type": "Null<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
-			"meta": []
+			"meta": [
+				"@:lazy"
+			]
 		},
 		{
 			"kind": "var",
@@ -280,7 +293,7 @@
 		},
 		{
 			"kind": "var",
-			"name": "REPO_NAME",
+			"name": "REPO_OWNER",
 			"type": "String",
 			"access": "",
 			"isStatic": true,
@@ -289,7 +302,7 @@
 		},
 		{
 			"kind": "var",
-			"name": "REPO_OWNER",
+			"name": "REPO_NAME",
 			"type": "String",
 			"access": "",
 			"isStatic": true,
@@ -300,6 +313,26 @@
 			"kind": "var",
 			"name": "REPO_URL",
 			"type": "String",
+			"access": "get, never",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "get_REPO_URL",
+			"args": [],
+			"ret": "String",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "UPDATER_REPO_OWNER",
+			"type": "String",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
@@ -307,12 +340,99 @@
 		},
 		{
 			"kind": "var",
-			"name": "SOUND_EXT",
+			"name": "UPDATER_REPO_NAME",
 			"type": "String",
 			"access": "",
 			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "UPDATER_VERSION_TAG",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "UPDATER_FILE_NAME",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "PATHS_CASE_SENSITIVE_FIX",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "PATHS_CACHE_LIFETIME",
+			"type": "Null<Int>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "PATHS_CACHE_RESET_ON_SWITCH_STATE",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "GAME_WIDTH",
+			"type": "Int",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "GAME_HEIGHT",
+			"type": "Int",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "GAME_TRANSPARENT",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SOUND_EXTS",
+			"type": "Array<String>",
+			"access": "",
+			"isStatic": true,
 			"doc": {
-				"text": "Preferred sound extension for the game's audio files.\nCurrently is set to `mp3` for web targets, and `ogg` for other targets.",
+				"text": "Preferred file extensions for the game's audio files.\nNOTE: Having a fuckton of extensions can slow down the game, so i recommend override these with the types you actually use.",
 				"params": {},
 				"returns": null,
 				"throws": null,
@@ -322,8 +442,8 @@
 		},
 		{
 			"kind": "var",
-			"name": "VIDEO_EXT",
-			"type": "String",
+			"name": "VIDEO_EXTS",
+			"type": "Array<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
@@ -331,12 +451,45 @@
 		},
 		{
 			"kind": "var",
-			"name": "IMAGE_EXT",
-			"type": "String",
+			"name": "IMAGE_EXTS",
+			"type": "Array<String>",
 			"access": "",
 			"isStatic": true,
 			"doc": null,
 			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "SOUND_EXT",
+			"type": "Null<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "VIDEO_EXT",
+			"type": "Null<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "IMAGE_EXT",
+			"type": "Null<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
 		},
 		{
 			"kind": "var",
@@ -556,6 +709,17 @@
 		},
 		{
 			"kind": "var",
+			"name": "USE_SOUND_VOLUME_CURVE",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
+			]
+		},
+		{
+			"kind": "var",
 			"name": "USE_FLXTRAIL_FRAMES",
 			"type": "Null<Bool>",
 			"access": "",
@@ -703,6 +867,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "ALLOW_CENTERED_FIELDS",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "EARLY_HIT_WINDOW_RANGE",
 			"type": "Float",
 			"access": "",
@@ -766,6 +939,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "LEGACY_SUSTAIN_LENGTH",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "SUSTAINS_AS_ONE_NOTE",
 			"type": "Null<Bool>",
 			"access": "",
@@ -793,6 +975,24 @@
 		},
 		{
 			"kind": "var",
+			"name": "USE_LEGACY_CAMERA_CANVAS_MATRIX",
+			"type": "Null<Bool>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "CHANGE_WINDOW_TITLE_PLAYSTATE",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "DEFAULT_GAMEOVER_CHARACTER",
 			"type": "String",
 			"access": "",
@@ -801,6 +1001,21 @@
 			"meta": [
 				"@:also(funkin.game.Character.FALLBACK_DEAD_CHARACTER)"
 			]
+		},
+		{
+			"kind": "var",
+			"name": "CHARACTER_CHANGE_FULL_CACHE",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": {
+				"text": "If disabled, all characters in the \"Character Change\" event\nare made as soon as the event is called. Otherwise, a cache\nsystem lods them as soon asyou enter gameplay, solving issues\nwith character scripts.",
+				"params": {},
+				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
 		},
 		{
 			"kind": "var",
@@ -877,6 +1092,15 @@
 		{
 			"kind": "var",
 			"name": "USE_CAM_ZOOM_MULT",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FORCE_CAM_ZOOM_EVERY_MEASURE",
 			"type": "Bool",
 			"access": "",
 			"isStatic": true,
@@ -1220,6 +1444,15 @@
 		},
 		{
 			"kind": "var",
+			"name": "DISPATCH_DUMMY_SCRIPT",
+			"type": "Bool",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "DEFAULT_TRANSITION_SCRIPT",
 			"type": "String",
 			"access": "",
@@ -1249,6 +1482,17 @@
 			"doc": null,
 			"meta": [
 				"@:also(funkin.game.GameOverSubstate.script)"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "DEFAULT_SOUNDTRAY_SCRIPT",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:also(funkin.menus.ui.FunkinSoundTray.scriptPath)"
 			]
 		},
 		{
@@ -1675,6 +1919,33 @@
 		},
 		{
 			"kind": "var",
+			"name": "FUNKIN_SHADER_CODE_PREFIX",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FUNKIN_SHADER_CODE_FRAGMENT_PREFIX",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "FUNKIN_SHADER_CODE_VERTEX_PREFIX",
+			"type": "String",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "USER_AGENT",
 			"type": "String",
 			"access": "",
@@ -1682,6 +1953,28 @@
 			"doc": null,
 			"meta": [
 				"@:also(funkin.backend.utils.HttpUtil.userAgent)"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "modIconImages",
+			"type": "Array<Image>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:bypass"
+			]
+		},
+		{
+			"kind": "var",
+			"name": "overridenFlags",
+			"type": "Map<String, Bool>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": [
+				"@:lazy"
 			]
 		},
 		{
@@ -1698,7 +1991,7 @@
 				"deprecated": null
 			},
 			"meta": [
-				"@:bypass"
+				"@:lazy"
 			]
 		},
 		{
@@ -1757,7 +2050,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function parseFlags(flags:Map<String, String>) {\r\n\t\tvar parsed:Bool;\r\n\t\tfor (name => value in flags) switch (name) {\r\n\t\t\tcase \"MOD_API_VERSION\":\r\n\t\t\t\tvar version = Std.parseInt(value) ?? CURRENT_API_VERSION;\r\n\t\t\t\tif (version > MOD_API_VERSION || MOD_API_VERSION == null) MOD_API_VERSION = version;\r\n\t\t\tdefault:\r\n\t\t\t\tif (!(parsed = parse(name, value))) customFlags.set(name, value);\r\n\t\t\t\tif (!overridenFlags.exists(name)) overridenFlags.set(name, parsed);\r\n\t\t}\r\n\t\t#if MODCHARTING_FEATURES\r\n\t\tOptions.modchartingHoldSubdivisions = DEFAULT_MODCHART_HOLD_SUBDIVISIONS;\r\n\t\t#end\r\n\t}",
+			"src": "public static function parseFlags(flags:Map<String, String>) {\r\n\t\tvar parsed:Bool;\r\n\t\tfor (name => value in flags) switch (name) {\r\n\t\t\tcase \"MOD_API_VERSION\":\r\n\t\t\t\tvar version = Std.parseInt(value) ?? CURRENT_API_VERSION;\r\n\t\t\t\tif (version > MOD_API_VERSION || MOD_API_VERSION == null) MOD_API_VERSION = version;\r\n\t\t\tdefault:\r\n\t\t\t\tif (!(parsed = parse(name, value))) customFlags.set(name, value);\r\n\t\t\t\tif (!overridenFlags.exists(name)) overridenFlags.set(name, parsed);\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -1775,7 +2068,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function load(?libs:Array<LimeAssetLibrary> = null) {\r\n\t\tif (libs == null) {\r\n\t\t\tlibs = Paths.assetsTree.libraries.copy();\r\n\t\t\tlibs.reverse();\r\n\t\t}\r\n\t\tfor(lib in libs) {\r\n\t\t\tvar l = lib;\r\n\t\t\tif (l is openfl.utils.AssetLibrary) {\r\n\t\t\t\t@:privateAccess\r\n\t\t\t\tl = cast(l, openfl.utils.AssetLibrary).__proxy;\r\n\t\t\t}\r\n\t\t\tif(lib is funkin.backend.assets.TranslatedAssetLibrary) {\r\n\t\t\t\t// skip translations since it would be useless, if you wanna modify it set the flags inside of global.hx\r\n\t\t\t\tcontinue;\r\n\t\t\t}\r\n\r\n\t\t\tif (l is IModsAssetLibrary) {\r\n\t\t\t\tvar flagsTxt = \"\";\r\n\t\t\t\tif (l.exists(Paths.ini(\"config/modpack\"), AssetType.TEXT))\r\n\t\t\t\t\tflagsTxt = l.getAsset(Paths.ini(\"config/modpack\"), AssetType.TEXT);\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == \"assets\") continue;\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == \"source\") continue;\r\n\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == ModsFolder.currentModFolder) {\r\n\t\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\t\tparseFlags(flags);\r\n\t\t\t\t}\r\n\t\t\t\telse {\r\n\t\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\t\taddonFlags.set(cast(l, IModsAssetLibrary).modName.toLowerCase().replace(\" \", \"\").trim(), flags);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\telse {\r\n\t\t\t\tvar flagsTxt = \"\";\r\n\t\t\t\tif (l.exists(Paths.getPath(\"data/config/flags.ini\"), AssetType.TEXT))\r\n\t\t\t\t\tflagsTxt = l.getAsset(Paths.getPath(\"data/config/flags.ini\"), AssetType.TEXT);\r\n\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\tparseFlags(flags);\r\n\t\t\t}\r\n\t\t}\r\n\t\tloadPost();\r\n\t}",
+			"src": "public static function load(?libs:Array<LimeAssetLibrary> = null) {\r\n\t\tif (libs == null) {\r\n\t\t\tlibs = Paths.assetsTree.libraries.copy();\r\n\t\t\tlibs.reverse();\r\n\t\t}\r\n\t\tfor(lib in libs) {\r\n\t\t\tvar l = lib;\r\n\t\t\tif (l is openfl.utils.AssetLibrary) {\r\n\t\t\t\t@:privateAccess\r\n\t\t\t\tl = cast(l, openfl.utils.AssetLibrary).__proxy;\r\n\t\t\t}\r\n\t\t\tif (lib is funkin.backend.assets.TranslatedAssetLibrary) {\r\n\t\t\t\t// skip translations since it would be useless, if you wanna modify it set the flags inside of global.hx\r\n\t\t\t\tcontinue;\r\n\t\t\t}\r\n\r\n\t\t\tif (l is IModsAssetLibrary) {\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == \"assets\") continue;\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == \"source\") continue;\r\n\r\n\t\t\t\tvar flagsTxt = \"\";\r\n\t\t\t\tif (l.exists(Paths.ini(\"config/modpack\"), AssetType.TEXT))\r\n\t\t\t\t\tflagsTxt = l.getAsset(Paths.ini(\"config/modpack\"), AssetType.TEXT);\r\n\r\n\t\t\t\tif (cast(l, IModsAssetLibrary).modName == ModsFolder.currentModFolder) {\r\n\t\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\t\tparseFlags(flags);\r\n\t\t\t\t}\r\n\t\t\t\telse {\r\n\t\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\t\taddonFlags.set(cast(l, IModsAssetLibrary).modName.toLowerCase().replace(\" \", \"\").trim(), flags);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\telse {\r\n\t\t\t\tvar flagsTxt = \"\";\r\n\t\t\t\tif (l.exists(Paths.getPath(\"data/config/flags.ini\"), AssetType.TEXT))\r\n\t\t\t\t\tflagsTxt = l.getAsset(Paths.getPath(\"data/config/flags.ini\"), AssetType.TEXT);\r\n\t\t\t\tvar flags:Map<String, String> = [];\r\n\t\t\t\tloadFromData(flags, flagsTxt);\r\n\t\t\t\tparseFlags(flags);\r\n\t\t\t}\r\n\t\t}\r\n\t\tloadPost();\r\n\t}",
 			"doc": {
 				"text": "Loads the flags from the assets.",
 				"params": {},

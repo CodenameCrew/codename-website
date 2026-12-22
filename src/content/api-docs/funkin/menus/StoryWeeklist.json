@@ -31,7 +31,7 @@
 			"args": [
 				{
 					"name": "source",
-					"type": "funkin.backend.assets.AssetSource",
+					"type": "AssetSource",
 					"optional": false,
 					"def": null
 				},
@@ -51,7 +51,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function getWeeksFromSource(source:funkin.backend.assets.AssetSource, useTxt:Bool = true, loadCharactersData:Bool = true) {\r\n\t\tvar path:String = Paths.txt('weeks/weeks');\r\n\t\tvar weeksFound:Array<String> = useTxt && Paths.assetsTree.existsSpecific(path, \"TEXT\", source) ? CoolUtil.coolTextFile(path) :\r\n\t\t\t[for (c in Paths.getFolderContent('data/weeks/weeks/', false, source)) if (Path.extension(c).toLowerCase() == \"xml\") Path.withoutExtension(c)];\r\n\r\n\t\tif (weeksFound.length > 0) {\r\n\t\t\tfor (w in weeksFound) {\r\n\t\t\t\tvar week = Week.loadWeek(w, loadCharactersData);\r\n\t\t\t\tif (week != null) weeks.push(week);\r\n\t\t\t}\r\n\t\t\treturn false;\r\n\t\t}\r\n\t\treturn true;\r\n\t}",
+			"src": "public function getWeeksFromSource(source:AssetSource, useTxt:Bool = true, loadCharactersData:Bool = true) {\r\n\t\tvar path:String = Paths.txt('weeks/weeks');\r\n\t\tvar totalWeeksFound:Array<String> = [];\r\n\t\tvar mods:Array<IModsAssetLibrary> = ModsFolder.getLoadedModsLibs(true);\r\n\t\t// addon songs appear lower than the mod's main music now\r\n\t\twhile (mods[0].modName != (ModsFolder.currentModFolder ?? 'assets')) {\r\n\t\t\tfinal thisMod = mods.pop();\r\n\t\t\tmods.insert(0, thisMod);\r\n\t\t}\r\n\t\tif (source != BOTH) {\r\n\t\t\tvar i:Int = 0;\r\n\t\t\twhile (i < mods.length) {\r\n\t\t\t\tfinal thisMod = mods[i];\r\n\t\t\t\tif (\r\n\t\t\t\t\t((source == MODS) && (thisMod.modName == 'assets'))\r\n\t\t\t\t\t|| ((source == SOURCE) && (thisMod.modName != 'assets'))\r\n\t\t\t\t)\r\n\t\t\t\t\tmods.remove(thisMod);\r\n\t\t\t\telse i++;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tvar i:Int = 0;\r\n\t\twhile (i < mods.length) {\r\n\t\t\tfinal modLib:ModsFolderLibrary = cast mods[i++];\r\n\t\t\tif (modLib == null) { i++; continue; }\r\n\r\n\t\t\tfinal modName = modLib.modName;\r\n\t\t\tvar weeksFound:Array<String> = [];\r\n\r\n\t\t\tif (useTxt) {\r\n\t\t\t\tvar path = Paths.txt('weeks/weeks/LIB_$modName');\r\n\r\n\t\t\t\tif (modLib.exists(path, \"TEXT\")) {\r\n\t\t\t\t\tfor (i in CoolUtil.coolTextFile(path)) weeksFound.push(i);\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tif (weeksFound.length <= 0 || !useTxt) {\r\n\t\t\t\tfor (i in modLib.getFiles('assets/data/weeks/weeks')) {\r\n\t\t\t\t\tif (Path.extension(i).toLowerCase() == \"xml\")\r\n\t\t\t\t\t\tweeksFound.push(Path.withoutExtension(i));\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t\tfor (w in weeksFound) totalWeeksFound.push(w);\r\n\t\t}\r\n\t\tif (totalWeeksFound.length > 0) {\r\n\t\t\tfor (w in totalWeeksFound) {\r\n\t\t\t\tvar week = Week.loadWeek(w, loadCharactersData);\r\n\t\t\t\tif (week != null) weeks.push(week);\r\n\t\t\t}\r\n\t\t\treturn false;\r\n\t\t}\r\n\t\treturn true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -75,7 +75,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function get(useTxt:Bool = true, loadCharactersData:Bool = true) {\r\n\t\tvar weekList = new StoryWeeklist();\r\n\r\n\t\tswitch(Flags.WEEKS_LIST_MOD_MODE) {\r\n\t\t\tcase 'prepend':\r\n\t\t\t\tweekList.getWeeksFromSource(MODS, useTxt, loadCharactersData);\r\n\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t\tcase 'append':\r\n\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t\t\tweekList.getWeeksFromSource(MODS, useTxt, loadCharactersData);\r\n\t\t\tdefault /*case 'override'*/:\r\n\t\t\t\tif (weekList.getWeeksFromSource(MODS, useTxt, loadCharactersData))\r\n\t\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t}\r\n\r\n\t\treturn weekList;\r\n\t}",
+			"src": "public static function get(useTxt:Bool = true, loadCharactersData:Bool = true) {\r\n\t\tvar weekList = new StoryWeeklist();\r\n\r\n\t\tswitch(Flags.WEEKS_LIST_MOD_MODE) {\r\n\t\t\tcase 'prepend':\r\n\t\t\t\tweekList.getWeeksFromSource(MODS, useTxt, loadCharactersData);\r\n\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t\tcase 'append':\r\n\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t\t\tweekList.getWeeksFromSource(MODS, useTxt, loadCharactersData);\r\n\t\t\tdefault /*case 'override'*/:\r\n\t\t\t\t// appends addon weeks after base game weeks,\r\n\t\t\t\t// because old behavior would clear base game weeks either way\r\n\t\t\t\tif (ModsFolder.currentModFolder == null) {\r\n\t\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t\t\t\tweekList.getWeeksFromSource(MODS, useTxt, loadCharactersData);\r\n\t\t\t\t} else if (weekList.getWeeksFromSource(MODS, useTxt, loadCharactersData))\r\n\t\t\t\t\tweekList.getWeeksFromSource(SOURCE, useTxt, loadCharactersData);\r\n\t\t}\r\n\r\n\t\treturn weekList;\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

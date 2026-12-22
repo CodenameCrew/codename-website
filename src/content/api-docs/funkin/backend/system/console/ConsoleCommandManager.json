@@ -1,0 +1,110 @@
+{
+	"kind": "class",
+	"name": "ConsoleCommandManager",
+	"pkg": "funkin.backend.system.console",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "var",
+			"name": "commands",
+			"type": "Map<String, BaseCommand>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "commandsStringList",
+			"type": "Array<String>",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "registerCommand",
+			"args": [
+				{
+					"name": "cmd",
+					"type": "BaseCommand",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function registerCommand(cmd:BaseCommand) {\r\n\t\tif (commands.exists(cmd._nameLower)) {\r\n\t\t\tLogs.warn(\"Trying to register console command that already exists! (\" + cmd.name + \")\");\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tcmd.onRegister();\r\n\t\tcommands.set(cmd._nameLower, cmd);\r\n\t\tcommandsStringList.push(cmd._nameLower);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "unregisterCommand",
+			"args": [
+				{
+					"name": "cmd",
+					"type": "BaseCommand",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function unregisterCommand(cmd:BaseCommand) {\r\n\t\tif (!commands.exists(cmd._nameLower)) {\r\n\t\t\tLogs.warn(\"Trying to unregister console command that isn't registered! (\" + cmd.name + \")\");\r\n\t\t\treturn;\r\n\t\t}\r\n\t\tcmd.onUnregister();\r\n\t\tcommandsStringList.remove(cmd._nameLower);\r\n\t\tcommands.remove(cmd._nameLower);\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getCommand",
+			"args": [
+				{
+					"name": "name",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function getCommand(name:String) {\r\n\t\tif (commands.exists(name.toLowerCase())) {\r\n\t\t\treturn commands.get(name.toLowerCase());\r\n\t\t}\r\n\t\treturn null;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "tryExecute",
+			"args": [
+				{
+					"name": "str",
+					"type": "String",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function tryExecute(str:String) {\r\n\t\tvar strLower = str.toLowerCase();\r\n\t\tvar targetCmd = strLower;\r\n\t\tvar rawArgs = \"\";\r\n\t\tif (strLower.indexOf(\" \") != -1) {\r\n\t\t\ttargetCmd = strLower.substring(0, strLower.indexOf(\" \"));\r\n\t\t\trawArgs = str.substring(str.indexOf(\" \")+1, str.length);\r\n\t\t}\r\n\t\t\r\n\t\tif (ConsoleCommandManager.commands.exists(targetCmd)) {\r\n\t\t\tLogs.infos(\"Executing command: \" + str, LIGHTGRAY, \"Console\");\r\n\t\t\tConsoleCommandManager.commands.get(targetCmd).execute(rawArgs);\r\n\t\t\treturn true;\r\n\t\t}\r\n\t\treturn false;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "unregisterModdedCommands",
+			"args": [],
+			"ret": "Void",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function unregisterModdedCommands() {\r\n\t\tvar commandsToRemove:Array<BaseCommand> = [];\r\n\t\tfor (name => cmd in commands) {\r\n\t\t\tif (cmd is ModFuncCommand) {\r\n\t\t\t\tunregisterCommand(cmd);\r\n\t\t\t}\r\n\t\t}\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

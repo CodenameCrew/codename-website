@@ -4,5 +4,54 @@
 	"pkg": "funkin.editors.stage",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "value",
+			"name": "CEditInfo",
+			"args": [
+				{
+					"name": "oldInfo",
+					"type": "StageInfo",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newInfo",
+					"type": "StageInfo",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "value",
+			"name": "CTransform",
+			"args": [
+				{
+					"name": "sprite",
+					"type": "FunkinSprite",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "oldInfo",
+					"type": "StageSprInfo",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "newInfo",
+					"type": "StageSprInfo",
+					"optional": false,
+					"def": null
+				}
+			],
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

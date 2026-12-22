@@ -4,6 +4,7 @@ desc: Basic tutorial on how to setup, initalize and configure your own mod!
 lastUpdated: 2025-11-15T05:32:50.298Z
 title: Modding The Engine
 ---
+import { siteBase } from '../../utils/url';
 import Note from '../../components/Note.astro';
 
 # Modding The Engine
@@ -92,7 +93,7 @@ These areas will split up into their own sub-pages, and they will explain to you
 - (add them here when finished)
 
 All of those above are for Softcoding, if you want to learn how to mod Source, you can check out the Introduction here
-- <a href="/wiki/source/">Modding The Engine - Source</a>
+- <a href="../master/source/">Modding The Engine - Source</a>
 
 ---
 
@@ -103,7 +104,7 @@ Now you may open the game and select the mod you just made.
 
 When you first load up your Modpack for the fist time, you will see this warning message:
 <div style="display: flex; justify-content: center;">
-    <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"wiki/images/config/warning.png"} alt="Warning Screen for launching a Modpack without a modpack.ini file"/>
+    <img src={siteBase+'/'+"wiki/images/config/warning.png"} alt="Warning Screen for launching a Modpack without a modpack.ini file"/>
 </div>
 
 Clicking yes will auto-generate a `modpack.ini` file for you, and opening it from `./data/config/modpack.ini` should look something similar to this:
@@ -183,4 +184,4 @@ LOGO_KEY="<Logo image name>"
 LOGO_TEXT="Hey guys! Look im text!!"
 ```
 
-Do note that the modpack configuration isn't the only way to configure Discord Rich Presence. Using **[DiscordUtil](../../../api-docs/funkin/backend/utils/DiscordUtil.html)** allows you to implement custom behavior via scripting.
+Do note that the modpack configuration isn't the only way to configure Discord Rich Presence. Using **[DiscordUtil](../../api-docs/funkin/backend/utils/DiscordUtil/)** allows you to implement custom behavior via scripting.

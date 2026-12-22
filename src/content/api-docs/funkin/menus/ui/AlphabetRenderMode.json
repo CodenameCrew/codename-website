@@ -4,5 +4,24 @@
 	"pkg": "funkin.menus.ui",
 	"doc": null,
 	"meta": [],
-	"fields": []
+	"fields": [
+		{
+			"kind": "var",
+			"name": "DEFAULT",
+			"type": "AlphabetRenderMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "MONOSPACE",
+			"type": "AlphabetRenderMode",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		}
+	]
 }

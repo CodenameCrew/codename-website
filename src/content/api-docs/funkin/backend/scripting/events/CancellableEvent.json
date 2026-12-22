@@ -23,7 +23,7 @@
 			"kind": "var",
 			"name": "data",
 			"type": "Dynamic",
-			"access": "",
+			"access": "get, set",
 			"isStatic": false,
 			"doc": {
 				"text": "Additional data if used in scripts",
@@ -32,7 +32,9 @@
 				"throws": null,
 				"deprecated": null
 			},
-			"meta": []
+			"meta": [
+				"@:isVar"
+			]
 		},
 		{
 			"kind": "function",
@@ -104,7 +106,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function recycleBase() {\r\n\t\tdata = {};\r\n\t\tcancelled = false;\r\n\t\t__continueCalls = true;\r\n\t}",
+			"src": "public function recycleBase() {\r\n\t\tdata = null;\r\n\t\tcancelled = false;\r\n\t\t__continueCalls = true;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},

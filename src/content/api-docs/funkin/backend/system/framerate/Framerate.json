@@ -61,6 +61,60 @@
 		},
 		{
 			"kind": "var",
+			"name": "conductorInfo",
+			"type": "ConductorInfo",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "flixelInfo",
+			"type": "FlixelInfo",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "systemInfo",
+			"type": "SystemInfo",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "assetInfo",
+			"type": "AssetTreeInfo",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "statsInfo",
+			"type": "StatsInfo",
+			"access": "",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "defaultFontName",
+			"type": "String",
+			"access": "default, never",
+			"isStatic": true,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
 			"name": "fontName",
 			"type": "String",
 			"access": "",
@@ -128,7 +182,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function new() {\r\n\t\tsuper();\r\n\t\tif (instance != null) throw \"Cannot create another instance\";\r\n\t\tinstance = this;\r\n\t\ttextFormat = new TextFormat(fontName, 12, -1);\r\n\r\n\t\tisLoaded = true;\r\n\r\n\t\tx = 10;\r\n\t\ty = 2;\r\n\r\n\t\tif (__bitmap == null)\r\n\t\t\t__bitmap = new BitmapData(1, 1, 0xFF000000);\r\n\r\n\t\tbgSprite = new Bitmap(__bitmap);\r\n\t\tbgSprite.alpha = 0;\r\n\t\taddChild(bgSprite);\r\n\r\n\t\t__addToList(fpsCounter = new FramerateCounter());\r\n\t\t__addToList(memoryCounter = new MemoryCounter());\r\n\t\t#if SHOW_BUILD_ON_FPS\r\n\t\t__addToList(codenameBuildField = new CodenameBuildField());\r\n\t\t#end\r\n\t\t__addCategory(new ConductorInfo());\r\n\t\t__addCategory(new FlixelInfo());\r\n\t\t__addCategory(new SystemInfo());\r\n\t\t__addCategory(new AssetTreeInfo());\r\n\r\n\t\t#if (gl_stats && !disable_cffi && (!html5 || !canvas))\r\n\t\t__addCategory(new StatsInfo());\r\n\t\t#end\r\n\t}",
+			"src": "public function new() {\r\n\t\tsuper();\r\n\t\tif (instance != null) throw \"Cannot create another instance\";\r\n\t\tinstance = this;\r\n\t\ttextFormat = new TextFormat(fontName, 12, -1);\r\n\r\n\t\tisLoaded = true;\r\n\r\n\t\tx = 10;\r\n\t\ty = 2;\r\n\r\n\t\tif (__bitmap == null)\r\n\t\t\t__bitmap = new BitmapData(1, 1, 0xFF000000);\r\n\r\n\t\tbgSprite = new Bitmap(__bitmap);\r\n\t\tbgSprite.alpha = 0;\r\n\t\taddChild(bgSprite);\r\n\r\n\t\t__addToList(fpsCounter = new FramerateCounter());\r\n\t\t__addToList(memoryCounter = new MemoryCounter());\r\n\t\t#if SHOW_BUILD_ON_FPS\r\n\t\t__addToList(codenameBuildField = new CodenameBuildField());\r\n\t\t#end\r\n\t\t__addCategory(conductorInfo = new ConductorInfo());\r\n\t\t__addCategory(flixelInfo = new FlixelInfo());\r\n\t\t__addCategory(systemInfo = new SystemInfo());\r\n\t\t__addCategory(assetInfo = new AssetTreeInfo());\r\n\r\n\t\t#if (gl_stats && !disable_cffi && (!html5 || !canvas))\r\n\t\t__addCategory(statsInfo = new StatsInfo());\r\n\t\t#end\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -139,7 +193,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public function reload() {\r\n\t\ttextFormat = new TextFormat(fontName, 12, -1);\r\n\t\tfor(c in categories)\r\n\t\t\tc.reload();\r\n\t\t#if SHOW_BUILD_ON_FPS\r\n\t\tcodenameBuildField.reload();\r\n\t\t#end\r\n\t\tmemoryCounter.reload();\r\n\t\tfpsCounter.reload();\r\n\t}",
+			"src": "public function reload() {\r\n\t\ttextFormat = new TextFormat(fontName, 12, -1);\r\n\t\tfor(c in categories)\r\n\t\t\tc.reload();\r\n\t\t\r\n\t\t#if SHOW_BUILD_ON_FPS\r\n\t\tcodenameBuildField.reload();\r\n\t\t#end\r\n\t\tmemoryCounter.reload();\r\n\t\tfpsCounter.reload();\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -157,7 +211,7 @@
 			"ret": "Void",
 			"isStatic": false,
 			"isInline": false,
-			"src": "public override function __enterFrame(t:Float) {\r\n\t\talpha = CoolUtil.fpsLerp(alpha, debugMode > 0 ? 1 : 0, 0.5);\r\n\t\tdebugAlpha = CoolUtil.fpsLerp(debugAlpha, debugMode > 1 ? 1 : 0, 0.5);\r\n\r\n\t\tif (alpha < 0.05) return;\r\n\t\tsuper.__enterFrame(t);\r\n\t\tbgSprite.alpha = debugAlpha * 0.5;\r\n\r\n\t\tx = 10 + offset.x;\r\n\t\ty = 2 + offset.y;\r\n\r\n\t\tvar width = MathUtil.maxSmart(fpsCounter.width, memoryCounter.width #if SHOW_BUILD_ON_FPS , codenameBuildField.width #end) + (x*2);\r\n\t\tvar height = #if SHOW_BUILD_ON_FPS codenameBuildField.y + codenameBuildField.height #else memoryCounter.y + memoryCounter.height #end;\r\n\t\tbgSprite.x = -x;\r\n\t\tbgSprite.y = offset.x;\r\n\t\tbgSprite.scaleX = width;\r\n\t\tbgSprite.scaleY = height;\r\n\r\n\t\tvar selectable = debugMode == 2;\r\n\t\t{  // idk i tried to make it more readable:sob:  - Nex\r\n\t\t\tmemoryCounter.memoryText.selectable = memoryCounter.memoryPeakText.selectable =\r\n\t\t\tfpsCounter.fpsNum.selectable = fpsCounter.fpsLabel.selectable =\r\n\t\t\t#if SHOW_BUILD_ON_FPS codenameBuildField.selectable = #end selectable;\r\n\t\t}\r\n\r\n\t\tvar y:Float = height + 4;\r\n\t\tfor(c in categories) {\r\n\t\t\tc.title.selectable = c.text.selectable = selectable;\r\n\t\t\tc.alpha = debugAlpha;\r\n\t\t\tc.x = FlxMath.lerp(-c.width - offset.x, 0, debugAlpha);\r\n\t\t\tc.y = y;\r\n\t\t\ty = c.y + c.height + 4;\r\n\t\t}\r\n\t}",
+			"src": "public override function __enterFrame(t:Float) {\r\n\t\tfinal targetAlpha:Float = debugMode > 0 ? 1 : 0;\r\n\t\talpha = Math.abs(alpha - targetAlpha) < 0.005 ? targetAlpha : CoolUtil.fpsLerp(alpha, targetAlpha, 0.5);\r\n\r\n\t\tfinal targetDebugAlpha:Float = debugMode > 1 ? 1 : 0;\r\n\t\tdebugAlpha = Math.abs(debugAlpha - targetDebugAlpha) < 0.005 ? targetDebugAlpha : CoolUtil.fpsLerp(debugAlpha, targetDebugAlpha, 0.5);\r\n\r\n\t\tif (alpha < 0.05) return;\r\n\t\tsuper.__enterFrame(t);\r\n\t\tbgSprite.alpha = debugAlpha * 0.5;\r\n\r\n\t\tx = Math.round(10 + offset.x * FlxG.scaleMode.scale.x);\r\n\t\ty = Math.round(2 + offset.y * FlxG.scaleMode.scale.y);\r\n\r\n\t\tif (fpsCounter.contentDirty || memoryCounter.contentDirty #if SHOW_BUILD_ON_FPS || codenameBuildField.contentDirty #end) {\r\n\t\t\t#if SHOW_BUILD_ON_FPS\r\n\t\t\tlastBoundsWidth = MathUtil.maxSmart(fpsCounter.width, memoryCounter.width, codenameBuildField.width);\r\n\t\t\tlastBoundsHeight = codenameBuildField.y + codenameBuildField.height;\r\n\t\t\tcodenameBuildField.contentDirty = false;\r\n\t\t\t#else\r\n\t\t\tlastBoundsWidth = MathUtil.maxSmart(fpsCounter.width, memoryCounter.width);\r\n\t\t\tlastBoundsHeight = memoryCounter.y + memoryCounter.height;\r\n\t\t\t#end\r\n\t\t\tfpsCounter.contentDirty = memoryCounter.contentDirty = false;\r\n\t\t}\r\n\r\n\t\tif (++refreshTimer >= 60) {\r\n\t\t\trefreshTimer = 0;\r\n\t\t\tfpsCounter.refreshDisplay();\r\n\t\t\tmemoryCounter.refreshDisplay();\r\n\t\t\t#if SHOW_BUILD_ON_FPS\r\n\t\t\tcodenameBuildField.contentDirty = true;\r\n\t\t\t#end\r\n\t\t}\r\n\r\n\t\tfinal width = lastBoundsWidth + (x * 2);\r\n\t\tfinal height = lastBoundsHeight;\r\n\t\tbgSprite.x = -x;\r\n\t\tbgSprite.y = offset.x;\r\n\t\tbgSprite.scaleX = width;\r\n\t\tbgSprite.scaleY = height;\r\n\r\n\t\tfinal selectable = debugMode == 2;\r\n\t\tif (selectable != lastSelectable) {\r\n\t\t\tlastSelectable = selectable;\r\n\t\t\tmemoryCounter.memoryText.selectable = memoryCounter.memoryPeakText.selectable =\r\n\t\t\tfpsCounter.fpsNum.selectable = fpsCounter.fpsLabel.selectable =\r\n\t\t\t#if SHOW_BUILD_ON_FPS codenameBuildField.selectable = #end selectable;\r\n\t\t\tcacheAsBitmap = !selectable;\r\n\t\t}\r\n\r\n\t\tvar y:Float = height + 4;\r\n\t\tfor(c in categories) {\r\n\t\t\tif (!c.visible) continue;\r\n\t\t\tif (debugAlpha <= 0.005) {\r\n\t\t\t\tc.alpha = 0;\r\n\t\t\t\tcontinue;\r\n\t\t\t}\r\n\t\t\tc.title.selectable = c.text.selectable = selectable;\r\n\t\t\tc.alpha = debugAlpha;\r\n\t\t\tc.x = FlxMath.lerp(-c.width - offset.x, 0, debugAlpha);\r\n\t\t\tc.y = y;\r\n\t\t\ty = c.y + c.height + 4;\r\n\t\t}\r\n\t}",
 			"doc": null,
 			"meta": []
 		}

@@ -193,7 +193,7 @@ Before your week works, make sure you have:
 
 That's it! You now know how to create custom weeks.
 
-Now, what if you want to make your own Custom Week State? Well you can always grab all the week data with the [StoryWeeklist](../../api-docs/funkin/menus/StoryWeeklist) class!
+Now, what if you want to make your own Custom Week State? Well you can always grab all the week data with the [StoryWeeklist](../../../api-docs/funkin/menus/StoryWeeklist/) class!
 ```haxe
 // import the Class from `funkin.menus.StoryMenuState.hx`
 import funkin.menus.StoryWeeklist;
@@ -208,8 +208,8 @@ var weeks:Array<WeekData> = StoryWeeklist.get(true, false).weeks;
 // since you don't need the actual class instance for anything besides getting the data 99.999% of the time.
 ```
 
-The `weeks` array contains all the Week XML data as a [`WeekData`](../../api-docs/funkin/backend/week/WeekData) typedef / structure.<br/>
-You can then use this to get all the songs in the week, the name, id, difficulties, etc. This will allow you to make your own Custom Week State, and load into a Week through PlayState with the [`loadWeek`](../../api-docs/funkin/game/PlayState#loadWeek) function!
+The `weeks` array contains all the Week XML data as a [`WeekData`](../../../api-docs/funkin/backend/week/WeekData/) typedef / structure.<br/>
+You can then use this to get all the songs in the week, the name, id, difficulties, etc. This will allow you to make your own Custom Week State, and load into a Week through PlayState with the [`loadWeek`](../../../api-docs/funkin/game/PlayState/#loadWeek) function!
 ```haxe
 PlayState.loadWeek(weeks[0]); // loads the first week into PlayState
 FlxG.switchState(new PlayState()); // Then we load PlayState to start the week!

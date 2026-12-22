@@ -1,4 +1,5 @@
 ---
+import { siteBase } from '../utils/url';
 import { getCollection } from "astro:content";
 import Page from '../components/Page.astro';
 import Mod from '../components/Mod.astro';
@@ -24,7 +25,7 @@ const donators = poop.donators.sort((a, b) => {
 });
 
 function getIconButton(i:string) {
-	return `<img src="${(import.meta.env.DEV?'':import.meta.env.BASE_URL)}/img/icons/${i}.svg" height="20" style="margin-right: 7px;"/> `
+	return `<img src="${siteBase}/img/icons/${i}.svg" height="20" style="margin-right: 7px;"/> `
 }
 // this sucks
 function getShowCondition(a:any) {
@@ -92,7 +93,7 @@ function getShowCondition(a:any) {
 <Page desc="Website dedicated to things for Codename Engine!">
 	<div class="container">
 		<div class="panel phantommuff" style="text-align: center;">
-			<img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/codename-animated.webp"} alt="Codename Engine" height="361" style="width: 44vw; height: auto;"/>
+			<img src={siteBase+'/'+"img/codename-animated.webp"} alt="Codename Engine" height="361" style="width: 44vw; height: auto;"/>
 			<br/>
 			Codename Engine is a fork of <a href="https://funkin.me/" target="_blank">Friday Night Funkin'</a>
 			<br/>with a focus on softcoding and modding.
@@ -215,7 +216,7 @@ function getShowCondition(a:any) {
 	kofiWidgetOverlay.draw('codename_engine', {
 		'type': 'floating-chat',
 		'floating-chat.donateButton.text': 'Donate',
-		'floating-chat.donateButton.background-color': '#b265bd',
+		'floating-chat.donateButton.background-color': '#bd5cb6',
 		'floating-chat.donateButton.text-color': '#fff',
 		'floating-chat.stylesheets': '["https://codename-engine.com/ko-fi.css"]',
 	});

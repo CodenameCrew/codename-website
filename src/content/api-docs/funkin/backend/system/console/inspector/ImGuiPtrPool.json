@@ -1,0 +1,49 @@
+{
+	"kind": "class",
+	"name": "ImGuiPtrPool",
+	"pkg": "funkin.backend.system.console.inspector",
+	"doc": null,
+	"meta": [],
+	"fields": [
+		{
+			"kind": "function",
+			"name": "new",
+			"args": [
+				{
+					"name": "constructor",
+					"type": "Void->T",
+					"optional": false,
+					"def": null
+				}
+			],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function new(constructor:Void->T) {\r\n\t\tthis.constructor = constructor;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "reset",
+			"args": [],
+			"ret": "Void",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function reset() {\r\n\t\tused = 0;\r\n\t}",
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "get",
+			"args": [],
+			"ret": "T",
+			"isStatic": false,
+			"isInline": false,
+			"src": "public function get():T {\r\n\t\tif (used >= members.length) {\r\n\t\t\tmembers.push(constructor());\r\n\t\t}\r\n\t\tvar obj = members[used];\r\n\t\tused++;\r\n\t\treturn obj;\r\n\t}",
+			"doc": null,
+			"meta": []
+		}
+	]
+}

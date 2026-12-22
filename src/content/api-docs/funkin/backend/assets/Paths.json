@@ -30,7 +30,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function init() {\r\n\t\tFlxG.signals.preStateSwitch.add(function() {\r\n\t\t\ttempFramesCache.clear();\r\n\t\t});\r\n\t}",
+			"src": "public static function init() {\r\n\t\tFlxG.signals.preStateSwitch.add(function() {\r\n\t\t\ttempFramesCache.clear();\r\n\t\t\ttempPathsCache.clear();\r\n\t\t});\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -49,12 +49,18 @@
 					"type": "String",
 					"optional": true,
 					"def": null
+				},
+				{
+					"name": "exts",
+					"type": "OneOfTwo<String, Array<String>>",
+					"optional": true,
+					"def": null
 				}
 			],
 			"ret": "Void",
 			"isStatic": true,
-			"isInline": true,
-			"src": "public static inline function getPath(file:String, ?library:String) {\r\n\t\tvar returnedPath:String = library != null ? '$library:assets/$library/$file' : 'assets/$file';\r\n\t\t#if (sys && !windows)\r\n\t\treturnedPath = Path.normalize(returnedPath);\r\n\t\tif (OpenFlAssets.exists(returnedPath)) return returnedPath;\r\n\t\tvar fixedPath:String = library != null ? '$library:assets/$library/' : 'assets/';\r\n\t\tvar parts:Array<String> = returnedPath.split(\"/\");\r\n\t\tfor (it=>part in parts) {\r\n\t\t\tif (it == 0) continue;\r\n\t\t\tvar entries:Array<String> = null;\r\n\t\t\tif (Path.extension(part) == \"\") entries = assetsTree.getFolders(fixedPath);\r\n\t\t\telse entries = assetsTree.getFiles(fixedPath);\r\n\t\t\tfor (entry in entries) {\r\n\t\t\t\tif (entry.toLowerCase() == part.toLowerCase()) {\r\n\t\t\t\t\tfixedPath += entry + (it != parts.length - 1 ? \"/\" : \"\");\r\n\t\t\t\t\tbreak;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\tif (returnedPath.toLowerCase() == fixedPath.toLowerCase()) returnedPath = fixedPath;\r\n\t\t#end\r\n\t\treturn returnedPath;\r\n\t}",
+			"isInline": false,
+			"src": "public static function getPath(file:String, ?library:String, ?exts:OneOfTwo<String, Array<String>>) {\r\n\t\tif (exts == null)\r\n\t\t\treturn library == null ? getExistingPath(file, 'assets/', false) : getExistingPath('$library/$file', '$library:assets/', false);\r\n\r\n\t\tvar idx = file.lastIndexOf(\"/\") + 1;\r\n\t\tvar dir = file.substr(0, idx);\r\n\t\tfile = file.substr(idx);\r\n\r\n\t\tfinal extArr:Array<String> = (exts is String) ? null : (cast exts);\r\n\t\tfinal ext:String = extArr != null ? extArr[0] : (cast exts);\r\n\t\tvar fileExt:Null<String> = null;\r\n\r\n\t\tif ((idx = file.lastIndexOf(\".\")) != -1) {\r\n\t\t\tfileExt = file.substr(idx + 1);\r\n\t\t\tfile = file.substr(0, idx);\r\n\t\t}\r\n\r\n\t\tdir = library == null ? getExistingPath(dir, 'assets/', false) : getExistingPath('$library/$dir', '$library:assets/', false);\r\n\r\n\t\tvar path:String;\r\n\t\tif (fileExt != null && (path = getExistingPath('$file.$fileExt', dir, true)) != null) return path;\r\n\r\n\t\tif (extArr == null) {\r\n\t\t\tif ((path = getExistingPath('$file.$ext', dir, true)) != null) return path;\r\n\t\t\t// If incorrectly assumed if filename is an extension ex: Paths.music(\"Sneaky Snitch (website.com)\")\r\n\t\t\telse if (fileExt != null && (path = getExistingPath('$file.$fileExt.$ext', dir, true)) != null) return path;\r\n\t\t}\r\n\t\telse {\r\n\t\t\tfor (extension in extArr) {\r\n\t\t\t\tif ((path = getExistingPath('$file.$extension', dir, true)) != null) return path;\r\n\t\t\t\telse if (fileExt != null && (path = getExistingPath('$file.$fileExt.$extension', dir, true)) != null) return path;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\treturn '$dir$file.${fileExt ?? ext}';\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -70,7 +76,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -78,7 +84,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function video(key:String, ?ext:String)\r\n\t\treturn getPath('videos/$key.${ext != null ? ext : Flags.VIDEO_EXT}');",
+			"src": "public static inline function video(key:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn getPath('videos/$key', null, ext != null ? ext : Flags.VIDEO_EXTS);",
 			"doc": null,
 			"meta": []
 		},
@@ -334,7 +340,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -342,7 +348,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "static public function sound(key:String, ?library:String, ?ext:String)\r\n\t\treturn getPath('sounds/$key.${ext != null ? ext : Flags.SOUND_EXT}', library);",
+			"src": "static public function sound(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn getPath('sounds/$key', library, ext != null ? ext : Flags.SOUND_EXTS);",
 			"doc": null,
 			"meta": []
 		},
@@ -400,7 +406,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -408,7 +414,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function music(key:String, ?library:String, ?ext:String)\r\n\t\treturn getPath('music/$key.${ext != null ? ext : Flags.SOUND_EXT}', library);",
+			"src": "inline static public function music(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn getPath('music/$key', library, ext != null ? ext : Flags.SOUND_EXTS);",
 			"doc": null,
 			"meta": []
 		},
@@ -436,7 +442,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -444,7 +450,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function voices(song:String, ?difficulty:String, ?suffix:String = \"\", ?ext:String) {\r\n\t\tif (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;\r\n\t\tif (ext == null) ext = Flags.SOUND_EXT;\r\n\t\tvar diff = getPath('songs/$song/song/Voices$suffix-${difficulty}.${ext}', null);\r\n\t\treturn OpenFlAssets.exists(diff) ? diff : getPath('songs/$song/song/Voices$suffix.${ext}', null);\r\n\t}",
+			"src": "inline static public function voices(song:String, ?difficulty:String, ?suffix:String = \"\", ?ext:OneOfTwo<String, Array<String>>) {\r\n\t\tif (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;\r\n\t\tvar diff = getPath('songs/$song/song/Voices$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);\r\n\t\treturn Assets.exists(diff) ? diff : getPath('songs/$song/song/Voices$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -472,7 +478,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -480,7 +486,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function inst(song:String, ?difficulty:String, ?suffix:String = \"\", ?ext:String) {\r\n\t\tif (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;\r\n\t\tif (ext == null) ext = Flags.SOUND_EXT;\r\n\t\tvar diff = getPath('songs/$song/song/Inst$suffix-${difficulty}.${ext}', null);\r\n\t\treturn OpenFlAssets.exists(diff) ? diff : getPath('songs/$song/song/Inst$suffix.${ext}', null);\r\n\t}",
+			"src": "inline static public function inst(song:String, ?difficulty:String, ?suffix:String = \"\", ?ext:OneOfTwo<String, Array<String>>) {\r\n\t\tif (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;\r\n\t\tvar diff = getPath('songs/$song/song/Inst$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);\r\n\t\treturn Assets.exists(diff) ? diff : getPath('songs/$song/song/Inst$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -504,11 +510,11 @@
 					"name": "checkForAtlas",
 					"type": "Bool",
 					"optional": false,
-					"def": "false"
+					"def": "true"
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -516,7 +522,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "static public function image(key:String, ?library:String, checkForAtlas:Bool = false, ?ext:String) {\r\n\t\tif (ext == null) ext = Flags.IMAGE_EXT;\r\n\t\tif (checkForAtlas) {\r\n\t\t\tvar atlasPath = getPath('images/$key/spritemap.$ext', library);\r\n\t\t\tvar multiplePath = getPath('images/$key/1.$ext', library);\r\n\t\t\tif (atlasPath != null && OpenFlAssets.exists(atlasPath)) return atlasPath.substr(0, atlasPath.length - 14);\r\n\t\t\tif (multiplePath != null && OpenFlAssets.exists(multiplePath)) return multiplePath.substr(0, multiplePath.length - 6);\r\n\t\t}\r\n\t\treturn getPath('images/$key.$ext', library);\r\n\t}",
+			"src": "static public function image(key:String, ?library:String, checkForAtlas:Bool = true, ?ext:OneOfTwo<String, Array<String>>) {\r\n\t\tfinal defaultPath = getPath('images/$key', library, ext != null ? ext : Flags.IMAGE_EXTS);\r\n\t\tif (checkForAtlas) {\r\n\t\t\tfinal ogExt = Path.extension(defaultPath);\r\n\t\t\tvar atlasPath = getPath('images/$key/spritemap1', library, ext != null ? ext : Flags.IMAGE_EXTS);\r\n\t\t\tvar multiplePath = getPath('images/$key/1', library, ext != null ? ext : Flags.IMAGE_EXTS);\r\n\t\t\tif (atlasPath != null && Assets.exists(atlasPath)) return atlasPath.substr(0, atlasPath.length - 15) + '.$ogExt';\r\n\t\t\tif (multiplePath != null && Assets.exists(multiplePath)) return multiplePath.substr(0, multiplePath.length - 6) + '.$ogExt';\r\n\t\t}\r\n\t\treturn defaultPath;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -546,7 +552,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "public static inline function script(key:String, ?library:String, isAssetsPath:Bool = false) {\r\n\t\tvar scriptPath = isAssetsPath ? key : getPath(key, library);\r\n\t\tif (!OpenFlAssets.exists(scriptPath)) {\r\n\t\t\tvar p:String;\r\n\t\t\tfor(ex in Script.scriptExtensions) {\r\n\t\t\t\tif (OpenFlAssets.exists(p = scriptPath + '.' + ex)) {\r\n\t\t\t\t\tscriptPath = p;\r\n\t\t\t\t\tbreak;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn scriptPath;\r\n\t}",
+			"src": "public static inline function script(key:String, ?library:String, isAssetsPath:Bool = false) {\r\n\t\tvar scriptPath = isAssetsPath ? key : getPath(key, library);\r\n\t\tif (!Assets.exists(scriptPath)) {\r\n\t\t\tvar p:String;\r\n\t\t\tfor(ex in Script.scriptExtensions) {\r\n\t\t\t\tif (Assets.exists(p = scriptPath + '.' + ex)) {\r\n\t\t\t\t\tscriptPath = p;\r\n\t\t\t\t\tbreak;\r\n\t\t\t\t}\r\n\t\t\t}\r\n\t\t}\r\n\t\treturn scriptPath;\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -612,7 +618,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getFontName(font:String) {\r\n\t\treturn OpenFlAssets.exists(font, FONT) ? OpenFlAssets.getFont(font).fontName : font;\r\n\t}",
+			"src": "inline static public function getFontName(font:String) {\r\n\t\treturn Assets.exists(font, FONT) ? Assets.getFont(font).fontName : font;\r\n\t}",
 			"doc": {
 				"text": "Gets the name of a registered font.",
 				"params": {
@@ -750,7 +756,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -758,7 +764,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getSparrowAtlas(key:String, ?library:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromSparrow(image(key, library, ext), file('images/$key.xml', library));",
+			"src": "inline static public function getSparrowAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromSparrow(image(key, library, ext), file('images/$key.xml', library));",
 			"doc": null,
 			"meta": []
 		},
@@ -777,12 +783,18 @@
 					"type": "FlxAnimateSettings",
 					"optional": true,
 					"def": null
+				},
+				{
+					"name": "unique",
+					"type": "Bool",
+					"optional": true,
+					"def": null
 				}
 			],
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getAnimateAtlasAlt(key:String, ?settings:FlxAnimateSettings)\r\n\t\treturn FlxAnimateFrames.fromAnimate(key, null, null, null, false, settings);",
+			"src": "inline static public function getAnimateAtlasAlt(key:String, ?settings:FlxAnimateSettings, ?unique:Bool)\r\n\t\treturn FlxAnimateFrames.fromAnimate(key, null, null, null, unique, settings);",
 			"doc": null,
 			"meta": []
 		},
@@ -798,7 +810,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -806,7 +818,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getSparrowAtlasAlt(key:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromSparrow('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.xml');",
+			"src": "inline static public function getSparrowAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromSparrow('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.xml');",
 			"doc": null,
 			"meta": []
 		},
@@ -828,7 +840,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -836,7 +848,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getPackerAtlas(key:String, ?library:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromSpriteSheetPacker(image(key, library, ext), file('images/$key.txt', library));",
+			"src": "inline static public function getPackerAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromSpriteSheetPacker(image(key, library, ext), file('images/$key.txt', library));",
 			"doc": null,
 			"meta": []
 		},
@@ -852,7 +864,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -860,7 +872,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getPackerAtlasAlt(key:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromSpriteSheetPacker('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.txt');",
+			"src": "inline static public function getPackerAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromSpriteSheetPacker('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.txt');",
 			"doc": null,
 			"meta": []
 		},
@@ -882,7 +894,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -890,7 +902,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getAsepriteAtlas(key:String, ?library:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromAseprite(image(key, library, ext), file('images/$key.json', library));",
+			"src": "inline static public function getAsepriteAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromAseprite(image(key, library, ext), file('images/$key.json', library));",
 			"doc": null,
 			"meta": []
 		},
@@ -906,7 +918,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": null
 				}
@@ -914,7 +926,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": true,
-			"src": "inline static public function getAsepriteAtlasAlt(key:String, ?ext:String)\r\n\t\treturn FlxAtlasFrames.fromAseprite('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.json');",
+			"src": "inline static public function getAsepriteAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)\r\n\t\treturn FlxAtlasFrames.fromAseprite('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.json');",
 			"doc": null,
 			"meta": []
 		},
@@ -953,7 +965,7 @@
 				},
 				{
 					"name": "ext",
-					"type": "String",
+					"type": "OneOfTwo<String, Array<String>>",
 					"optional": true,
 					"def": "null"
 				},
@@ -967,14 +979,82 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function getFrames(key:String, assetsPath:Bool = false, ?library:String, ?ext:String = null, ?animateSettings:FlxAnimateSettings) {\r\n\t\tif (tempFramesCache.exists(key)) {\r\n\t\t\tvar frames = tempFramesCache[key];\r\n\t\t\tif (frames != null && frames.parent != null && frames.parent.bitmap != null && frames.parent.bitmap.readable)\r\n\t\t\t\treturn frames;\r\n\t\t\telse\r\n\t\t\t\ttempFramesCache.remove(key);\r\n\t\t}\r\n\t\treturn tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);\r\n\t}",
+			"src": "public static function getFrames(key:String, assetsPath:Bool = false, ?library:String, ?ext:OneOfTwo<String, Array<String>> = null, ?animateSettings:FlxAnimateSettings) {\r\n\t\tif (tempFramesCache.exists(key)) {\r\n\t\t\tvar frames = tempFramesCache[key];\r\n\t\t\tif (frames != null && frames.parent != null && frames.parent.bitmap != null) return frames;\r\n\t\t\telse tempFramesCache.remove(key);\r\n\t\t}\r\n\t\treturn tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, animateSettings);\r\n\t}",
 			"doc": {
 				"text": "Gets frames at specified path.",
 				"params": {
 					"key": "Path to the frames",
+					"assetsPath": "(Additional) Whether's the key already a path to an asset.",
 					"library": "(Additional) library to load the frames from."
 				},
 				"returns": null,
+				"throws": null,
+				"deprecated": null
+			},
+			"meta": []
+		},
+		{
+			"kind": "function",
+			"name": "getMultiFrames",
+			"args": [
+				{
+					"name": "sheets",
+					"type": "Array<String>",
+					"optional": false,
+					"def": null
+				},
+				{
+					"name": "assetsPath",
+					"type": "Bool",
+					"optional": false,
+					"def": "false"
+				},
+				{
+					"name": "unique",
+					"type": "Bool",
+					"optional": true,
+					"def": "false"
+				},
+				{
+					"name": "key",
+					"type": "String",
+					"optional": true,
+					"def": "null"
+				},
+				{
+					"name": "skipMulti",
+					"type": "Bool",
+					"optional": true,
+					"def": "false"
+				},
+				{
+					"name": "ext",
+					"type": "OneOfTwo<String, Array<String>>",
+					"optional": true,
+					"def": "null"
+				},
+				{
+					"name": "animateSettings",
+					"type": "FlxAnimateSettings",
+					"optional": true,
+					"def": null
+				}
+			],
+			"ret": "FlxFramesCollection",
+			"isStatic": true,
+			"isInline": false,
+			"src": "public static function getMultiFrames(sheets:Array<String>, assetsPath:Bool = false, ?unique:Bool = false, ?key:String = null,\r\n\t\t\t?skipMulti:Bool = false, ?ext:OneOfTwo<String, Array<String>> = null, ?animateSettings:FlxAnimateSettings):FlxFramesCollection\r\n\t{\r\n\t\tfinal cacheKey = key != null ? key : \"combo/\" + sheets.join(\",\");\r\n\r\n\t\tvar asset:FlxAtlasFrames = cast tempFramesCache.get(cacheKey);\r\n\r\n\t\tif (asset != null && asset.parent != null && !asset.parent.isDestroyed) return asset;\r\n\t\telse {\r\n\t\t\ttempFramesCache.remove(cacheKey);\r\n\t\t\tasset = null;\r\n\t\t}\r\n\r\n\t\tif (!unique) {\r\n\t\t\tfinal graphic = FlxG.bitmap.get(cacheKey);\r\n\t\t\tif (graphic != null && (asset = graphic.atlasFrames) != null) {\r\n\t\t\t\ttempFramesCache.set(cacheKey, asset);\r\n\t\t\t\treturn asset;\r\n\t\t\t}\r\n\t\t}\r\n\r\n\t\tfinal frameCollections:Array<FlxFramesCollection> = [];\r\n\r\n\t\tfor (key in sheets) {\r\n\t\t\tfinal path = assetsPath ? key : image(key, null, true, ext);\r\n\r\n\t\t\tvar frames:FlxFramesCollection;\r\n\t\t\tif (!unique && tempFramesCache.exists(key)) {\r\n\t\t\t\tif ((frames = tempFramesCache.get(key)) != null && frames.parent != null && !frames.parent.isDestroyed) {\r\n\t\t\t\t\tif ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;\r\n\t\t\t\t\tframeCollections.push(frames);\r\n\t\t\t\t\tcontinue;\r\n\t\t\t\t}\r\n\t\t\t\telse\r\n\t\t\t\t\ttempFramesCache.remove(key);\r\n\t\t\t}\r\n\r\n\t\t\tframes = loadFrames(path, unique, null, false, skipMulti, animateSettings);\r\n\t\t\tif (frames == null) {\r\n\t\t\t\tLogs.warn('There is no Bitmap asset for \"$path\". Skipping...');\r\n\t\t\t\tcontinue;\r\n\t\t\t}\r\n\r\n\t\t\tif ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;\r\n\t\t\tframeCollections.push(frames);\r\n\t\t}\r\n\r\n\t\tif (frameCollections.length == 1 && (key == null || key == cacheKey))\r\n\t\t\treturn unique ? frameCollections[0] : tempFramesCache[cacheKey] = frameCollections[0];\r\n\r\n\t\tif (asset == null) {\r\n\t\t\tasset = new FlxAtlasFrames(FlxGraphic.fromRectangle(1, 1, 0, unique, cacheKey));\r\n\t\t}\r\n\t\telse {\r\n\t\t\t@:privateAccess asset.parent.key = cacheKey;\r\n\t\t\tasset.parent.unique = unique;\r\n\t\t\tasset.parent.bitmap = new openfl.display.BitmapData(1, 1, true, 0);\r\n\t\t\tasset.parent.addFrameCollection(asset);\r\n\t\t\tFlxG.bitmap.addGraphic(asset.parent);\r\n\t\t}\r\n\r\n\t\tasset.parent.destroyOnNoUse = false;\r\n\r\n\t\tfor (frames in frameCollections) asset.addAtlas(cast frames); // wont compile in hashlink because of mismatch type\r\n\r\n\t\tif (!unique) tempFramesCache.set(cacheKey, asset);\r\n\t\treturn asset;\r\n\t}",
+			"doc": {
+				"text": "Gets frames from multiple specified image with supporting all atlas types.\n If, left undefined, the key will the be joint sheets argument that is passed",
+				"params": {
+					"sheets": "An array of paths to the images",
+					"assetsPath": "(Additional) Whether's the key already a path to an asset.",
+					"unique": "(Additional) Whenever the images should be unique in the cache.",
+					"key": "(Additional) Key for the returned frames in the cache, although the frames are still cached normally.",
+					"skipMulti": "(Additional) Whenever the multi spritesheet check should be skipped.",
+					"ext": "(Additional) Extension(s) of the images."
+				},
+				"returns": "FlxFramesCollection Frames",
 				"throws": null,
 				"deprecated": null
 			},
@@ -1018,7 +1098,7 @@
 			"ret": "Void",
 			"isStatic": true,
 			"isInline": false,
-			"src": "public static function framesExists(key:String, checkAtlas:Bool = false, checkMulti:Bool = true, assetsPath:Bool = false, ?library:String) {\r\n\t\tvar path = assetsPath ? key : Paths.image(key, library, true);\r\n\t\tvar noExt = Path.withoutExtension(path);\r\n\t\tif(checkAtlas && Assets.exists('$noExt/Animation.json'))\r\n\t\t\treturn true;\r\n\t\tif(checkMulti && Assets.exists('$noExt/1.png'))\r\n\t\t\treturn true;\r\n\t\tif(Assets.exists('$noExt.xml'))\r\n\t\t\treturn true;\r\n\t\tif(Assets.exists('$noExt.txt'))\r\n\t\t\treturn true;\r\n\t\tif(Assets.exists('$noExt.json'))\r\n\t\t\treturn true;\r\n\t\treturn false;\r\n\t}",
+			"src": "public static function framesExists(key:String, checkAtlas:Bool = false, checkMulti:Bool = true, assetsPath:Bool = false, ?library:String) {\r\n\t\tvar path = assetsPath ? key : Paths.image(key, library, true);\r\n\r\n\t\tvar noExt = Path.withoutExtension(path);\r\n\t\tvar ext = Path.extension(path);\r\n\r\n\t\tif (checkAtlas && Assets.exists('$noExt/Animation.json'))\r\n\t\t\treturn true;\r\n\t\tif (checkMulti && Assets.exists('$noExt/1.$ext'))\r\n\t\t\treturn true;\r\n\t\tif (Assets.exists('$noExt.xml'))\r\n\t\t\treturn true;\r\n\t\tif (Assets.exists('$noExt.txt'))\r\n\t\t\treturn true;\r\n\t\tif (Assets.exists('$noExt.json'))\r\n\t\t\treturn true;\r\n\t\treturn false;\r\n\t}",
 			"doc": {
 				"text": "Checks if the images needed for using getFrames() exist.",
 				"params": {
@@ -1031,49 +1111,9 @@
 				"throws": null,
 				"deprecated": null
 			},
-			"meta": []
-		},
-		{
-			"kind": "function",
-			"name": "getMultiFrames",
-			"args": [
-				{
-					"name": "sheets",
-					"type": "Array<String>",
-					"optional": false,
-					"def": null
-				},
-				{
-					"name": "unique",
-					"type": "Bool",
-					"optional": true,
-					"def": "true"
-				},
-				{
-					"name": "key",
-					"type": "String",
-					"optional": true,
-					"def": "null"
-				},
-				{
-					"name": "ext",
-					"type": "String",
-					"optional": true,
-					"def": "null"
-				},
-				{
-					"name": "animateSettings",
-					"type": "FlxAnimateSettings",
-					"optional": true,
-					"def": null
-				}
-			],
-			"ret": "FlxFramesCollection",
-			"isStatic": true,
-			"isInline": false,
-			"src": "public static function getMultiFrames(sheets:Array<String>, ?unique:Bool = true, ?key:String = null, ?ext:String = null, ?animateSettings:FlxAnimateSettings):FlxFramesCollection {\r\n\t\t// TODO: cache properly\r\n\t\tif (sheets.length == 1) return loadFrames(sheets[0], unique, key, false, false, ext, animateSettings);\r\n\t\tif (key == null) key = 'combo/' + sheets.join(',');\r\n\t\tvar graphic = FlxG.bitmap.add(\"flixel/images/logo/default.png\", unique, key);\r\n\t\tvar sprFrames:FlxAtlasFrames = new FlxAtlasFrames(graphic);\r\n\t\ttry {\r\n\t\t\tfor (x => path in sheets) {\r\n\t\t\t\tvar noExt = haxe.io.Path.withoutExtension(Paths.image(path, null, true, ext));\r\n\t\t\t\t@:privateAccess\r\n\t\t\t\tvar newFrames = cast Paths.loadFrames(noExt, true, key + '_$path', false, false, ext, animateSettings);\r\n\t\t\t\tif (newFrames == null) {\r\n\t\t\t\t\tLogs.warn('There is no Bitmap asset for \"$noExt\". Skipping...');\r\n\t\t\t\t\tcontinue;\r\n\t\t\t\t}\r\n\t\t\t\tsprFrames = FlxAnimateFrames.combineAtlas(sprFrames, newFrames);\r\n\t\t\t}\r\n\t\t} catch(e:Dynamic) {\r\n\t\t\tLogs.error('Multisheet load error: ' + e.toString());\r\n\t\t}\r\n\t\treturn sprFrames;\r\n\t}",
-			"doc": null,
-			"meta": []
+			"meta": [
+				"@:privateAccess"
+			]
 		},
 		{
 			"kind": "function",

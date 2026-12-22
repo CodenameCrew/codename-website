@@ -67,6 +67,36 @@
 			"isStatic": false,
 			"doc": null,
 			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "bookmarks",
+			"type": "Array<ChartBookmark>",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "chartVersion",
+			"type": "String",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
+		},
+		{
+			"kind": "var",
+			"name": "fromMods",
+			"type": "Bool",
+			"access": "",
+			"optional": true,
+			"isStatic": false,
+			"doc": null,
+			"meta": []
 		}
 	]
 }

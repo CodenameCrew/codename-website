@@ -29,8 +29,8 @@
 		},
 		{
 			"kind": "var",
-			"name": "advanceEmpty",
-			"type": "Bool",
+			"name": "advanceStyle",
+			"type": "AdvanceMode",
 			"access": "",
 			"isStatic": false,
 			"doc": null,

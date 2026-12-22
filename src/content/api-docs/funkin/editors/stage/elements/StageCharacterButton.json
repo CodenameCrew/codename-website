@@ -106,7 +106,7 @@
 			"ret": "Map<String, Dynamic>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "override public function getDefaults():Map<String, Dynamic> {\r\n\t\treturn [\r\n\t\t\t\"flip\" => false,\r\n\t\t\t\"flipX\" => false,\r\n\t\t\t\"camxoffset\" => 0,\r\n\t\t\t\"camyoffset\" => 0,\r\n\t\t\t\"spacingx\" => 0,\r\n\t\t\t\"spacingy\" => 0,\r\n\t\t\t\"scale\" => 1,\r\n\t\t\t\"scroll\" => 1,\r\n\t\t\t\"zoomfactor\" => 1,\r\n\t\t\t\"alpha\" => 1,\r\n\t\t\t\"angle\" => 0,\r\n\t\t\t\"skew\" => 0\r\n\t\t];\r\n\t}",
+			"src": "override public function getDefaults():Map<String, Dynamic> {\r\n\t\treturn [\r\n\t\t\t\"flip\" => char.name == \"NO_DELETE_boyfriend\",\r\n\t\t\t\"flipX\" => char.name == \"NO_DELETE_boyfriend\",\r\n\t\t\t\"camxoffset\" => 0,\r\n\t\t\t\"camyoffset\" => 0,\r\n\t\t\t\"spacingx\" => 0,\r\n\t\t\t\"spacingy\" => 0,\r\n\t\t\t\"scale\" => 1,\r\n\t\t\t\"scroll\" => 1,\r\n\t\t\t\"zoomfactor\" => 1,\r\n\t\t\t\"alpha\" => 1,\r\n\t\t\t\"angle\" => 0,\r\n\t\t\t\"skewx\" => 0,\r\n\t\t\t\"skewy\" => 0\r\n\t\t];\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
@@ -117,7 +117,7 @@
 			"ret": "Array<String>",
 			"isStatic": false,
 			"isInline": false,
-			"src": "override public function getPointAttributes():Array<String> {\r\n\t\treturn [\"scale\", \"scroll\", \"skew\"];\r\n\t}",
+			"src": "override public function getPointAttributes():Array<String> {\r\n\t\treturn [\"scale\", \"scroll\"];\r\n\t}",
 			"doc": null,
 			"meta": []
 		},
