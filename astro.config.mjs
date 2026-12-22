@@ -10,7 +10,7 @@ export default defineConfig({
 	integrations: [alpine(), mdx({
 		extendMarkdownConfig: true
 	})],
-	site: 'https://codenamecrew.github.io/cne-web-test',
+	site: 'https://codename-engine.com/',
 	base: '/',
 	server: {
 		open: true
@@ -19,6 +19,6 @@ export default defineConfig({
 		enabled: false
 	},
 	redirects: {
-		'index': '../'
+		'index': '/'
 	}
 });
