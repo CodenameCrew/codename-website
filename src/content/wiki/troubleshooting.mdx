@@ -1,0 +1,186 @@
+---
+author: clairedeluneee, ItsLJcool & Betopia
+desc: This page explains how to fix common issues.
+lastUpdated: 2026-07-25T03:15:36.494Z
+title: Troubleshooting
+---
+import InlineCode from '../../components/InlineCode.astro';
+
+# Troubleshooting
+
+## Black screen
+
+This usually means the game failed to start. The reasons for this could be:
+
+- Non-ASCII characters on the file path (example: `C:\Users\Niña\`)
+- File path being too long (maximum ~250 characters)
+- Running the game inside an archive (like `.zip` files) or on a cloud folder (like Onedrive)
+
+The solution for these is to move the folder somewhere else on the disk.
+
+Another cause may be outdated graphics drivers, as GLSL version had to be updated a bit starting in 1.1.0...
+unfortunately this is the thing that makes new blend modes work, so...
+
+<br/>
+
+## Mod refuses to load
+
+Double check your mod folder.
+
+Make sure that it **DOES NOT** look like either of these:
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+<div>
+```yaml
+└─ 📂 mods/
+    └─ 📂 My Mod/           # This is a folder
+        └─ 📂 My Mod/
+            ├─ 📂 data/
+            ├─ 📂 images/
+            ├─ 📂 songs/
+            └─ 📂 .../
+```
+</div>
+<div>
+```yaml
+└─ 📂 mods/
+    └─ 📚 My Mod.zip        # This is a zip file.
+        └─ 📂 My Mod/       # A mistake like this
+            ├─ 📂 data/     # is very common.
+            ├─ 📂 images/
+            ├─ 📂 songs/
+            └─ 📂 .../
+```
+</div>
+</div>
+
+You may only use 1 subfolder for your mod. For example, the final path for the data folder would be `./mods/My Mod/data/`.
+
+<br/>
+
+## No audio
+You probably muted the game. Hit `0` or `+` on your keyboard.
+
+Can't use `0` or `+`? You installed a VERY old CodenameEngine Action build that broke it! Go to Controls to rebind the keys!
+
+<br/>
+
+## Invalid field error
+Some players might have found out that after a song, the game crashes with this error:
+
+<img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"wiki/images/troubleshooting/invalid-field.png"} alt="Error with invalid field"/>
+
+This is a save data error in which saves from Legacy (v0.1) are not recognized in v1.0. The fix is to wipe the save in **Options > Miscellaneous > Reset save data**.
+
+If you are unable to reset it in the engine, you may instead delete the save yourself in your file manager.
+
+The folder to be deleted is 
+- Windows: `%AppData%/CodenameEngine`
+- Mac: `Users/[your user]/Library/Application Support/CodenameEngine`
+- Linux: `/.local/share/CodenameEngine`
+
+<br/>
+
+## Modding
+### Notes only on the left side of the screen
+
+Change the strumline X position of the second strumline to be 0.75 in the Chart Editor. New strumlines use the X position of 0.25 by default.
+
+<br/>
+
+### Entering Story Mode crashes the game
+
+Getting a `Null Object Reference` error in Story Mode means you have no weeks loaded.
+Verify that your `data/weeks/weeks.txt` has actual existing weeks written to it, and that it isn't blank or if the first week listed does not exist.
+
+This is due to it force-grabbing the first week on the list's difficulties for some reason.
+
+<br/>
+
+### Setting a sprite's `velocity` / `acceleration` does nothing
+
+If using a `FunkinSprite` instance on a script, the `moves` field is <code class="token keyword">false</code> by default. This will remove physics logic for optimization reasons.
+To re-enable them just set <InlineCode lang='haxe' code={'yourSprite.moves = true;'}/>.
+
+If using a stage XML, using a <InlineCode lang='xml' code={'<property type="float" name="velocity.x" value="?"/>'}/> node should enable `moves` automatically.
+- This applies for `velocity.x`, `velocity.y`, `acceleration.x` and `acceleration.y`.
+
+<br/>
+
+### Character and/or Stage Editor is buggy or crashes
+
+They are both technically still a WIP, so expect lots of instability. Right now it is recommended to edit the Data XMLs directly instead.
+
+<br/>
+
+### Strum rotation also moves notes
+
+Set <InlineCode lang='haxe' code={'strum.noteAngle = 0;'}/>. Shrimple.
+
+The default value for this property is <code class="token keyword">null</code> for both notes and strums, which in turn will copy the regular `angle` property as the default.
+
+<br/>
+
+### Atlas animations not working (usually in characters)
+
+There's multiple causes for this, most common ones include:
+- **Animations were inside a folder in the FLA:** You need to specify the folder where they come from, as it is technicaly also part of the animation symbol name.
+
+- **Every symbol is misplaced horrendously:** <u>*Layer parenting is not supported.*</u>
+
+- **Some symbols are not showing:** Verify that they are actual symbols and not something like groups or drawing objects, it is unknown if they are supported or not.
+
+<br/>
+
+### `stage` variable not working
+
+This happens in stage scripts. The issue is that you have a sprite with the name "stage" which causes conflicts. 
+
+To fix this, rename that sprite to something else.
+
+<br/>
+
+### Game can't find assets for my stage / Stage Editor doesn't show my sprites
+
+Verify your Stage Path in your stage XML.
+
+For example, <InlineCode lang='xml' code={'<stage folder="stages/philly">'}/> would be like adding
+`./mods/Your Mod/images/stages/philly/` to the start of the file path for every <InlineCode lang='xml' code={'<sprite/>'}/> in your file.
+
+<details>
+<summary>Common Mistakes</summary>
+- **Adding `images/` at the start of the stage path:** It is redundant, it already adds that. It would be doing `/images/images/...`.
+
+- **Using the absolute path relative to the executable (`mods/---/images/stages/philly/`)**: I don't even know what to write about this one
+
+- **Using the whole absolute path relative to your drive (`C:/Users/USER/.../(codename folder)/mods/---/images/stages/philly/`)**: ??????????????????
+</details>
+
+<br/>
+
+### FlxBar doesn't work correctly / crashes the game
+
+Do **NOT** use `this` as the parent of the bar. `this` would point to the current script's **parent object** (usually <InlineCode lang='haxe' code={'PlayState.instance'}/>).
+Since it would expect a hardcoded variable to be named `variable` in this example, it will not work.
+
+The simple solution is to use a data structure:
+
+```haxe
+var barData = {
+    variable: 0,
+}
+
+bar = new FlxBar(x, y, FlxBarFillDirection.LEFT_TO_RIGHT, 400, 20,
+        barData, // The change was changing `this` to `barData`
+        "variable");
+
+barData.variable = 50;
+```
+
+<br/>
+
+### `FlxBar: max cannot be less than or equal to min` when importing a song audio file
+<p style="margin-top: -2.3em;">
+PLEASE verify that your file is an actual `.ogg` file with actual `.ogg` encoding.
+Renaming a file to `.ogg` will <span style="font-size: 3em; font-weight: bolder; font-style: italic; color: #f00; text-shadow: 0px 0px 5px #f00;">NOT</span>work,
+as the file contents of the previous audio format are still there.
+</p>

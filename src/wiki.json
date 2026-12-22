@@ -1,0 +1,66 @@
+[
+    ["index", "Home"],
+    ["faq", "FAQ"],
+    ["troubleshooting", "Troubleshooting"],
+    ["differences", "Differences between other FNF engines"],
+    ["modding", "Making a Mod"],
+    null,
+    ["basics", "<span style='color: #6f3;'>Basics</span>", [
+        ["xml", "XML Data Syntax"],
+        ["character", "Characters"],
+        ["stage-editor", "Stages (in editor)"],
+        ["stage", "Stages (XML)"],
+        ["song", "Songs"],
+        ["weeks", "Weeks"]
+    ], true],
+    ["average", "<span style='color: #fecc5c;'>Average</span>", [
+        ["hscript", "HScript", [
+            ["features", "Features"]
+        ]],
+        ["scripting", "Callbacks and Script Events", [
+            ["playstate", "PlayState Related Scripts", [
+                ["character", "Character Scripts"],
+                ["stage", "Stage Scripts"],
+                ["song", "Song Scripts"],
+                ["events", "Song Events"],
+                ["notetypes", "Note Types"]
+            ], true],
+            ["states", "Scripting on Existing States"],
+            ["global", "Global Script"]
+        ]],
+        ["flags", "Flags"]
+    ], true],
+    ["hard", "<span style='color: #fe8f5c;'>Hard</span>", [
+        ["custom-states", "Custom States"],
+        ["videos", "Videos"],
+        ["cutscenes", "Cutscenes", [
+            ["video", "Video"],
+            ["dialogue", "Dialogue"],
+            ["script", "Scripted"]
+        ]],
+        ["shaders", "Shaders"],
+        ["addons", "Addons and Their Use Cases"]
+    ], true],
+    ["expert", "<span style='color: #f13e5c;'>Expert</span>", [
+        ["3d", "3D with Foxlite"],
+        ["classes", "Scripted Classes"]
+    ], true],
+    ["master", "<img src='https://tiermaker.com/images/templates/mr-incredible-uncanny-faces-1206582/12065821641131983.png' height='32' style='display: flex; width: 100%;'/>", [
+        ["asset-libraries", "Asset Libraries"],
+        ["ndll", "NDLL"],
+        ["source", "<span style='color: #f99; text-shadow: 0px 0px 2px #f00, 0px 0px 8px #f00'>Source Code</span>", [
+            ["compile", "Compiling"],
+            ["contribute", "Contributing"]
+        ]]
+    ], true],
+    null,
+    ["misc", "<span style='color: #57b3ff;'>Miscellaneous</span>", [
+        ["alphabet", "Custom Alphabet", [
+            ["editor", "Alphabet Editor"]
+        ]],
+        ["custom-editors", "...Custom Editors?!", [
+            ["uistate", "UIState"],
+            ["using-data", "Reading/Writing Data Files"]
+        ]]
+    ], true]
+]

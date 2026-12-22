@@ -1,0 +1,123 @@
+---
+author: Betopia
+desc: How to read/write an XML
+lastUpdated: 2026-12-20T15:58:56.572Z
+title: XML Data Syntax
+---
+import InlineCode from '../../../components/InlineCode.astro';
+
+# The XML Format
+
+**Extendable Markup Language** (XML) is a data type that works with a hierarchy structure, with nodes
+that can have children inside of them which can also be other nodes and whatnot.
+
+XMLs make up a pretty huge part of Codename Engine's data files for characters, or stages, even weeks...
+This is not a tutorial on how to make any of those yet, but you will learn how to read them so you
+understand what you're doing... if you're crazy like me and edit data XMLs manually.
+
+*"...but isn't XMLs the stuff that is used for spritesheets???"* yes technically those are STILL data,
+however they must NOT be confused with specific XML files that CNE uses for data.
+
+## Here's the things you can do in XML:
+
+```xml
+<!-- this is a comment -->
+<!--
+    it can also
+    be multiline
+-->
+
+<!-- basic node, super lonely -->
+<node/>
+
+<!-- it may also look like this if you want to add children to it -->
+<node>
+</node>
+
+<!-- children look like regular nodes -->
+<node>
+    <lonely-one/>
+
+    <another-node>
+        <child/>
+    </another-node>
+</node>
+
+<!-- these are called attributes-->
+<node awesome="yes"/>
+
+<!-- you may have regular text inside (only if needed) -->
+<node>
+    hello
+</node>
+
+<!-- bringing it all together, here is Week 5 in cne (edited a bit) -->
+
+<!-- Line That Does Nothing -->
+<!DOCTYPE codename-engine-week>
+<week name="RED SNOW" chars="parents-christmas,bf,gf" sprite="week5">
+	<song>Cocoa</song>
+	<song>Eggnog</song>
+	<song hide="true">Winter Horrorland</song>
+
+    <difficulty name="Easy"/>
+    <difficulty name="Normal"/>
+    <difficulty name="Hard"/>
+</week>
+```
+<details>
+	<summary>❌ Things you CANNOT do:</summary>
+
+- Node names with spaces ( <InlineCode lang="xml" code="<hey guys> ... </hey guys>"/> )
+
+- Attributes without strings ( <InlineCode lang="xml" code="<person ladies=0/>"/> )
+
+- Attributes without values ( <InlineCode lang="xml" code="<person is-cool/>"/> )
+    - While it is valid in HTML, Codename Engine does not use HTML, so we can't have boolean attributes like this. (i wish we did tho)
+
+- Parent nodes without a closing indicator thing ( {`</>`} )
+    ```xml
+    <node>
+        <miscarriage>
+            <example/>
+            <example/>
+            <example/>
+    </node> <!-- will throw an error since the last parent node was not closed -->
+    ```
+</details>
+
+You don't really need to know how an XML works if you only rely on the CNE editors tho, this bit of info is a "just in case"
+for if something breaks for what you saved and you don't know how to fix it
+
+<details>
+	<summary>📖 Reading/Parsing XMLs in code ***(See [HScript](../../average/hscript) first)***</summary>
+If you have a Custom XML you want to use for a mod, there is an <code class="token-classname">Xml</code> class you can use to read/write them.
+```js
+var path = Paths.xml('weeks/weeks/tutorial'); // assets/data/weeks/weeks/tutorial.xml
+var xml = Xml.parse(Assets.getText(path)).firstElement(); // firstElement returns the first element (aka the entire node that parents everything)
+trace(xml); // xml.toString() returns itself as plain xml text
+trace(xml.get('sprite')); // gets the attribute "sprite" from the root node (first element)
+
+// every <song/> inside
+for (i in xml.elementsNamed('song')) {
+    // for a single node: <song>Tutorial</song>
+    trace(i.firstChild().nodeValue); // nodeValue is the plain text content, so "Tutorial"
+    // it is firstChild because, technically, the plain text is still a child with data inside a node/elemebt
+}
+
+// every single node inside (excludes comments and plain text)
+for (i in xml.elements()) {
+    trace(i.nodeName); // "song" for this example
+}
+```
+
+<a href="https://haxe.org/manual/std-Xml-getting-started.html" target="_blank" style="margin: auto; width: min-content; text-decoration: none;">
+<button style="display: flex; gap: 4px; width: 100%;">
+<img src="/public/img/icons/external.svg" width="20"/>
+<span style="font-family: 'PhantomMuff';">Read more at Haxe Documentation</span>
+</button>
+</a>
+</details>
+
+XMLs will be used a lot through-out modding in this engine, so get yourself comfortable, JSONs will barely ever get seen here.
+*(really... they're only ever used for song-related files...)*

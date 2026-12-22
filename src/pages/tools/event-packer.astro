@@ -1,0 +1,136 @@
+---
+import Page from '../../components/Page.astro';
+import FileUpload from '../../components/FileUpload.astro';
+---
+<style is:global>
+    .missed {
+        border: 1px dashed #f33;
+    }
+</style>
+<Page title="Event Packer">
+    <div class="panel phantommuff" style="text-align: center; width: fit-content; margin: auto;">
+        <h1 style="margin: 0.2em;">Event Packer</h1>
+        Pack event files into a single <code>.pack</code> file
+        <hr/>
+        <div style="width: 50vw;">
+            {
+                [
+                    {
+                        name: 'Event Script <span style="color: var(--primary-color);" title=".hx, .hxs, .hxc, .hscript">(hscript file)</span>',
+                        required: true,
+                        icon: 'script',
+                        accept: '.hx,.hscript,.hxs,.hsc'
+                    },
+                    {
+                        name: 'Parameters (.json)',
+                        required: true,
+                        icon: 'json',
+                        accept: '.json'
+                    },
+                    {
+                        name: 'Icon (.png)',
+                        required: false,
+                        icon: 'image',
+                        accept: '.png,.jpg,.jpeg'
+                    },
+                    {
+                        name: 'UI Script (.ui.hx)<sup style="color: var(--primary-color); cursor: help;" title="Script that generates a dynamic\nicon inside the Chart Editor\n\nThis field is not required">?</sup>',
+                        required: false,
+                        icon: 'ui-script',
+                        accept: '.ui.hx,.ui.hscript,.ui.hxs,.ui.hsc'
+                    }
+                ].map((a) => (
+                    <div class="subpanel" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 3px;">
+                        <div style="display: flex; align-items: center; gap: 12px; text-align: left;">
+                            <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/pixel/" + a.icon + ".png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+                            <span set:html={a.name}/>
+                            {
+                                (a.required) && <sup style="color: #f33; cursor: help; font-size: 1.3em;" title="This field is required">*</sup>
+                            }
+                        </div>
+                        <FileUpload inputid={'input-field-' + a.icon} accept={a.accept}/>
+                    </div>
+                ))
+            }
+            <button style="display: flex; width: 100%;" id="submit-form">
+                <img src={(import.meta.env.DEV?'':import.meta.env.BASE_URL)+'/'+"img/icons/pixel/download.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+                &nbsp;&nbsp;Pack Event Files
+            </button>
+        </div>
+    </div>
+
+    {/* astro < script > tags are processed while building. this is Not an inline script so "async" does work ok */}
+    <script>
+        // https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa
+        function bytesToBase64(bytes:any) {
+            const binString = Array.from(bytes, (byte:number) =>
+                String.fromCodePoint(byte),
+            ).join("");
+            return window.btoa(binString);
+        }
+        async function submitThing(e:MouseEvent) {
+            // the button, used for displaying the disabled style
+            const butt = (e.target as HTMLButtonElement);
+
+            const separator = '________PACKSEP________';
+            const script = document.querySelector('#input-field-script') as HTMLInputElement;
+            const json = document.querySelector('#input-field-json') as HTMLInputElement;
+            const image = document.querySelector('#input-field-image') as HTMLInputElement;
+            const uiScript = document.querySelector('#input-field-ui-script') as HTMLInputElement;
+
+            if (script?.files == null || script?.files[0] == null) {
+                window.alert('No script file was uploaded!');
+                return;
+            }
+            if (json?.files == null || json?.files[0] == null) {
+                window.alert('No parameters file was uploaded!');
+                return;
+            }
+
+            if (butt != null) {
+                butt.style.cursor = 'wait';
+                butt.disabled = true;
+            }
+
+            var resultString = script.files[0].name + separator;
+            resultString += (await script.files[0].text()).trim();
+            resultString += separator;
+            resultString += (await json.files[0].text()).trim();
+            
+            if ((image.files && image.files[0]) || (uiScript.files && uiScript.files[0]))
+                resultString += separator;
+
+			resultString += await new Promise((resolve, reject) => {
+				if (!image.files || !image.files[0]) return resolve("-");
+				let reader = new FileReader();
+				reader.onload = function () {
+					var readerResult:string = reader.result as string
+					if (readerResult != null) resolve(readerResult.replace("data:", "").replace(/^.+,/, ""));
+					else reject(new Error("Failed to read image file"));
+				}
+				reader.readAsDataURL(image.files[0]);
+			});
+
+            if (uiScript.files && uiScript.files[0]) {
+                resultString += separator;
+                resultString += (await uiScript.files[0].text()).trim();
+            }
+
+            var filename = script.files[0].name.replace(/\.(hx|hscript|hxs|hsc)$/, '.pack');
+            // https://stackoverflow.com/a/73775602
+            var element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(resultString));
+            element.setAttribute('download', filename);
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+
+            if (butt != null) {
+                butt.style.cursor = '';
+                butt.disabled = false;
+            }
+        }
+        document.getElementById('submit-form')?.addEventListener('click', submitThing);
+    </script>
+</Page>

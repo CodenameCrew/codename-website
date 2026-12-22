@@ -1,0 +1,27 @@
+---
+import { getCollection } from "astro:content";
+import Wiki from "../../layouts/wiki.astro";
+
+export async function getStaticPaths() {
+	const entries = await getCollection("wiki");
+	var e = entries.map((entry: any) => ({
+		params: { slug: entry.slug },
+		props: { entry },
+	}));
+	// make /wiki/ show the /wiki/index/ content
+	e.push({
+		params: { slug: undefined },
+		props: {
+			entry: entries.filter((a: any) => a.id.startsWith("index"))[0],
+		},
+	});
+	return e;
+}
+
+const { entry }: any = Astro.props;
+const { Content } = await entry.render();
+---
+
+<Wiki frontmatter={entry.data} id={entry.id}>
+	<Content/>
+</Wiki>
