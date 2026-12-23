@@ -25,7 +25,7 @@ const pages = new Set<string>((await getCollection('wiki')).map((entry: { slug: 
                     Written by {frontmatter.author} &bull;
                     <span x-html="getRelativeTimeString(lastUpdated)" title={new Date(frontmatter.lastUpdated).toDateString()} />
                 </span>
-                <a href={"https://github.com/CodenameCrew/cne-web-test/tree/main/src/content/wiki/" + id}>Edit on GitHub</a>
+                <a href={"https://github.com/CodenameCrew/codename-website/tree/main/src/content/wiki/" + id}>Edit on GitHub</a>
             </div>
             <div class="giscus"></div>
 			<div class="giscus-frame"></div>
@@ -35,8 +35,7 @@ const pages = new Set<string>((await getCollection('wiki')).map((entry: { slug: 
 				data-repo-id="R_kgDOMm2E8w"
 				data-category="Website"
 				data-category-id="DIC_kwDOMm2E884Cio1F"
-				data-mapping="specific"
-				data-term="{{ giscusID }}"
+				data-mapping="url"
 				data-strict="0"
 				data-reactions-enabled="0"
 				data-emit-metadata="0"
