@@ -178,7 +178,7 @@ function getShowCondition(a:any) {
 					)
 				}
 				<template x-for="mod in community" x-bind:key="mod.id">
-					<a x-bind:href="mod.link" target="_blank" rel="noopener" class="mod" style="text-decoration: none; position: relative; width: fit-content;"
+					<a x-bind:href="mod.link || null" target="_blank" rel="noopener" class="mod" style="text-decoration: none; position: relative; width: fit-content;"
 					x-show="curSelected == 'All' || (curSelected == 'Upcoming' && mod.lastUpdated == 'unreleased')">
 						<div style="display: flex; flex-direction: column;">
 							<img x-bind:alt="mod.name" x-bind:src="mod.cover" style="width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border: 2px solid #0004;"/>

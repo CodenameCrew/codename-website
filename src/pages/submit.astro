@@ -86,6 +86,10 @@ import FileUpload from '../components/FileUpload.astro';
 		opacity: 0;
 	}
 
+	#robot-check:empty {
+		display: none;
+	}
+
 	#result {
 		margin: 0;
 		min-height: 1.3em;
@@ -156,8 +160,8 @@ import FileUpload from '../components/FileUpload.astro';
 				</label>
 				<label>
 					<span>Link</span>
-					<input type="url" name="link" maxlength="300" placeholder="https://gamebanana.com/mods/..." required/>
-					<p class="hint">Where people can get it, like GameBanana or GitHub.</p>
+					<input type="url" name="link" id="link" maxlength="300" placeholder="https://gamebanana.com/mods/..." required/>
+					<p class="hint">Where people can get it, like GameBanana or GitHub. You can leave it empty if it's not out yet.</p>
 				</label>
 				<div class="field">
 					<span>Last updated</span>
@@ -174,6 +178,7 @@ import FileUpload from '../components/FileUpload.astro';
 					</div>
 				</div>
 				<input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+				<div id="robot-check"></div>
 				<p id="result"></p>
 				<button type="submit" id="send" style="margin: 0;">Send it</button>
 			</form>
@@ -206,10 +211,13 @@ import FileUpload from '../components/FileUpload.astro';
 		const cover = document.getElementById('cover') as HTMLInputElement;
 		const date = document.getElementById('lastUpdated') as HTMLInputElement;
 		const unreleased = document.getElementById('unreleased') as HTMLInputElement;
+		const link = document.getElementById('link') as HTMLInputElement;
 		const send = document.getElementById('send') as HTMLButtonElement;
 		const result = document.getElementById('result') as HTMLElement;
 		const coverTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 		const today = new Date().toISOString().slice(0, 10);
+		let robot:string|null = null;
+		let robotFailed = false;
 		date.value = date.max = today;
 
 		const field = (name:string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
@@ -220,6 +228,7 @@ import FileUpload from '../components/FileUpload.astro';
 
 		function preview() {
 			date.disabled = unreleased.checked;
+			link.required = !unreleased.checked;
 			document.getElementById('preview-name')!.textContent = field('name') || 'My Cool Mod';
 			document.getElementById('preview-description')!.textContent = field('description') || 'What is it about?';
 			document.getElementById('preview-date')!.textContent = unreleased.checked || !date.value ? 'unreleased' : (window as any).getRelativeTimeString(new Date(date.value));
@@ -237,13 +246,28 @@ import FileUpload from '../components/FileUpload.astro';
 			if (!field('name')) return 'Give your mod a name.';
 			if (!field('author')) return 'Put who made it.';
 			if (!field('description')) return 'Write a short description.';
-			if (!/^https:\/\/\S+$/i.test(field('link'))) return 'The link has to start with https://, like a GameBanana page.';
+			if (!field('link') && !unreleased.checked) return 'Add a link to where people can get it, or tick "Not released yet".';
+			if (field('link') && !/^https:\/\/\S+$/i.test(field('link'))) return 'The link has to start with https://, like a GameBanana page.';
 			if (!unreleased.checked && !date.value) return 'Pick when it was last updated, or tick "Not released yet".';
 			if (!file) return 'Add a cover picture.';
 			if (!coverTypes.includes(file.type)) return 'The cover has to be a png, jpg, webp or gif.';
 			if (file.size > 4 * 1024 * 1024) return 'The cover has to be 4 MB or less.';
 			return '';
 		}
+
+		const robotReady = fetch(botUrl + '/mods/form').then(res => res.json()).then(({ turnstile }) => turnstile && new Promise<void>(resolve => {
+			const script = document.createElement('script');
+			script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+			script.onload = () => {
+				robot = (window as any).turnstile.render('#robot-check', { sitekey: turnstile, theme: 'dark', size: 'flexible' });
+				resolve();
+			};
+			script.onerror = () => {
+				robotFailed = true;
+				resolve();
+			};
+			document.head.append(script);
+		})).catch(() => {});
 
 		form.addEventListener('input', () => {
 			preview();
@@ -261,6 +285,10 @@ import FileUpload from '../components/FileUpload.astro';
 			send.disabled = true;
 			say('Sending...');
 			try {
+				await robotReady;
+				if (robotFailed) throw new Error('The cloudflare robot check couldn\'t load. If something is blocking challenges.cloudflare.com, allow it and reload the page.');
+				const token = robot === null ? '' : (window as any).turnstile.getResponse(robot);
+				if (robot !== null && !token) throw new Error('Wait for the robot check to finish, then send it again.');
 				const data = {
 					name: field('name'),
 					author: field('author'),
@@ -268,11 +296,15 @@ import FileUpload from '../components/FileUpload.astro';
 					link: field('link'),
 					lastUpdated: unreleased.checked ? 'unreleased' : date.value,
 					cover: await readCover(cover.files![0]),
-					website: field('website')
+					website: field('website'),
+					turnstile: token
 				};
 				const res = await fetch(botUrl + '/mods/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
 				const body = await res.json().catch(() => ({}));
-				if (!res.ok) throw new Error(body.error ?? 'Something went wrong, try again later.');
+				if (!res.ok) {
+					if (robot !== null) (window as any).turnstile.reset(robot);
+					throw new Error(body.error ?? 'Something went wrong, try again later.');
+				}
 				document.getElementById('layout')!.hidden = true;
 				document.getElementById('done')!.hidden = false;
 				say('');
