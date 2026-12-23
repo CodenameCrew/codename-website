@@ -1,0 +1,321 @@
+---
+import { siteBase } from '../utils/url';
+import Page from '../components/Page.astro';
+import FileUpload from '../components/FileUpload.astro';
+---
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: 1.3fr 1fr;
+		gap: 16px;
+		width: min(60em, 88vw);
+	}
+
+	form {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		text-align: left;
+	}
+
+	label, .field {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	label > span, .field > span {
+		font-family: 'PhantomMuff';
+	}
+
+	input[type="url"], input[type="date"], textarea {
+		font-family: monospace;
+		font-size: 1em;
+		padding: 5px;
+		background-color: var(--background-secondary-color);
+		border: 1px solid #ccc;
+		border-radius: 8px;
+		color: #fff;
+		color-scheme: dark;
+	}
+
+	input[type="text"] {
+		font-size: 1em;
+	}
+
+	textarea {
+		resize: vertical;
+		min-height: 5em;
+	}
+
+	input:focus, textarea:focus {
+		background-color: var(--background-primary-color);
+		border: 1px solid #fff;
+		box-shadow: 0px 0px 7px var(--primary-color) inset;
+		outline: none;
+	}
+
+	input:disabled {
+		opacity: 0.4;
+	}
+
+	label.check {
+		flex-direction: row;
+		align-items: center;
+		cursor: pointer;
+	}
+
+	.hint {
+		margin: 0;
+		font-size: 0.85em;
+		opacity: 0.7;
+	}
+
+	.trap {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	#robot-check:empty {
+		display: none;
+	}
+
+	#result {
+		margin: 0;
+		min-height: 1.3em;
+	}
+
+	#result.error {
+		color: #ff8a8a;
+	}
+
+	.preview {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		align-items: center;
+	}
+
+	.preview .mod {
+		width: 100%;
+		max-width: 22em;
+		box-sizing: border-box;
+	}
+
+	.preview img {
+		width: 100%;
+		aspect-ratio: 2 / 1;
+		object-fit: cover;
+		border: 2px solid #0004;
+		background: var(--list-background-color);
+	}
+
+	.preview p {
+		text-align: left;
+		overflow-wrap: anywhere;
+	}
+
+	.layout[hidden] {
+		display: none;
+	}
+
+	@media screen and (max-width: 1000px) {
+		.layout {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
+<Page title="Submit a Mod" desc="Send in your Codename Engine mod to get it on the mod list.">
+	<div class="panel" style="width: fit-content; margin: auto;">
+		<div class="phantommuff" style="text-align: center;">
+			<h1 style="margin: 0.2em;">Submit your mod</h1>
+			Made something with Codename Engine? Send it in!
+			<br/>A moderator checks it first, then it shows up in the mod list on the home page.
+			<br/><br/>
+		</div>
+		<hr/>
+		<div class="layout" id="layout">
+			<form id="submit-form" class="subpanel" novalidate>
+				<label>
+					<span>Mod name</span>
+					<input type="text" name="name" maxlength="60" placeholder="My Cool Mod" required/>
+				</label>
+				<label>
+					<span>Made by</span>
+					<input type="text" name="author" maxlength="60" placeholder="You, or your team" required/>
+				</label>
+				<label>
+					<span>Description</span>
+					<textarea name="description" maxlength="300" placeholder="What is it about? Keep it short, it's shown on a small card." required></textarea>
+				</label>
+				<label>
+					<span>Link</span>
+					<input type="url" name="link" id="link" maxlength="300" placeholder="https://gamebanana.com/mods/..." required/>
+					<p class="hint">Where people can get it, like GameBanana or GitHub. You can leave it empty if it's not out yet.</p>
+				</label>
+				<div class="field">
+					<span>Last updated</span>
+					<div class="row">
+						<input type="date" name="lastUpdated" id="lastUpdated"/>
+						<label class="check"><input type="checkbox" name="unreleased" id="unreleased"/> Not released yet</label>
+					</div>
+				</div>
+				<div class="field">
+					<span>Cover picture</span>
+					<div class="row">
+						<FileUpload inputid="cover" accept="image/png,image/jpeg,image/webp,image/gif"/>
+						<p class="hint">png, jpg, webp or gif, up to 4 MB.<br/>2:1 looks best, like 1280×640.</p>
+					</div>
+				</div>
+				<input type="text" name="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+				<div id="robot-check"></div>
+				<p id="result"></p>
+				<button type="submit" id="send" style="margin: 0;">Send it</button>
+			</form>
+			<div class="subpanel preview">
+				<b class="phantommuff">How it will look</b>
+				<div class="mod" style="text-decoration: none;">
+					<div style="display: flex; flex-direction: column; width: 100%;">
+						<img id="preview-cover" alt="" src={siteBase+'/'+'img/mods/example.jpg'}/>
+						<p class="phantommuff" id="preview-name" style="font-size: 1em; margin: 0; margin-top: 0.5em; font-weight: 600;">My Cool Mod</p>
+						<p id="preview-description" style="font-size: 1em; margin: 0; flex-grow: 1;">What is it about?</p>
+						<b class="last-updated" id="preview-date" style="opacity: 50%; margin-top: 1em; font-size: 0.8em;">unreleased</b>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div id="done" class="phantommuff" style="text-align: center;" hidden>
+			<h2>Thanks, it's sent!</h2>
+			A moderator will look at it soon. Once it's accepted, it shows up in the mod list.
+			<br/><br/>
+			<div style="display: flex; justify-content: center; gap: 8px;">
+				<a href={siteBase+'/'} style="text-decoration: none;"><button>Back to the home page</button></a>
+				<button class="col-black" id="again">Send another one</button>
+			</div>
+		</div>
+	</div>
+	<script>
+		import { siteBase, botUrl } from '../utils/url';
+
+		const form = document.getElementById('submit-form') as HTMLFormElement;
+		const cover = document.getElementById('cover') as HTMLInputElement;
+		const date = document.getElementById('lastUpdated') as HTMLInputElement;
+		const unreleased = document.getElementById('unreleased') as HTMLInputElement;
+		const link = document.getElementById('link') as HTMLInputElement;
+		const send = document.getElementById('send') as HTMLButtonElement;
+		const result = document.getElementById('result') as HTMLElement;
+		const coverTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+		const today = new Date().toISOString().slice(0, 10);
+		let robot:string|null = null;
+		let robotFailed = false;
+		date.value = date.max = today;
+
+		const field = (name:string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
+		const say = (text:string, error = false) => {
+			result.textContent = text;
+			result.className = error ? 'error' : '';
+		};
+
+		function preview() {
+			date.disabled = unreleased.checked;
+			link.required = !unreleased.checked;
+			document.getElementById('preview-name')!.textContent = field('name') || 'My Cool Mod';
+			document.getElementById('preview-description')!.textContent = field('description') || 'What is it about?';
+			document.getElementById('preview-date')!.textContent = unreleased.checked || !date.value ? 'unreleased' : (window as any).getRelativeTimeString(new Date(date.value));
+		}
+
+		const readCover = (file:File) => new Promise<string>((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(reader.result as string);
+			reader.onerror = () => reject(new Error('Couldn\'t read the cover picture, try picking it again.'));
+			reader.readAsDataURL(file);
+		});
+
+		function problem() {
+			const file = cover.files?.[0];
+			if (!field('name')) return 'Give your mod a name.';
+			if (!field('author')) return 'Put who made it.';
+			if (!field('description')) return 'Write a short description.';
+			if (!field('link') && !unreleased.checked) return 'Add a link to where people can get it, or tick "Not released yet".';
+			if (field('link') && !/^https:\/\/\S+$/i.test(field('link'))) return 'The link has to start with https://, like a GameBanana page.';
+			if (!unreleased.checked && !date.value) return 'Pick when it was last updated, or tick "Not released yet".';
+			if (!file) return 'Add a cover picture.';
+			if (!coverTypes.includes(file.type)) return 'The cover has to be a png, jpg, webp or gif.';
+			if (file.size > 4 * 1024 * 1024) return 'The cover has to be 4 MB or less.';
+			return '';
+		}
+
+		const robotReady = fetch(botUrl + '/mods/form').then(res => res.json()).then(({ turnstile }) => turnstile && new Promise<void>(resolve => {
+			const script = document.createElement('script');
+			script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+			script.onload = () => {
+				robot = (window as any).turnstile.render('#robot-check', { sitekey: turnstile, theme: 'dark', size: 'flexible' });
+				resolve();
+			};
+			script.onerror = () => {
+				robotFailed = true;
+				resolve();
+			};
+			document.head.append(script);
+		})).catch(() => {});
+
+		form.addEventListener('input', () => {
+			preview();
+			if (result.className === 'error') say('');
+		});
+		cover.addEventListener('change', () => {
+			const file = cover.files?.[0];
+			(document.getElementById('preview-cover') as HTMLImageElement).src = file && coverTypes.includes(file.type) ? URL.createObjectURL(file) : siteBase + '/img/mods/example.jpg';
+		});
+
+		form.addEventListener('submit', async e => {
+			e.preventDefault();
+			const wrong = problem();
+			if (wrong) return say(wrong, true);
+			send.disabled = true;
+			say('Sending...');
+			try {
+				await robotReady;
+				if (robotFailed) throw new Error('The cloudflare robot check couldn\'t load. If something is blocking challenges.cloudflare.com, allow it and reload the page.');
+				const token = robot === null ? '' : (window as any).turnstile.getResponse(robot);
+				if (robot !== null && !token) throw new Error('Wait for the robot check to finish, then send it again.');
+				const data = {
+					name: field('name'),
+					author: field('author'),
+					description: field('description'),
+					link: field('link'),
+					lastUpdated: unreleased.checked ? 'unreleased' : date.value,
+					cover: await readCover(cover.files![0]),
+					website: field('website'),
+					turnstile: token
+				};
+				const res = await fetch(botUrl + '/mods/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+				const body = await res.json().catch(() => ({}));
+				if (!res.ok) {
+					if (robot !== null) (window as any).turnstile.reset(robot);
+					throw new Error(body.error ?? 'Something went wrong, try again later.');
+				}
+				document.getElementById('layout')!.hidden = true;
+				document.getElementById('done')!.hidden = false;
+				say('');
+			} catch (err:any) {
+				say(err instanceof TypeError ? 'Couldn\'t reach the submissions server, check your connection and try again in a bit.' : err.message, true);
+			} finally {
+				send.disabled = false;
+			}
+		});
+
+		document.getElementById('again')!.addEventListener('click', () => location.reload());
+		preview();
+	</script>
+</Page>
