@@ -109,7 +109,7 @@ const { title = 'Home', desc = 'cod name', noFooter = false } = Astro.props;
 							{name: 'API', url: 'api-docs/'},
 							{name: 'Wiki', url: 'wiki/'},
 							{name: 'Tools', url: 'tools/'},
-							{name: 'Contribute', url: 'https://github.com/CodenameCrew/cne-web-test'}
+							{name: 'Contribute', url: 'https://github.com/CodenameCrew/codename-website'}
 						].map((a) => (
 							<a href={a.url.startsWith('http') ? a.url : siteBase+'/'+a.url} style="text-decoration: none;">
 								<button>{a.name}</button>
