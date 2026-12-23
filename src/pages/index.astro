@@ -1,5 +1,5 @@
 ---
-import { siteBase } from '../utils/url';
+import { siteBase, botUrl } from '../utils/url';
 import { getCollection } from "astro:content";
 import Page from '../components/Page.astro';
 import Mod from '../components/Mod.astro';
@@ -146,11 +146,14 @@ function getShowCondition(a:any) {
 			<br/>You can contribute to this website by going to the <a href="https://github.com/CodenameCrew/cne-web-test" target="_blank">Website repository</a>
 			<br/>You can find the engine source by going to the <a href="https://github.com/CodenameCrew/CodenameEngine/" target="_blank">Engine repository</a>
 		</div>
-		<div class="panel" style="display: flex; flex-direction: column;" x-data="{ curSelected: 'All' }">
+		<div class="panel" style="display: flex; flex-direction: column;" x-data="{ curSelected: 'All', community: [] }"
+		x-init={`fetch('${botUrl}/mods').then(r => r.ok ? r.json() : []).then(list => community = list).catch(() => {})`}>
 			<div style="display: flex; align-items: center; justify-content: space-between;">
 				<h2 style="margin: 0;">Mods</h2>
 				<div style="display: flex; justify-content: center; margin-bottom: 5px;">
-					<button disabled style="width: 100%; margin: 0;" set:html={`${getIconButton('external')} Submit your own!`}/>
+					<a href={siteBase+'/submit/'} style="text-decoration: none; width: 100%;">
+						<button style="width: 100%; margin: 0;" set:html={`${getIconButton('external')} Submit your own!`}/>
+					</a>
 				</div>
 			</div>
 			<div style="display: flex; justify-content: center; margin-bottom: 5px;">
@@ -168,12 +171,23 @@ function getShowCondition(a:any) {
 					(mods.length > 0) ? mods.map((a:any) => (
 						<Mod data={a.data} id={a.id} show={getShowCondition(a)} />
 					)) : (
-						<div style="width: 200%;">
+						<div style="width: 200%;" x-show="!community.length">
 						<h2 style="margin: 0;">Nothing here yet...</h2>
 						<i>One day... a mod will be here... it may be yours... hopefully.</i><br/>						
 						</div>
 					)
 				}
+				<template x-for="mod in community" x-bind:key="mod.id">
+					<a x-bind:href="mod.link" target="_blank" rel="noopener" class="mod" style="text-decoration: none; position: relative; width: fit-content;"
+					x-show="curSelected == 'All' || (curSelected == 'Upcoming' && mod.lastUpdated == 'unreleased')">
+						<div style="display: flex; flex-direction: column;">
+							<img x-bind:alt="mod.name" x-bind:src="mod.cover" style="width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border: 2px solid #0004;"/>
+							<p class="phantommuff" style="text-align: left; font-size: 1em; margin: 0; margin-top: 0.5em; font-weight: 600;" x-text="mod.name"></p>
+							<p style="text-align: left; font-size: 1em; margin: 0; flex-grow: 1;" x-text="mod.description"></p>
+							<b class="last-updated" style="opacity: 50%; margin-top: 1em; font-size: 0.8em;" x-text="mod.lastUpdated == 'unreleased' ? 'unreleased' : getRelativeTimeString(new Date(mod.lastUpdated))" x-bind:title="mod.lastUpdated == 'unreleased' ? '' : new Date(mod.lastUpdated).toDateString()"></b>
+						</div>
+					</a>
+				</template>
 				</div>
 			</div>
 		</div>
