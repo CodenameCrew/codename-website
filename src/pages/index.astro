@@ -124,10 +124,10 @@ function getShowCondition(a:any) {
 						<div style="display: flex; flex-wrap: wrap;">
 						{
 							[
-								{name:`${getIconButton('os/windows')} Windows`, link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/windows/main/Codename%20Engine.zip", black: false},
+								{name:`${getIconButton('os/windows')} Windows&nbsp;<span style="font-size: 70%">(x64)</span>`, link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/windows/main/Codename%20Engine.zip", black: false},
 								{name:`${getIconButton('os/apple')} MacOS&nbsp;<span style="font-size: 70%">(Universal)</span>`, 	link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/macos/main/Codename%20Engine.zip",   black: false},
-								{name:`${getIconButton('os/linux')} Linux`, 	link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/linux/main/Codename%20Engine.zip",   black: false},
-								{name:`${getIconButton('os/linux')} ARM64`, 	link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/linux/main/Codename%20Engine-ARM64.zip",   black: true}
+								{name:`${getIconButton('os/linux')} Linux&nbsp;<span style="font-size: 70%">(x64)</span>`, 	link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/linux/main/Codename%20Engine.zip",   black: false},
+								{name:`${getIconButton('os/linux')} Linux&nbsp;<span style="font-size: 70%">(ARM64)</span>`, 	link: "https://nightly.link/CodenameCrew/CodenameEngine/workflows/linux/main/Codename%20Engine-ARM64.zip",   black: true}
 							].map((j) => (
 								<a href={j.link} style="text-decoration: none;">
 								<button set:html={j.name} class={j.black ? 'col-black' : ''}/>
