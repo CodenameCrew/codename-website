@@ -15,9 +15,7 @@ images may now be placed in `public/wiki/images/`
 **please refer to [GUIDELINES.md](/GUIDELINES.md) for wiki guidelines (adding/changing pages)**
 
 ### Mod Index
-at the index page there is mods on the right .    NOT ALL OF THEM ARE PORTED YET u might wanna help out with that process if you want . just go to `src/content/mods/` and place your json there accordingly.
-
-cover images go in `public/img/mods/`
+at the index page there is mods on the right .    all previous mods have ben removed but u can readd them with the submit button on the website or at https://codename-engine.com/submit/
 
 ### API Docs
 u may notice they are simply not there . rn were looking for a way to do it again more efficently without storing like 500 jsons in `src/content/api-docs/` (help)
