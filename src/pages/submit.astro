@@ -125,7 +125,30 @@ import FileUpload from '../components/FileUpload.astro';
 		overflow-wrap: anywhere;
 	}
 
-	.layout[hidden] {
+	.login {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding: 12px;
+	}
+
+	.login p {
+		margin: 0;
+	}
+
+	#account-avatar {
+		border-radius: 50%; /* yeah */
+	}
+
+	.login button {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+	}
+
+	.layout[hidden], .login[hidden], .login button[hidden], .row[hidden] {
 		display: none;
 	}
 
@@ -144,8 +167,17 @@ import FileUpload from '../components/FileUpload.astro';
 			<br/><br/>
 		</div>
 		<hr/>
-		<div class="layout" id="layout">
+		<div class="login" id="login">
+			<p id="login-text" role="status">Loading...</p>
+			<button type="button" id="login-button" hidden><img src={siteBase+'/'+'img/icons/discord.svg'} alt="" width="20" height="20"/> Log in with Discord</button>
+		</div>
+		<div class="layout" id="layout" hidden>
 			<form id="submit-form" class="subpanel" novalidate>
+				<div class="row" id="account" hidden>
+					<img id="account-avatar" alt="" width="32" height="32"/>
+					<span>Logged in as <b id="account-name"></b></span>
+					<button type="button" class="col-black" id="logout" style="margin: 0;">Log out</button>
+				</div>
 				<label>
 					<span>Mod name</span>
 					<input type="text" name="name" maxlength="60" placeholder="My Cool Mod" required/>
@@ -220,6 +252,54 @@ import FileUpload from '../components/FileUpload.astro';
 		let robotFailed = false;
 		date.value = date.max = today;
 
+		const loginBox = document.getElementById('login') as HTMLElement;
+		const loginText = document.getElementById('login-text') as HTMLElement;
+		const loginButton = document.getElementById('login-button') as HTMLButtonElement;
+		const layout = document.getElementById('layout') as HTMLElement;
+		const draftFields = ['name', 'author', 'description', 'link', 'lastUpdated'];
+		const loginErrors:Record<string, string> = {
+			cancelled: 'You cancelled the Discord login. You need it to send a mod.',
+			unavailable: 'The Discord login isn\'t available right now, try again in a bit.',
+			failed: 'The Discord login didn\'t work, try again.'
+		};
+
+		function readLogin(token:string|null) {
+			try {
+				const payload = token!.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+				const user = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(payload), c => c.charCodeAt(0))));
+				return user.expires > Date.now() ? { token: token!, name: String(user.name), avatar: 'https://cdn.discordapp.com/' + (user.avatar ? `avatars/${user.id}/${user.avatar}.png?size=64` : `embed/avatars/${(BigInt(user.id) >> BigInt(22)) % BigInt(6)}.png`) } : null;
+			} catch {
+				return null;
+			}
+		}
+
+		// the bot sends people back here with #login= or #error=	
+		const returned = new URLSearchParams(location.hash.slice(1));
+		const returnedError = returned.get('error');
+		if (returned.has('login')) localStorage.setItem('modLogin', returned.get('login')!);
+		if (returned.has('login') || returnedError) history.replaceState(null, '', location.pathname + location.search);
+		const login = readLogin(localStorage.getItem('modLogin'));
+
+		function askLogin(text:string) {
+			layout.hidden = true;
+			loginBox.hidden = loginButton.hidden = false;
+			loginText.textContent = text;
+		}
+
+		// just incase someone has their internet 2eaking (haha get it? no? ok)
+		function saveDraft() {
+			sessionStorage.setItem('modDraft', JSON.stringify({ ...Object.fromEntries(draftFields.map(name => [name, field(name)])), unreleased: unreleased.checked }));
+		}
+
+		function loadDraft() {
+			const draft = JSON.parse(sessionStorage.getItem('modDraft') ?? 'null');
+			sessionStorage.removeItem('modDraft');
+			if (!draft) return;
+			for (const name of draftFields) (form.elements.namedItem(name) as HTMLInputElement).value = draft[name];
+			unreleased.checked = draft.unreleased;
+			preview();
+		}
+
 		const field = (name:string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
 		const say = (text:string, error = false) => {
 			result.textContent = text;
@@ -255,7 +335,7 @@ import FileUpload from '../components/FileUpload.astro';
 			return '';
 		}
 
-		const robotReady = fetch(botUrl + '/mods/form').then(res => res.json()).then(({ turnstile }) => turnstile && new Promise<void>(resolve => {
+		const loadRobot = (turnstile:string) => new Promise<void>(resolve => {
 			const script = document.createElement('script');
 			script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 			script.onload = () => {
@@ -267,7 +347,31 @@ import FileUpload from '../components/FileUpload.astro';
 				resolve();
 			};
 			document.head.append(script);
-		})).catch(() => {});
+		});
+
+		let robotReady:Promise<void>|undefined;
+		fetch(botUrl + '/mods/form').then(res => res.json()).then(info => {
+			if (info.login && !login) return askLogin(loginErrors[returnedError ?? ''] ?? 'Log in with Discord to send your mod, so the moderators know who it\'s from.');
+			loginBox.hidden = true;
+			layout.hidden = false;
+			if (login) {
+				document.getElementById('account')!.hidden = false;
+				document.getElementById('account-name')!.textContent = login.name;
+				(document.getElementById('account-avatar') as HTMLImageElement).src = login.avatar;
+				loadDraft();
+			}
+			if (info.turnstile) robotReady = loadRobot(info.turnstile);
+		}).catch(() => {
+			loginText.textContent = 'Couldn\'t reach the submissions server, check your connection and reload the page in a bit.';
+		});
+
+		loginButton.addEventListener('click', () => {
+			location.href = botUrl + '/auth/site?' + new URLSearchParams({ from: location.origin + location.pathname });
+		});
+		document.getElementById('logout')!.addEventListener('click', () => {
+			localStorage.removeItem('modLogin');
+			location.reload();
+		});
 
 		form.addEventListener('input', () => {
 			preview();
@@ -297,15 +401,23 @@ import FileUpload from '../components/FileUpload.astro';
 					lastUpdated: unreleased.checked ? 'unreleased' : date.value,
 					cover: await readCover(cover.files![0]),
 					website: field('website'),
-					turnstile: token
+					turnstile: token,
+					login: login?.token
 				};
 				const res = await fetch(botUrl + '/mods/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
 				const body = await res.json().catch(() => ({}));
+				if (res.status === 401) {
+					saveDraft();
+					localStorage.removeItem('modLogin');
+					say('');
+					// it might seem crazy what im about to say
+					return askLogin('Your login ran out, log in again. What you typed is kept, you only have to pick the cover again.');
+				}
 				if (!res.ok) {
 					if (robot !== null) (window as any).turnstile.reset(robot);
 					throw new Error(body.error ?? 'Something went wrong, try again later.');
 				}
-				document.getElementById('layout')!.hidden = true;
+				layout.hidden = true;
 				document.getElementById('done')!.hidden = false;
 				say('');
 			} catch (err:any) {
