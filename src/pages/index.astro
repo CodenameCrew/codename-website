@@ -5,13 +5,6 @@ import Page from '../components/Page.astro';
 import Mod from '../components/Mod.astro';
 import poop from '../donators.json';
 
-const modsCollection = await getCollection("mods");
-const mods = modsCollection.map((data:any) => data);
-
-mods.sort((a:any, b:any) => {
-    return Date.parse(b.data.lastUpdated) - Date.parse(a.data.lastUpdated);
-});
-
 function getTotalDonations(d:any):number {
 	var amount = 0;
 	for (let i = 0; i < d.donations.length; i++) {
@@ -44,6 +37,7 @@ function getShowCondition(a:any) {
 		display: grid;
 		grid-template-columns: 1.2fr 0.8fr;
 		gap: 16px;
+		background: none;
 	}
 
 	.mod-container {
@@ -108,7 +102,8 @@ function getShowCondition(a:any) {
 							[
 								{name:`${getIconButton('github')} GitHub`, 			link: "https://github.com/CodenameCrew/CodenameEngine/releases"},
 							 	{name:`${getIconButton('gamebanana')} GameBanana`, 	link: "https://gamebanana.com/mods/download/598553"},
-							 	{name:`${getIconButton('itch')} itch.io`, 		   	link: "https://nex-isdumb.itch.io/codename-engine/purchase"}
+							 	{name:`${getIconButton('itch')} itch.io`, 		   	link: "https://nex-isdumb.itch.io/codename-engine/purchase"},
+								{name:`${getIconButton('gamejolt')} GameJolt`, 		link: "https://gamejolt.com/games/codename-engine/1135720"}
 							].map((j) => (
 								<a href={j.link} style="text-decoration: none;">
 								<button set:html={j.name}/>
@@ -152,7 +147,10 @@ function getShowCondition(a:any) {
 				<h2 style="margin: 0;">Mods</h2>
 				<div style="display: flex; justify-content: center; margin-bottom: 5px;">
 					<a href={siteBase+'/submit/'} style="text-decoration: none; width: 100%;">
-						<button style="width: 100%; margin: 0;" set:html={`${getIconButton('external')} Submit your own!`}/>
+						<button style="width: 100%; margin: 0;">
+							<img src={siteBase+'/'+"img/icons/pixel/upload.png"} alt=" " width="16" height="16" style="image-rendering: pixelated;"/>
+							&nbsp;Submit your own!
+						</button>
 					</a>
 				</div>
 			</div>
@@ -167,27 +165,22 @@ function getShowCondition(a:any) {
 			<hr style="width: 100%;"/>
 			<div class="subpanel" style="height: 60vh;">
 				<div class="mod-container">
-				{
-					(mods.length > 0) ? mods.map((a:any) => (
-						<Mod data={a.data} id={a.id} show={getShowCondition(a)} />
-					)) : (
-						<div style="width: 200%;" x-show="!community.length">
+					<div style="width: 200%;" x-show="!community.length">
 						<h2 style="margin: 0;">Nothing here yet...</h2>
 						<i>One day... a mod will be here... it may be yours... hopefully.</i><br/>						
-						</div>
-					)
-				}
-				<template x-for="mod in community" x-bind:key="mod.id">
-					<a x-bind:href="mod.link || null" target="_blank" rel="noopener" class="mod" style="text-decoration: none; position: relative; width: fit-content;"
-					x-show="curSelected == 'All' || (curSelected == 'Upcoming' && mod.lastUpdated == 'unreleased') || (curSelected == 'Featured' && (mod.tags || []).includes('featured')) || (curSelected == 'Admin Pick' && (mod.tags || []).includes('admin-pick'))">
-						<div style="display: flex; flex-direction: column;">
-							<img x-bind:alt="mod.name" x-bind:src="mod.cover" style="width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border: 2px solid #0004;"/>
-							<p class="phantommuff" style="text-align: left; font-size: 1em; margin: 0; margin-top: 0.5em; font-weight: 600;" x-text="mod.name"></p>
-							<p style="text-align: left; font-size: 1em; margin: 0; flex-grow: 1;" x-text="mod.description"></p>
-							<b class="last-updated" style="opacity: 50%; margin-top: 1em; font-size: 0.8em;" x-text="mod.lastUpdated == 'unreleased' ? 'unreleased' : getRelativeTimeString(new Date(mod.lastUpdated))" x-bind:title="mod.lastUpdated == 'unreleased' ? '' : new Date(mod.lastUpdated).toDateString()"></b>
-						</div>
-					</a>
-				</template>
+					</div>
+
+					<template x-for="mod in community" x-bind:key="mod.id">
+						<a x-bind:href="mod.link || null" target="_blank" rel="noopener" class="mod" style="text-decoration: none; position: relative; width: fit-content;"
+						x-show="curSelected == 'All' || (curSelected == 'Upcoming' && mod.lastUpdated == 'unreleased') || (curSelected == 'Featured' && (mod.tags || []).includes('featured')) || (curSelected == 'Admin Pick' && (mod.tags || []).includes('admin-pick'))">
+							<div style="display: flex; flex-direction: column;">
+								<img x-bind:alt="mod.name" x-bind:src="mod.cover" style="width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border: 2px solid #0004;"/>
+								<p class="phantommuff" style="text-align: left; font-size: 1em; margin: 0; margin-top: 0.5em; font-weight: 600;" x-text="mod.name"></p>
+								<p x-bind:style="'text-align: left; margin: 0; flex-grow: 1; font-size: ' + (Math.min(1, Math.max(0.64, (100 / mod.description.length)))) + 'em;'" x-text="mod.description"></p>
+								<b class="last-updated" style="opacity: 50%; margin-top: 1em; font-size: 0.8em;" x-text="mod.lastUpdated == 'unreleased' ? 'unreleased' : getRelativeTimeString(new Date(mod.lastUpdated))" x-bind:title="mod.lastUpdated == 'unreleased' ? '' : new Date(mod.lastUpdated).toDateString()"></b>
+							</div>
+						</a>
+					</template>
 				</div>
 			</div>
 		</div>

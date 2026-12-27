@@ -90,6 +90,10 @@ import FileUpload from '../components/FileUpload.astro';
 		display: none;
 	}
 
+	#preview-desc-too-long {
+		display: none;
+	}
+
 	#result {
 		margin: 0;
 		min-height: 1.3em;
@@ -221,6 +225,10 @@ import FileUpload from '../components/FileUpload.astro';
 						<img id="preview-cover" alt="" src={siteBase+'/'+'img/mods/example.jpg'}/>
 						<p class="phantommuff" id="preview-name" style="font-size: 1em; margin: 0; margin-top: 0.5em; font-weight: 600;">My Cool Mod</p>
 						<p id="preview-description" style="font-size: 1em; margin: 0; flex-grow: 1;">What is it about?</p>
+						<div id="preview-desc-too-long" style="display: none;">
+							<br/>
+							<p class="phantommuff" style="font-size: 1em; margin: 0; flex-grow: 1; color: #ff0;">⚠ Try to keep it short!</p>
+						</div>
 						<b class="last-updated" id="preview-date" style="opacity: 50%; margin-top: 1em; font-size: 0.8em;">unreleased</b>
 					</div>
 				</div>
@@ -306,12 +314,16 @@ import FileUpload from '../components/FileUpload.astro';
 			result.className = error ? 'error' : '';
 		};
 
+		const maxChars = 100;
 		function preview() {
 			date.disabled = unreleased.checked;
 			link.required = !unreleased.checked;
+			var desc = document.getElementById('preview-description');
 			document.getElementById('preview-name')!.textContent = field('name') || 'My Cool Mod';
-			document.getElementById('preview-description')!.textContent = field('description') || 'What is it about?';
+			desc!.textContent = field('description') || 'What is it about?';
+			desc!.style.fontSize = (Math.min(1, Math.max(0.64, (maxChars / desc!.textContent.length)))) + 'em';
 			document.getElementById('preview-date')!.textContent = unreleased.checked || !date.value ? 'unreleased' : (window as any).getRelativeTimeString(new Date(date.value));
+			document.getElementById('preview-desc-too-long')!.style.display = (desc!.textContent.length > maxChars) ? 'block' : 'none';
 		}
 
 		const readCover = (file:File) => new Promise<string>((resolve, reject) => {
