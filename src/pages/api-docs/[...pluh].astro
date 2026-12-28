@@ -5,6 +5,7 @@ import ApiSection from '../../components/api/ApiSection.astro';
 import InlineCode from '../../components/InlineCode.astro';
 import { getCollection } from "astro:content";
 import { deprecationMessage, isHidden, type ApiType } from '../../utils/api-docs';
+import { siteBase } from '../../utils/url';
 
 interface Props {
     id: string;
@@ -29,9 +30,17 @@ const vars = supported.filter((field) => field.kind === 'var' || field.kind === 
 const funcs = supported.filter((field) => field.kind === 'function');
 ---
 <APIPage title={id.replaceAll('/', '.')} current={id}>
-    <div class="api-title">
-        <span class="phantommuff">{entry.name}</span>
-        <span class="api-kind">{entry.kind}</span>
+    <div>
+        <a href={'https://github.com/CodenameCrew/CodenameEngine/blob/main/source/' + id + '.hx'} target="_blank" style="float: right; text-decoration: none;">
+            <button>
+                <img src={siteBase + "/img/icons/github.svg"} width="20" height="20"/>&nbsp;
+                View Source
+            </button>
+        </a>
+        <div class="api-title">
+            <span class="phantommuff">{entry.name}</span>
+            <span class="api-kind">{entry.kind}</span>
+        </div>
     </div>
     <hr/>
     {entry.alias && <p><InlineCode lang="haxe" code={`typedef ${entry.name} = ${entry.alias};`}/></p>}
