@@ -19,6 +19,7 @@
         ]],
         ["scripting", "Callbacks and Script Events", [
             ["playstate", "PlayState Related Scripts", [
+                ["overview", "General Overview"],
                 ["character", "Character Scripts"],
                 ["stage", "Stage Scripts"],
                 ["song", "Song Scripts"],

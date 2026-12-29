@@ -1,0 +1,407 @@
+---
+author: SplatterDash
+desc: Gives a general overview on PlayState scripts.
+lastUpdated: 2026-12-29T05:54:23.089Z
+title: Scripting - PlayState Script Overview
+---
+import Note from '../../../../../components/Note.astro';
+
+# PlayState-Related Scripts Overview
+
+You'll learn later about how to modify, replace and/or create completely new states, but it's important to note that there's one exception to the rule: PlayState.
+
+Unlike other states, PlayState has its own **[ScriptPack](../../../../../api-docs/funkin/backend/scripting/ScriptPack)** that adds onto (or replaces some of) the callbacks you read on the previous page. These callbacks allow for more functionality and interaction with the meat and potatoes of Funkin - the gameplay itself. So instead of modifying PlayState itself, you can instead modify and script elements that PlayState uses!
+
+This sub-section basically talks about everything you can modify *within* PlayState. We'll start with the calls that every PlayState script can utilize, and as you explore more pages, you can learn about how these scripts can expand on what you can do!
+
+# What Kinds of PlayState Scripts Are Available?
+
+There are five major types to cover:
+- **Character Scripts**, which apply to characters.
+- **Stage Scripts**, which apply to stages.
+- **Song Scripts**, which apply to songs.
+- **Song Events**, which allow you to create custom events for charts.
+- **Note Types**, which allow you to create custom note types for charts.
+
+**Character** and **Stage** scripts in particular may be loaded outside of PlayState, for example in editors, although they won't have any impact just yet. **Song Events** and **Note Types** can be viewable in the Chart Editor.
+
+<Note level="note">
+When playing through a song, *all associated scripts* will be loaded. This means that you can - and most likely will - be running more than one script at a time.
+
+To illustrate this - a song can, simultaneously, run a character script, stage script, one local song script, two global song scripts, a note type script, and a script for a custom event. And more if you want it to.
+
+All of these scripts running at once can allow you to separate scripts based on functions, making for better code organization; however, it's important to keep track of what scripts are running to prevent conflicts and bugs from arising!
+</Note>
+
+# All PlayState ScriptPack Calls
+
+The following section covers *all* of the calls you can make in any script within PlayState's ScriptPack.
+
+Many of them have `event` parameters - even if you don't use them, you must include them in the function parenthesis when making the function in your script!
+
+## `create()`
+***Runs: on state/script create***
+
+This one is the most self-explanatory of the bunch.
+
+## `onPreGenerateStrums(event)`
+***Runs: before beginning the process of generating the strumlines***
+
+`event` is a cancellable `AmountEvent` with the following properties:
+- `amount`: How many strums to generate in each strum line (default is `null`, which will generate the default amount of 4).
+
+## `onPostGenerateStrums(event)`
+***Runs: after completing the process of generating the strumlines***
+
+The `event` parameter is the same as what's passed into `onPreGenerateStrums`.
+
+## `onStrumCreation(event)`
+***Runs: before generating an individual strum***
+
+`event` is a cancellable `StrumCreationEvent` with the following properties:
+- `strum`: The strum being created.
+- `player`: Integer ID of the player.
+- `strumID`: Integer strum ID.
+- `animPrefix`: Animation prefix. For example, `animPrefix = left` will load the animations `arrowLEFT`, `left press`, and `left confirm`.
+- `sprite`: Name/path of the image for the strum sprite.
+
+In addition, the following functions are available as part of `event`:
+- `cancelAnimation()`: Cancels the alpha tween animation for the strum.
+
+## `onPostStrumCreation(event)`
+***Runs: after generating an individual strum***
+
+The `event` parameter is the same as what's passed into `onStrumCreation`.
+
+## `onNoteCreation(event)`
+***Runs: before creating an individual note***
+
+`event` is a cancallable `NoteCreationEvent` with the following properties:
+- `note`: The note that is being created.
+- `strumID`: The integer ID of the strum, with 0 being the left-most strum.
+- `noteType`: Name of the note type. 
+- `noteTypeID`: Integer ID of the note type.
+- `strumLineID`: Integer ID of the strum line this note belongs to.
+- `mustHit`: Whether the note needs to be hit by the player.
+- `noteSprite`: Name of the texture for the note sprite. Use if you're only looking to replace the texture of the note.
+- `noteScale`: Scale of the note sprite.
+- `animSuffix`: Sing animation suffix. Defaults to "-alt" for alt animation notes or "" otherwise.
+
+## `onPostNoteCreation(event)
+***Runs: after creating an individual note***
+
+The `event` parameter is the same as what's passed into `onNoteCreation`.
+
+## `postCreate()`
+***Runs: after loading all elements of the PlayState***
+
+This function is helpful if you want to run code after the cutscenes begin - otherwise, use `createPost` to run any code before the cutscenes begin.
+
+## `onStartCountdown(event)`
+***Runs: before starting the opening countdown***
+
+`event` is a generic `CancellableEvent`. Calling `event.cancel()` simply cancels the countdown. Most useful if you'd like to run cutscenes via special code before playing a song.
+
+<Note level="warning">
+The song will not start if this event is cancelled! You will need to start the song on a later call!
+</Note>
+
+## `onPostStartCountdown()`
+***Runs: after starting the opening countdown***
+
+Pretty self explanatory, but can be useful if you want to do something immediately after the countdown begins.
+
+## `onCountdown(event)`
+***Runs: Before running any and every piece of the countdown***
+
+`event` is a cancellable `CountdownEvent` with the following properties:
+- `swagCounter`: Current count of the countdown, with 0 being the start and the length (4 by default) being the song start.
+- `volume`: Volume to play the countdown sound, with 0 being 0% and 1.0 (default) being 100%.
+- `soundPath`: Path to the sound to play.
+- `spritePath`: Path to the sprite to display.
+- `scale`: Scale of the sprite. Default is 0.6.
+- `antialiasing`: Whether the sprite is antialiased. Default is `true.`
+
+## `onPostCountdown(event)`
+***Runs: after running any and every part of the countdown***
+
+The `event` parameter is identical to the one used in `onCountdown`, but a few more properties are defined:
+- `sprite`: The created countdown sprite.
+- `spriteTween`: The created tween for `sprite`.
+- `sound`: The created countdown sound.
+
+## `onSongStart()`
+***Runs: before starting the song's audio***
+
+Useful for if you'd like to start an animation or perform a cutscene as the song starts.
+
+## `onStartSong()`
+***Runs: after starting the song's audio***
+
+Waits until immediately after starting audio.
+
+## `onFocusLost()`
+***Runs: on game losing focus (i.e. the player tabs out or minimizes the game)***
+
+Self-explanatory, but it can be useful to also stop animations or videos from playing as needed.
+
+## `onFocus()`
+***Runs: on returning focus to the game (i.e. the player tabs back into the game)***
+
+Useful for resync or restarting animations or videos on tab-in.
+
+## `onVocalsResync()`
+***Runs: on resyncing vocals (usually after unpausing the game or re-focusing the game)***
+
+Self-explanatory, but if you have any sounds synced to vocals this can be a good function to run to help them keep in sync.
+
+## `onGamePause(event)`
+***Runs: on pausing the game***
+
+`event` is a cancellable `PauseGameEvent` with the following properties:
+- `excludeList`: An array of items to exclude from being disabled (cameras, tweens, timers, sounds) when the game pauses. Empty by default.
+- `allowGitaroo`: Whether to allow the Gitaroo menu to appear. Defaults to the value of the `ALLOW_GITAROO` flag.
+
+## `onSubStateOpen(event)`
+***Runs: before opening a new substate (excluding the pause menu)***
+
+`event` is a cancellable `StateEvent` with the following properties:
+- `substate`: The substate that the game is about to switch to.
+
+## `onSubStateClose(event)`
+***Runs: after opening a new substate (excluding the pause menu)***
+
+`event` is a cancellable `StateEvent` with the following properties:
+- `substate`: The substate that the game is about to switch out of.
+
+Note that `substate` in this function may NOT be the same as `substate` in `onSubStateOpen`.
+
+## `onBopZoom(event)`
+***Runs: before performing a camera modulo/zoom***
+
+`event` is a cancellable `BopZoomEvent` with the following properties:
+- `useZoomMultiplier`: Whether to use the camera's `zoomMultiplier` property. Defaults to the value of the `USE_CAM_ZOOM_MULT` flag.
+- `maxZoomMultipler`: If `useZoomMultiplier` is `true` and PlayState's current `camZoomingMult` value is greater than or equal to this value, the zoom will be skipped. Defaults to the value of the `MAX_CAMERA_ZOOM_MULT` flag.
+- `zoomStrength`: Zoom strength multiplier. Defaults to the value of the `DEFAULT_CAM_ZOOM_STRENGTH` flag.
+
+## `onPostBopZoom(event)`
+***Runs: after performing a camera module/zoom OR if the `onBopZoom` event is cancelled***
+
+The `event` parameter is identical to the one used in `onBopZoom`.
+
+<Note level="warning">
+Note that this function will fire *even if* `onBopZoom` is cancelled.
+</Note>
+
+## `onCameraMove(event)`
+***Runs: before moving the camera to a character's camera position***
+
+`event` is a cancellable `CamMoveEvent` with the following properties:
+- `position`: FlxPoint defining the camera's final position.
+- `strumLine`: The currently focused strumline.
+- `focusedCharacters`: Number of focused characters.
+
+## `onEvent(event)`
+***Runs: before executing a chart event***
+
+`event` is a `ChartEvent` with the following properties:
+- `name`: Name of the event.
+- `time`: Time, in ms, when the event should be executed.
+- `params`: Dynamic array of event parameters.
+- `global`: Whether the event is a global chart event. Can be null.
+
+## `onPostEvent(event)`
+***Runs: after executing a chart event***
+
+The `event` parameter is identical to the one used in `onEvent`.
+
+## `onCharacterChange(event)`
+***Runs: before performing a Character Change chart event, but AFTER `onEvent` is called***
+
+`event` is a cancellable `CharacterChangeEvent` with the following properties:
+- `oldChar`: The character that's about to be replaced.
+- `newChar`: The character about to replace `oldChar`.
+- `event`: The ChartEvent associated with the character change event.
+- `strumLine`: The target StrumLine for this event.
+
+## `onInputUpdate(event)`
+***Runs: before registering any inputs***
+
+`event` is a cancellable `InputSystemEvent` with the following properties:
+- `pressed`: Array of boolean values. If a boolean is `true`, then the associated strum was pressed.
+- `justPressed`: Array of boolean values. If a boolean is `true`, then the associated strum was just pressed.
+- `justReleased`: Array of boolean values. If a boolean is `true`, then the associated strum was just released.
+- `strumLine`: StrumLine object where the input is being processed.
+- `strumLineID`: Integer ID of the strum line.
+
+An easy way to determine if a strumline was pressed, just pressed, or just released can be to use:
+```haxe
+var justPressIndiv = event.pressed[event.strumLineID];
+```
+
+## `onPostInputUpdate(event)`
+***Runs: after registering any inputs***
+
+The `event` parameter is identical to the one used in `onInputUpdate`.
+
+## `onGameOver(event)`
+***Runs: before going to the Game Over substate***
+
+`event` is a cancellable `GameOverEvent` with the following properties:
+- `x`: X position of where the gameover character will be
+- `y`: Y position of where the gameover character will be
+- `character`: Character that died. Default is "boyfriend".
+- `deathCharID`: The game over character/sprite name. Default is whatever's specified in the character XML.
+- `isPlayer`: Whether or not the character has `isPlayer` (if the character is on the player strumline)
+- `gameOverSong`: Path/name to the game over music (from "music/"). Default is "gameOver".
+- `lossSFX`: Path/name to the sound played at the beginning of the game over. Default is "gameOverSFX" (the mic drop).
+- `retrySFX`: Path/name to the sound played when the player retries. Default is "gameOverEnd".
+
+## `onPostGameOver(event)`
+***Runs: after going to the Game Over substate***
+
+The `event` parameter is identical to the one used in `onGameOver`.
+
+## `onSongEnd(event)`
+***Runs: before ending a song and moving to the next one or the menus***
+
+`event` is a generic `CancellableEvent`. Calling `event.cancel()` simply stops stopping the song. This event is most useful for running cutscenes.
+
+<Note level="warning">
+Cancelling this event will also stop the song from ending!
+</Note>
+
+## `onRegisterSmoothTransition()`
+***Runs: after registering the data required for a smooth transition between songs (i.e. in story mode/playlists)***
+
+While you cannot cancel this event, you can modify the data through `PlayState.smoothTransitionData`.
+
+## `onPlayerMiss(event)`
+***Runs: before performing miss calculations***
+
+`event` is a cancellable `NoteMissEvent` with the following properties:
+- `note`: The note that was missed.
+- `score`: Amount to modify the player's score by. This number can be positive or negative - negative deducts from the score, positive adds. Default is -10.
+- `misses`: Amount to add to the player's "misses" counter. Default is 1.
+- `muteVocals`: Whether or not to mute the player's vocals. Default is the value of the `DEFAULT_MUTE_VOCALS_ON_MISS` flag.
+- `healthGain`: Amount of health gained from missing the note. Can be positive (add) or negative (subtract). Default values are -0.1425 (if the note is a sustain note and the flag `SUSTAINS_AS_ONE_NOTE` is `true`), -0.0475 (if the note is not a sustain OR the flag `SUSTAINS_AS_ONE_NOTE` is `false`), and -0.04 (if there's no note, ex. ghost tap).
+- `missSound`: Path to any applicable sound to play.
+- `missVolume`: Volume to play miss sound at. Default is randomly chosen between 0.1 and 0.2.
+- `ghostMiss`: Whether or not this miss is a ghost tap or a note miss.
+- `gfSad`: Whether or not you make your girlfriend depressed. Default is `true` if combo is over 5.
+- `gfSadAnim`: Name of the GF sad animation. Will only play if `gfSad` is `true`.
+- `forceGfAnim`: Whether or not GF's sad animation will override any currently playing animation. Will only play if `gfSad` is `true`.
+- `forceAnim`: Whether or not to force the player character to play their miss animation. Can be `null` - if so, it forces based on the character XML data. Default is `true`.
+- `animSuffix`: Suffix of the player's miss animation name. Default is "miss" for miss notes, "-alt" for alt notes, and "" otherwise.
+- `character`: Character that pressed the note.
+- `characters`: Array of characters that pressed the note.
+- `playerID`: Integer; whether the character is a player character.
+- `noteType`: The missed note's note type name (if it's a default note, it will be `null`).
+- `direction`: Integer; direction of the press. 0 = Left, 1 = Up, 2 = Down, 3 = Right.
+- `accuracy`: 0-1 float representing accuracy gained if the player pressed the note. Can be null - if so, it means no accuracy is gained.
+
+In addition, the following functions are available as part of `event`:
+- `preventMissSound()`: Prevents miss sound from being played.
+- `preventResetCombo()`: Prevents combo from being reset to 0.
+- `preventStunned()`: Prevents the player from being "stunned", which... does nothing, actually.
+- `preventAnim()`: Prevents the character from playing their miss animation.
+- `preventDeletion()`: Prevents the note from being deleted.
+- `preventVocalsUnmute()`: Prevents the vocals from being unmuted.
+- `preventVocalsMute()`: Prevents vocals from being muted.
+
+## `onPostPlayerMiss(event)`
+***Runs: after performing miss calculations OR after `onPlayerMiss` is cancelled***
+
+The `event` parameter is identical to the one used in `onPlayerMiss`.
+
+## `onNoteHit(event)`
+***Runs: before performing calculations regarding any strumline hitting a note***
+
+`event` is a cancellable `NoteHitEvent` with the following properties:
+- `misses`: Whether a miss should be added. Default is `false`.
+- `countAsCombo`: Whether hitting this note affects the combo amount. Default is `true`.
+- `countScore`: Whether this event affects the score amount. Default is `true`.
+- `showRating`: Master control to show all ratings sprites - combo numbers, combo sprite, and rating sprite. Default is `true`.
+- `displayRating`: Whether to show rating sprite (if `showRating` is `true`). Default is `true`.
+- `displayCombo`: Whether to show combo sprite like in Week 7 patches (if `showRating` is `true`). Default is `false`.
+- `note`: The note that was hit.
+- `character`: Character that pressed the note.
+- `characters`: Array of characters that pressed the note.
+- `player`: Whether or not this is a player hit or CPU hit.
+- `noteType`: The missed note's note type name (if it's a default note, it will be `null`).
+- `animSuffix`: Suffix of the player's sing animation name. Default is "-alt" for alt notes, and "" otherwise.
+- `ratingPrefix`: Prefix of the rating sprite's path. Default is "game/score/".
+- `ratingSuffix`: Suffix of the rating sprite's path. Can be null.
+- `direction`: Integer; direction of the press. 0 = Left, 1 = Up, 2 = Down, 3 = Right.
+- `score`: Amount to modify the player's score by. This number can be positive or negative - negative deducts from the score, positive adds.
+- `accuracy`: 0-1 float representing accuracy gained if the player pressed the note. Can be null - if so, it means no accuracy is gained.
+- `healthGain`: Amount of health gained from missing the note. Can be positive (add) or negative (subtract).
+- `rating`: Name of the rating. Can be customizable, but the defaults are "sick", "good", "bad", and "shit".
+- `showSplash`: Whether to show a note splash. Defaults to `true` if the rating is `sick` and `false` otherwise.
+- `numScale`: Scale of the combo number sprites. Can be, and defaults to, `null` (which means the scale will be 0.7).
+- `numAntialiasing`: Whether antialiasing is enabled on the combo number sprites. Can be, and default is, `null` (which means antialiasing is `true`).
+- `ratingScale`: Scale of the rating sprites. Can be, and defaults to, `null` (which means the scale will be 0.7).
+- `ratingAntialiasing`: Whether antialiasing is enabled on the rating sprites. Can be, and default is, `null` (which means antialiasing is `true`).
+- `forceAnim`: Whether or not to force the player character to play their miss animation. Can be `null` - if so, it forces based on the character XML data. Default is `true`.
+- `healthIcon`: The health icon for the character.
+- `charsComboAnim`: Whether anyone with an animation for the specific combo should play it (ex. GF's "combo50" animation). Can be null.
+
+In addition, the following functions are available as part of `event`:
+- `preventAnim()`: Prevents the character from playing their miss animation.
+- `preventDeletion()`: Prevents the note from being deleted.
+- `forceDeletion()`: Forces the note to be deleted.
+- `preventSustainClip()`: Prevents sustain from being cut (only works if note is a sustain).
+- `preventVocalsUnmute()`: Prevents the vocals from being unmuted.
+- `preventVocalsMute()`: Prevents vocals from being muted.
+- `preventCamZooming()`: Prevents the regular camera modulo from occuring.
+- `preventLastSustainHit()`: Prevents sustain tail from being automatically hit when the piece before it is hit.
+- `preventStrumGlow()`: Prevents strum from glowing after note has been pressed.
+
+## `onPostNoteHit(event)`
+***Runs: after performing calculations regarding any strumline hitting a note***
+
+The `event` parameter is identical to the one used in `onNoteHit`.
+
+## `onRatingsShown(event)`
+***Runs: before showing EITHER:***
+- ***Combo number(s) sprites OR***
+- ***"Combo" text sprite OR***
+- ***Rating sprites (sick, good, etc)***
+
+`event` is a cancellable `RatingsShowEvent` with the following properties:
+- `ratingsSprite`: The ratings sprite. Can be null.
+- `numberSprite`: The combo numbers sprite. Can be null.
+- `comboSprite`: The combo sprite. Can be null.
+- `numScale`: Scale of the combo number sprites. Can be, and defaults to, `null` (which means the scale will be 0.7).
+- `numAntialiasing`: Whether antialiasing is enabled on the combo number sprites. Can be, and default is, `null` (which means antialiasing is `true`).
+- `ratingScale`: Scale of the rating sprites. Can be, and defaults to, `null` (which means the scale will be 0.7).
+- `ratingAntialiasing`: Whether antialiasing is enabled on the rating sprites. Can be, and default is, `null` (which means antialiasing is `true`).
+- `ratingPrefix`: Prefix of the rating sprite's path. Default is "game/score/".
+- `ratingSuffix`: Suffix of the rating sprite's path. Can be null.
+- `acceleration`: Sprite acceleration. Defaults to 550.
+- `velocity`: FlxPoint representing the initial velocity of the sprite. Defaults to x being a random integer between 0 and 10, and y being a random integer between 140 and 175.
+- `tweenDuration`: Duration of the sprite's alpha tween. Defaults to 0.2.
+- `startDelay`: Start delay, in seconds, of the sprite's alpha tween.
+- `displayRating`: Whether to show rating sprite. Default is `true`.
+- `displayNumbers`: Whether to show combo number sprites. Default is `true`.
+- `displayCombo`: Whether to show combo sprite like in Week 7 patches. Default is `false`.
+- `playTween`: Whether or not to play the sprite tween. Default is `true`.
+- `numSpacing`: Amount of space between the combo numbers. Can be null. Default is 43 if `numberSprite` is not `null`, `null` otherwise.
+- `position`: FlxPoint defining the position of the sprite.
+- `resetSprite`: Whether or not to reset the sprite and cancel any tweens. Default is `true`.
+- `rating`: Name of the rating. Can be customizable, but the defaults are "sick", "good", "bad", and "shit". Can be null.
+
+## `onPostRatingsShown(event)`
+***Runs: after showing EITHER:***
+- ***Combo number(s) sprites OR***
+- ***"Combo" text sprite OR***
+- ***Rating sprites (sick, good, etc)***
+
+The `event` parameter is identical to the one used in `onRatingsShown`.
+
+## `onRatingsUpdate(event)`
+***Runs: As the player's accuracy is updated***
+
+`event` is a cancellable `RatingUpdateEvent` with the following properties:
+- `rating`: `ComboRating` representing the new combo rating. Can be null if no ratings are found.
+- `oldRating`: `ComboRating` representing the new combo rating. Can be null.

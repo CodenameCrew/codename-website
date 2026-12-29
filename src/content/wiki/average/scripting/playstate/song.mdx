@@ -1,0 +1,91 @@
+---
+author: SplatterDash
+desc: Explains how to create song scripts.
+lastUpdated: 2026-12-29T05:54:23.089Z
+title: Scripting - Song Scripts
+---
+import InlineCode from '../../../../../components/InlineCode.astro';
+import Note from '../../../../../components/Note.astro';
+
+*This is about the creation of song scripts. For the general event callbacks HScript calls in scripts, see [Callbacks and Script Events](../../).*
+
+Song scripts allow you to modify a specific song using HScript. Some examples where you could use this include:
+- Delaying and/or completely omitting the countdown from a song.
+- Setting your PauseSubState and/or GameOverSubState scripts to a custom script.
+- Creating a function to be called using an `HScript Call` [chart event](../../../../basics/song/).
+- Setting up HUD systems for anything from different textures to song info popouts to an entirely different health mechanic.
+
+Song scripts also allow you to access any public variable within PlayState, whether it's static or instanced. For example, you can access `iconP1` or `bf` once they're created!
+
+There's three major categories of song scripts to cover - *local*, *difficulty-based*, and *global*. What you choose to use heavily depends on what you want to accomplish and how frequently you want to accomplish it.
+
+<Note level="note">
+Codename Engine will run any and all song scripts that qualify for the current song - so if you have, say, a difficulty-specific song script for the current difficulty, a local song script for the current song, and two global song scripts, *all four scripts* will be running when you play the song at the current difficulty.
+
+This means that you can separate scripts based on their intended uses - for example, dividing a global script into two, one handling a HUD system and another handling a song popout/credit system - but it can also lead to unintended bugs if scripts interfere with each other!
+</Note>
+
+# Local Scripts
+
+To create a local song script, first create a new folder in your song named "scripts". Your song's folder should now have three subfolders - `charts`, `scripts`, and `song` - as well as its `meta.json` file.
+
+Inside of the `scripts` folder, create a new `.hx` file. You can name it whatever you'd like!
+
+For this first script, let's do something very simple: cancel the countdown without preventing the song from playing.
+
+It's as simple as:
+```haxe
+function onStartCountdown() {
+    PlayState.instance.introLength = 0;
+}
+```
+
+Now when you run your song it'll play the music without playing the countdown.
+
+## Difficulty-Specific Local Scripts
+
+Difficulty-specific scripts are local scripts that only run on one specific difficulty. This can be useful for making scripts that, say, only run on the ERECT difficulty of a song.
+
+For these, create a new subfolder in your song's `scripts` folder. Name it **EXACTLY THE SAME** as the difficulty name (ex. scripts for ERECT difficulty should be in a folder named `ERECT`).
+
+Then create your `.hx` file in that subfolder. Again, name it whatever you'd like!
+
+For this example, let's set our `PauseSubState` script to a different one other than the default.
+```haxe
+function postCreate() {
+    PauseSubState.script = 'data/states/FunkyPauseSubState';
+}
+```
+Assuming you've created and properly set up `FunkyPauseSubState.hx` as a `PauseSubState` script in the location listed, your song should now use that pause script in its ERECT difficulty only! If any other difficulty is loaded, the script will run the usual pause script.
+
+<Note level="note">
+Codename Engine has not implemented variation-specific scripts at the time of writing. To disable and/or enable a script based on a song's variation, use the `PlayState.variation` property.
+
+An example to disable a script if it's the "Pico" variant of a song would look like this:
+```haxe
+function create() {
+    if(PlayState.variation.toLowerCase() == 'pico')
+        return disableScript();
+
+    // remaining code here
+}
+```
+</Note>
+
+# Global Song Scripts
+
+Not to be confused with [Global Scripts](../../global) which run with your mod at all times, global song scripts will run when you play *any* song, *any* variation, *any* difficulty.
+
+To create a global song script, navigate to your mod's overall `songs` folder and create a new `.hx` file there.
+
+For this global song script example, let's add a function to be called using an HScript Call chart event. What we want is a function that can take two inputs and, for now, trace them to the console.
+
+First, let's create our function in the global song script:
+```haxe
+function revealThe(who:String, what:String) {
+    Logs.trace(who + ' revealed the ' + what);
+}
+```
+Next, in any song, create an HScript Call event. Put `revealThe` for `Function Name` and `Scientists,Hi` for `Function Parameters`.
+
+When you run the song, you should now see a new trace in the log: `Scientists revealed the Hi`.

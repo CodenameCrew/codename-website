@@ -1,0 +1,55 @@
+---
+author: SplatterDash
+desc: Explains how to create stage scripts.
+lastUpdated: 2026-12-29T05:54:23.089Z
+title: Scripting - Stage Scripts
+---
+import InlineCode from '../../../../../components/InlineCode.astro';
+
+*This is about the creation of stage scripts. For the general event callbacks HScript calls in scripts, see [Callbacks and Script Events](../../).*
+
+Stage scripts allow for additional possibilities when it comes to a song's stage. You can use it to load sprites, run code at specific times, and more.
+
+# Creating a Stage Script
+To start, create a `.hx` file in your mod's `data/stages/` folder. Name it the same name as your stage's XML file (example: for a stage with file `car.xml`, name the stage script `car.hx`).
+
+## Unique Callbacks
+Stage scripts inherit the same general callbacks as any HScript script and any Song script, in addition to the following:
+
+<style>
+{
+	`td {
+		align-content: start;
+		padding: 0.66em;
+		border-top: 1px solid var(--primary-color);
+	}`
+}
+</style>
+
+<details>
+	<summary>Stage Script Callbacks</summary>
+| Function | Runs... | Notes
+| - | - | -
+| <InlineCode lang='haxe' code={`onStageXMLParsed(event)`}/> | After parsing the XML file | `event` is a `StageXmlEvent` with properties `stage` (the `Stage` instance), `xml` (the `Xml` instance), and `elems` (an `Array` of `Access` which was parsed)
+| <InlineCode lang='haxe' code={`onStageNodeParsed(event)`}/> | After parsing each stage node/element into a sprite | `event` is a `StageNodeEvent` with properties `stage` (the `Stage` instance), `node` (the `Access` currently being parsed), `sprite` (the sprite resulting from the parse), and `name` (name of the sprite)
+| <InlineCode lang='haxe' code={`onPostStageCreation(event)`}/> | After loading a stage and all of its elements | `event` is a `StageXmlEvent` - see <InlineCode lang='haxe' code={`onStageXMLParsed(event)`}/> for properties
+
+</details>
+
+## Referencing Stage Sprites
+Let's say you want to modify a stage sprite that you placed in your stage's XML file. To do so via your stage script, you can call the sprite by its name.
+
+For example, if you'd like to modify a sprite named "bg" and set its alpha to 0.4, you can do the following:
+```haxe
+function onPostStageCreation(event) {
+    bg.alpha = 0.4;
+}
+```
+
+This is also useful for inserting sprites into stages. For example, to insert a `FunkinSprite` named `hi` into the stage behind an XML-defined object named `cover`, do the following:
+```haxe
+var hi = new FunkinSprite(0, 0);
+function onPostStageCreation(event) {
+	insert(members.indexOf(cover), hi);
+}
+```
