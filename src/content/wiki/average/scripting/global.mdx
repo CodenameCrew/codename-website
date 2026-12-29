@@ -1,7 +1,7 @@
 ---
 author: Bitto1070
 desc: Explains what a Global Script is, and how to use it effectively.
-lastUpdated: 2026-08-28T21:49:06.311Z
+lastUpdated: 2026-12-29T13:02:20Z
 title: Scripting - Global Script
 ---
 import InlineCode from '../../../../components/InlineCode.astro';
@@ -45,8 +45,8 @@ Below is a list of all the functions that can be used in global scripts:
 | <InlineCode lang='haxe' code={`postDraw()`}/> | After sprites are rendered to the screen
 | <InlineCode lang='haxe' code={`onScriptCreated(script:HScript,type:String)`}/> | When a script is created | `type` always ends up being `hscript`.
 | <InlineCode lang='haxe' code={`onScriptSetup(script:HScript,type:String)`}/> | When a script is loaded | `type` always ends up being `hscript`.
-| <InlineCode lang='haxe' code={`beatHit(curBeat:Int)`}/> | Every beat (quarter note) of the music | This only gets called when `FlxG.sound.music` is playing (ex. after using `CoolUtil.playMusic()`).
-| <InlineCode lang='haxe' code={`stepHit(curStep:Int)`}/> | Every step (sixteenth note) of the music | This only gets called when `FlxG.sound.music` is playing (ex. after using `CoolUtil.playMusic()`).
+| <InlineCode lang='haxe' code={`beatHit(curBeat:Int)`}/> | Every beat (quarter notes in 4/4) of the music | This only gets called when `FlxG.sound.music` is playing (ex. after using `CoolUtil.playMusic()`).
+| <InlineCode lang='haxe' code={`stepHit(curStep:Int)`}/> | Every step (sixteenth notes in 4/4) of the music | This only gets called when `FlxG.sound.music` is playing (ex. after using `CoolUtil.playMusic()`).
 | <InlineCode lang='haxe' code={`focusGained()`}/> | When the game window is clicked on
 | <InlineCode lang='haxe' code={`focusLost()`}/> | When the game window is clicked off of | if `Auto Pause` is enabled in the options, this will only have an effect once you refocus the window.
 | <InlineCode lang='haxe' code={`destroy()`}/> | When the mod is switched off of
@@ -114,15 +114,11 @@ Reloading via rechoosing the mod from the mod switch menu does clear static vari
 
 # Multiple Global Scripts
 
-You can have multiple global scripts by importing them inside `global.hx`:
-<div style="display: grid; justify-content: left;">
-```haxe
-importScript("data/utils"); // Doing this inside global.hx would turn utils.hx into a second global script
-```
-</div>
+You can have multiple global scripts by importing them inside the globals folder in `data/globals/`.
+
 Anything you put in these scripts will function as a global script, and will be accessible by other global scripts if set to `public` or `static`.
 
-This is mostly only useful for organization purposes, but may make global script creation easier.
+This is mostly useful for organization purposes, and may make global script creation easier.
 
 Note: this is the only time where making something `public` does something, as scripts from outside the global scripts pack can't access them unless they're `static`.
 
