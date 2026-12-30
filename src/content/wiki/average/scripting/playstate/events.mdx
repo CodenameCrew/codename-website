@@ -1,8 +1,8 @@
 ---
 author: clairedeluneee
-desc: Explains how to create custom events and notetypes
+desc: Explains how to create custom events
 lastUpdated: 2026-03-03T02:45:00.298Z
-title: Scripting - Custom Events and Notetypes
+title: Scripting - Custom Events
 ---
 *This is about the creation of custom events and notetypes. For the event callbacks HScript calls in scripts, see [Callbacks and Script Events](../../).*
 
@@ -90,37 +90,3 @@ An important thing to note is that `e.event.params` returns an **array**, which 
 
 ## The Icon
 Icons are not required, but it is suggested that you make one, especially if you intend to have others use your event, or if you're charting and have a lot of events. Icons should have a size of 16x16 pixels, and should be put in `./images/editors/charter/event-icons`. Make sure that the name for the icon matches the name of the event.
-
-# Creating Custom Notetypes
-The creation of custom notetypes is similar to how custom events are made, minus the JSON. You will need two files for this, your script file (the `.hx`), and your note sprites (the `.xml` and `.png`).
-
-## The Script
-Notetype scripts go to `./data/notes`.
-
-The minimal setup needed for notetype scripts looks like this:
-```haxe
-function onPlayerHit(event) {
-    if (event.noteType != "name") return;
-    // code goes here
-}
-```
-The early `return` is also present here, as ***any*** note getting hit will fire it, which also includes normal notes. Similar to event scripts, one notetype may only have one script, but this script can also be used to handle other notetypes, including normal ones if you wish. 
-
-You may also set up behavior if a certain notetype is either hit by the opponent or either player or opponent, or if it was missed.
-```haxe
-function onDadHit(event) {
-    if (event.noteType != "name") return;
-    // code for when the opponent hits the note goes here
-}
-function onNoteHit(event) {
-    if (event.noteType != "name") return;
-    // code for when either player or opponent hits the note goes here
-}
-function onNoteMiss(event) {
-    if (event.noteType != "name") return;
-    // code for when this note was missed goes here
-}
-```
-
-## The Sprites
-Note sprites go to `./images/game/notes`. If they are named after the notetype, the sprites for these are automatically replaced.
