@@ -21,23 +21,6 @@ An example would be: `./data/states/MainMenuState.hx`. This script will append i
 
 As long as the class extends **[MusicBeatState](../../../api-docs/funkin/backend/MusicBeatState)** or **[MusicBeatSubState](../../../api-docs/funkin/backend/MusicBeatSubstate)** you can append a script onto it. So yes, you can append a script to **[UIState](../../../api-docs/funkin/editors/ui/UIState)**. This we will come back to, as it will prove useful in Custom Editors!
 
-### Why can't I append a Script in the `PlayState` class, and have a script running when the state loads?
-Well you ***can,*** though the reasoning behind why you shouldn't really append a script to **[PlayState](../../../api-docs/funkin/game/PlayState)** State is easy to understand.
-
-**[PlayState](../../../api-docs/funkin/game/PlayState)** handles it's own custom **[ScriptPack](../../../api-docs/funkin/backend/scripting/ScriptPack)**, and differs from the actual **[MusicBeatState](../../../api-docs/funkin/backend/MusicBeatState)**'s Scripts. Appending a Script in the **[PlayState](../../../api-docs/funkin/game/PlayState)** State only modifies the [`stateScripts`](../../../api-docs/funkin/backend/MusicBeatState#stateScripts), which isn't what `PlayState` itself manages for your Events, Callbacks, internal variables, etc.
-
-Hovever, you can just modify the internals of the **[PlayState](../../../api-docs/funkin/game/PlayState)** by appending a script to the State, like an example:
-```haxe
-function create() {
-    trace("PlayState state script initalized");
-}
-
-function onOpenSubState(event:StateEvent) {
-    trace("We are opening a substate!!");
-}
-```
-This is different from a `PlayState Script`, as you normally would need to run the `onSubstateOpen` callback, because `PlayState` actually never interacts with it's [`stateScripts`](../../../api-docs/funkin/backend/MusicBeatState#stateScripts) Scripts at all.
-
 ## Making custom states
 While making scripts that change existing states, it's advised to use the source code of the state you're changing as a reference, so that you know what you're working with.
 

@@ -1,11 +1,82 @@
 ---
-author: Betopia
-desc: Explains how to work with Flags, with modpack.ini or scripst
-lastUpdated: 2026-10-26T06:49:41.829Z
+author: Betopia & SplatterDash
+desc: Explains how to work with Flags, with modpack.ini or scripts
+lastUpdated: 2026-12-29T05:54:23.089Z
 title: Flags
 ---
+import Note from '../../../components/Note.astro';
+
 # Flags
 Flags are helper constant values that may change how a mod behaves, or how it changes the game.
 These can be set through scripts using the <code class="token class-name">Flags</code> class or using the `modpack.ini` from the very start of the wiki.
 
-TODO: finish this if possible
+Before beginning, it's important to note that a full list of all Codename-defined flags can be found on the [Flags](../../../../api-docs/funkin/backend/system/Flags/) API page. Feel free to open it on a separate tab/window and refer to it as you read this page!
+
+# `modpack.ini`
+99.9% of the time, any time you want to modify a flag's value, the best way to do so is in your mod's `modpack.ini` file. Codename created this for you when you opened the mod for the first time, and now we're finally gonna break the file down and modify it to our liking.
+
+Data in this file is formatted similarly to a JavaScript `.env` file or a database file - in other words, `KEY=value` format.
+
+As for the sections, we'll break each one down by section in order of appearance. We won't cover the "Discord" or "StateRedirects" sections here because they're already covered in the [Making a Mod](../../modding) page, but these too are also flags!
+
+## Common
+This section applies the `MOD_` prefix to any flag listed in the section. For example, if the key is "NAME", the flag's key in the `Flags` class will become "MOD_NAME".
+
+Most of the flags with the `MOD_` prefix deal with mod metadata, such as name, description, download link, etc.
+
+Pretty much all of the Codename-defined flags are included in this section, but let's add an icon to our mod!
+
+To add an icon with filename "icon.png" in location `images/ui/icons/`, modify the `ICONS` key to the following:
+```ini
+ICONS=ui/icons/icon.png
+```
+When you reload the mod, it should now show that icon in the window!
+
+<Note level="warning">
+If you don't want your mod to have a custom window icon, make sure the `ICONS` key is commented out using `;`! Otherwise icons from any other mods will persist into your mod and the window icon won't unload!
+</Note>
+
+## Flags
+This section doesn't apply a prefix, and is instead for more generic flags.
+
+We'll do two examples here: one that changes the menu music, and one that's a custom flag (in other words, not explicitly defined by Codename Engine).
+
+To change the menu music to a file named "startup.ogg" in our mod's `music` folder, add the following to the "Flags" section:
+```ini
+DEFAULT_MENU_MUSIC='startup'
+```
+Now, on reloading your mod, you'll hear the music file replaced appropriately.
+
+As for our custom flag, let's create one called "COLOR_ON_LOAD" and set it to a string with value "blue":
+```ini
+COLOR_ON_LOAD="blue"
+```
+We'll talk about how to access these flags in just a second, especially as now we turn our attention to...
+
+# Scripts
+Scripts can read, as well as modify, flag data. Both are extremely easy.
+
+## Reading Flag Data
+To read flag data, you'll have to call the `Flags` class. For Codename-defined flags, it's as simple as calling the variable directly:
+```haxe
+Logs.trace(Flags.DEFAULT_MENU_MUSIC); //"startup"
+```
+
+For custom flags, the `Flags` class has a variable called `customFlags`, which is a Map. Call the flag's key to get its value.
+```haxe
+Logs.trace(Flags.customFlags.get("COLOR_ON_LOAD")); //"blue"
+```
+
+## Writing Flag Data
+As mentioned, 99.9% of the time, it's best practice to modify flag data using `modpack.ini`. However, if you need to modify flag data, it's as simple as:
+```haxe
+Flags.DEFAULT_MENU_MUSIC = "freakyMenu";
+```
+
+# Common Flags
+It's highly encouraged to read the Flags API linked at the top of this page; however, here's a few flags that you might be using/modifying and what they do:
+- `DISABLE_WARNING_SCREEN`: Turns on/off the warning screen shown before booting into a mod on every boot. Default is `true`.
+- `DISABLE_LANGUAGES`: Turns on/off the Languages setting for mods. If you only have one language/translation, it's best to keep this as `true`.
+- `SAVE_NAME`: Changes the file name where `FunkinSave` is located for the mod. Can be useful for separating data from other mods/base Codename data.
+- `DEFAULT_GITAROO`: Enables the random chance for the Gitaroo pause menu.
+- `VIDEO_EXT`: Changes the default extension Codename looks for with videos.
