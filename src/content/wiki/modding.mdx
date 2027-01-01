@@ -1,7 +1,7 @@
 ---
 author: ItsLJcool & rufius
-desc: Basic tutorial on how to setup, initalize and configure your own mod!
-lastUpdated: 2025-11-15T05:32:50.298Z
+desc: Basic tutorial on how to setup, initialize and configure your own mod!
+lastUpdated: 2026-12-23T23:44:00.000Z
 title: Modding The Engine
 ---
 import { siteBase } from '../../utils/url';
@@ -10,7 +10,7 @@ import Note from '../../components/Note.astro';
 # Modding The Engine
 
 Certain modding features will be documented here to help you immediately start making a mod.
-<br/>This won't cover source coding so if you want to do that instead go to [insert link here]
+<br/>This won't cover source coding so if you want to do that instead go to [this page.](../master/source/)
 
 This is what a maxed out Mod Folder will contain. We will go over some folders that require more explanation later.
 
@@ -154,7 +154,7 @@ This is your `INI` file, the file that holds all of your configuration. The esse
 
 This is something that you will be most likely using a LOT, as it will help you easily replace the current Base Game menus with ones of your own!
 
-You can redirect ANY menu and state by inputting the Class Name of it, and setting it to a string that points to either different menu (basically if you want to skip MainMenuState by replacing it with FreeplayState), or a ModState Script! Though at this point you must also know how to code your own menus... (we cover that in [insert link here])
+You can redirect ANY menu and state by inputting the Class Name of it, and setting it to a string that points to either different menu (basically if you want to skip MainMenuState by replacing it with FreeplayState), or a ModState Script! Though at this point you must also know how to code your own menus... (we cover that in [Custom States](../hard/custom-states/)).
 ```ini
 [StateRedirects]
 TitleState="funkin.menus.MainMenuState"
